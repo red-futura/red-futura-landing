@@ -52,7 +52,7 @@ export default function Hero() {
               <a
                 href="#"
                 onClick={handleContactClick}
-                className="bg-redfutura-red-bright hover:bg-redfutura-red text-white font-medium py-3 px-8 rounded-md shadow-lg hover:shadow-xl transition-all inline-block"
+                className="bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium py-3 px-8 rounded-md shadow-lg hover:shadow-xl transition-all inline-block"
               >
                 Agenda una llamada gratis
               </a>

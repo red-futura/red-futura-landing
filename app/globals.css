@@ -113,8 +113,8 @@ html {
 
 @media (max-width: 640px) {
   .content-container {
-    padding-left: 80px;
-    padding-right: 80px;
+    padding-left: 20px;
+    padding-right: 20px;
   }
   .home-section {
     padding-top: 2rem !important; /* 32px */
