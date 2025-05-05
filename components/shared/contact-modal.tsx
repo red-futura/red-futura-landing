@@ -1,0 +1,67 @@
+"use client"
+
+import type React from "react"
+
+import { useEffect, useRef } from "react"
+import { X } from "lucide-react"
+import { useContactModal } from "@/contexts/contact-modal-context"
+import ContactForm from "./contact-form"
+
+export default function ContactModal() {
+  const { isOpen, closeModal } = useContactModal()
+  const modalRef = useRef<HTMLDivElement>(null)
+
+  // Cerrar el modal al presionar Escape
+  useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeModal()
+    }
+
+    if (isOpen) {
+      document.addEventListener("keydown", handleEscape)
+      // Bloquear el scroll del body cuando el modal está abierto
+      document.body.style.overflow = "hidden"
+    }
+
+    return () => {
+      document.removeEventListener("keydown", handleEscape)
+      // Restaurar el scroll cuando el componente se desmonta o el modal se cierra
+      document.body.style.overflow = "auto"
+    }
+  }, [isOpen, closeModal])
+
+  // Cerrar el modal al hacer clic fuera de él
+  const handleBackdropClick = (e: React.MouseEvent) => {
+    if (modalRef.current && !modalRef.current.contains(e.target as Node)) {
+      closeModal()
+    }
+  }
+
+  if (!isOpen) return null
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4 backdrop-blur-sm"
+      onClick={handleBackdropClick}
+    >
+      <div
+        ref={modalRef}
+        className="bg-white rounded-xl shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto transform transition-all duration-300 ease-out"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="absolute top-3 right-3 z-10">
+          <button
+            onClick={closeModal}
+            className="bg-white/80 hover:bg-white text-gray-500 hover:text-redfutura-red p-1.5 rounded-full focus:outline-none transition-colors"
+            aria-label="Cerrar"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+        <div>
+          <ContactForm onSuccess={closeModal} />
+        </div>
+      </div>
+    </div>
+  )
+}

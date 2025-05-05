@@ -1,0 +1,183 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary: #0b2b3f;
+  --secondary: #c92a2a;
+  --background: #f8f9fa;
+  --foreground: #333333;
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  scroll-padding-top: 160px; /* Aumentado para dar más espacio al header y barra de categorías */
+}
+
+html {
+  scroll-padding-top: 160px; /* Aumentado para dar más espacio al header y barra de categorías */
+}
+
+/* Añadimos una clase específica para los títulos de sección */
+.section-title-anchor {
+  scroll-margin-top: 136px; /* Altura exacta del header (80px) + barra de categorías (56px) */
+}
+
+/* Efecto de resaltado para secciones */
+@keyframes highlight-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(201, 42, 42, 0.2);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(201, 42, 42, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(201, 42, 42, 0);
+  }
+}
+
+.highlight-section {
+  animation: highlight-pulse 1s ease-out;
+  transition: all 0.3s ease;
+}
+
+/* Paleta de colores expandida de Red Futura */
+:root {
+  /* Colores originales */
+  --redfutura-blue: #0a2a3f;
+  --redfutura-red: #c92a2a;
+  --redfutura-pearl: #f4eded;
+  --redfutura-black: #000000;
+  --redfutura-gray: #575756;
+
+  /* Nuevos colores */
+  --redfutura-blue-dark: #0b2b3f;
+  --redfutura-blue-light: #4b6f8f;
+  --redfutura-blue-bright: #1687e2;
+
+  --redfutura-red-dark: #8b1e1e;
+  --redfutura-red-bright: #ff3b3f;
+
+  --redfutura-orange-dark: #b5531b;
+  --redfutura-orange-light: #ffcba4;
+  --redfutura-orange-bright: #ff7f00;
+
+  --redfutura-purple-dark: #5a2a82;
+  --redfutura-purple-light: #c6a3d8;
+  --redfutura-purple-bright: #a259ff;
+
+  --redfutura-green-dark: #287255;
+  --redfutura-green-light: #b8ead8;
+  --redfutura-green-bright: #27d07f;
+
+  --redfutura-yellow-dark: #c89c1d;
+  --redfutura-yellow-light: #fff3cc;
+  --redfutura-yellow-bright: #ffd700;
+}
+
+@layer base {
+  h1 {
+    @apply text-3xl font-bold md:text-4xl lg:text-5xl text-redfutura-blue;
+  }
+  h2 {
+    @apply text-2xl font-bold md:text-3xl lg:text-4xl text-redfutura-blue;
+  }
+  h3 {
+    @apply text-xl font-bold md:text-2xl text-redfutura-blue;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium py-2 px-6 rounded-md transition-colors;
+  }
+  .section-title {
+    @apply text-center font-bold text-3xl mb-2 text-redfutura-blue;
+  }
+  .section-subtitle {
+    @apply text-center text-redfutura-blue mb-10 max-w-3xl mx-auto;
+  }
+  .container-custom {
+    @apply container mx-auto px-4 py-16;
+  }
+  .content-container {
+    width: 100%;
+    max-width: 1400px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 40px;
+    padding-right: 40px;
+    box-sizing: border-box;
+  }
+  .mini-hero {
+    @apply bg-gray-50;
+    height: 240px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+  .mini-hero-content {
+    width: 100%;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .logo-link {
+    display: block;
+    width: 100%;
+    height: 100%;
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+  }
+
+  /* Prevenir selección de texto en elementos de navegación */
+  .no-select {
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+  }
+}
+
+/* Añadir estas clases para reducir el espaciado en la home */
+.home-section {
+  padding-top: 3rem !important; /* 48px */
+  padding-bottom: 3rem !important; /* 48px */
+}
+
+@media (max-width: 640px) {
+  .content-container {
+    padding-left: 80px;
+    padding-right: 80px;
+  }
+  .home-section {
+    padding-top: 2rem !important; /* 32px */
+    padding-bottom: 2rem !important; /* 32px */
+  }
+}
+
+@media (min-width: 1024px) {
+  .content-container {
+    padding-left: 88px;
+    padding-right: 88px;
+  }
+}
+
+@media (max-width: 640px) {
+  section {
+    @apply py-10;
+  }
+  .mini-hero {
+    height: 280px;
+  }
+  .mini-hero h1 {
+    @apply text-2xl;
+  }
+}

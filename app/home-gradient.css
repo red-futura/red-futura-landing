@@ -1,0 +1,46 @@
+/* Contenedor principal con gradiente */
+.home-gradient-container {
+  background: linear-gradient(to bottom, #f9fafb 0%, #f3f4f6 20%, #e5e7eb 40%, #d1d5db 60%, #e5e7eb 80%, #f9fafb 100%);
+  min-height: 100vh;
+  width: 100%;
+  position: relative;
+  z-index: 1;
+}
+
+/* Estilos para las secciones */
+.home-section {
+  padding: 4rem 0;
+  position: relative;
+  z-index: 2;
+}
+
+/* Eliminar TODOS los fondos blancos */
+.home-section > section,
+.home-section > div,
+.home-section > section > div,
+.home-section > div > div {
+  background-color: transparent !important;
+  background: none !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+/* Preservar estilos para elementos que necesitan fondo */
+.card-with-bg,
+.testimonial-card,
+.faq-item,
+.feature-card {
+  background-color: white !important;
+  border-radius: 0.5rem !important;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1) !important;
+  border: 1px solid #e5e7eb !important;
+}
+
+/* Asegurar que los textos sean legibles */
+.home-section h2 {
+  color: #1e3a8a !important;
+}
+
+.home-section p {
+  color: #1f2937 !important;
+}
