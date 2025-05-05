@@ -43,38 +43,6 @@ html {
 }
 
 /* Paleta de colores expandida de Red Futura */
-:root {
-  /* Colores originales */
-  --redfutura-blue: #0a2a3f;
-  --redfutura-red: #c92a2a;
-  --redfutura-pearl: #f4eded;
-  --redfutura-black: #000000;
-  --redfutura-gray: #575756;
-
-  /* Nuevos colores */
-  --redfutura-blue-dark: #0b2b3f;
-  --redfutura-blue-light: #4b6f8f;
-  --redfutura-blue-bright: #1687e2;
-
-  --redfutura-red-dark: #8b1e1e;
-  --redfutura-red-bright: #ff3b3f;
-
-  --redfutura-orange-dark: #b5531b;
-  --redfutura-orange-light: #ffcba4;
-  --redfutura-orange-bright: #ff7f00;
-
-  --redfutura-purple-dark: #5a2a82;
-  --redfutura-purple-light: #c6a3d8;
-  --redfutura-purple-bright: #a259ff;
-
-  --redfutura-green-dark: #287255;
-  --redfutura-green-light: #b8ead8;
-  --redfutura-green-bright: #27d07f;
-
-  --redfutura-yellow-dark: #c89c1d;
-  --redfutura-yellow-light: #fff3cc;
-  --redfutura-yellow-bright: #ffd700;
-}
 
 @layer base {
   h1 {
@@ -126,15 +94,6 @@ html {
   .scrollbar-hide {
     -ms-overflow-style: none;
     scrollbar-width: none;
-  }
-  .logo-link {
-    display: block;
-    width: 100%;
-    height: 100%;
-    user-select: none;
-    -webkit-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
   }
 
   /* Prevenir selección de texto en elementos de navegación */

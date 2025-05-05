@@ -8,7 +8,7 @@ export default function HowItWorks() {
 
   return (
     <section className="py-12 home-section">
-      <div className="container mx-auto px-4">
+      <div className="content-container">
         <div className="text-center mb-12">
           {/* Título con el azul oscuro del logo */}
           <h2 className="text-3xl md:text-4xl font-bold mb-4 text-redfutura-blue-dark">Cómo funciona Red Futura</h2>

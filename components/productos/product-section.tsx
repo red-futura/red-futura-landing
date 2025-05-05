@@ -124,7 +124,7 @@ export default function ProductSection({ title, description, products = [], sect
 
   return (
     <section className="pt-6 pb-12 border-t border-gray-200" id={sectionId} ref={sectionRef} data-section-title={title}>
-      <div className="mb-8">
+      <div className="content-container mb-8">
         <h2 className="text-2xl font-bold text-redfutura-blue section-title-anchor">{title}</h2>
         <p className="text-gray-600 mt-1">{description}</p>
       </div>

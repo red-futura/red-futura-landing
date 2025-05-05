@@ -103,7 +103,7 @@ export default function Providers() {
 
   // Modificar el return para eliminar el nombre debajo del logo y simplificar la interfaz
   return (
-    <div className="bg-white rounded-lg p-6 shadow-md">
+    <div className="content-container bg-white rounded-lg p-6 shadow-md">
       {loading ? (
         <div className="flex justify-center items-center py-12">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-redfutura-blue"></div>
