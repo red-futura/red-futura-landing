@@ -111,14 +111,18 @@ html {
   padding-bottom: 3rem !important; /* 48px */
 }
 
-@media (max-width: 640px) {
+/* Configuración de márgenes responsivos para .content-container */
+@media (max-width: 639px) {
   .content-container {
     padding-left: 40px;
     padding-right: 40px;
   }
-  .home-section {
-    padding-top: 2rem !important; /* 32px */
-    padding-bottom: 2rem !important; /* 32px */
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .content-container {
+    padding-left: 80px;
+    padding-right: 80px;
   }
 }
 
@@ -130,6 +134,10 @@ html {
 }
 
 @media (max-width: 640px) {
+  .home-section {
+    padding-top: 2rem !important; /* 32px */
+    padding-bottom: 2rem !important; /* 32px */
+  }
   section {
     @apply py-10;
   }
