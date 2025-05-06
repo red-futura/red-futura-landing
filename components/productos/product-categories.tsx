@@ -1,171 +1,187 @@
-"use client"
+'use client';
 
-import { useState, useEffect, useRef, useCallback } from "react"
-import Image from "next/image"
-import { ChevronLeft, ChevronRight } from "lucide-react"
-import { scrollToSection } from "@/utils/scroll-utils"
+import { useState, useEffect, useRef, useCallback } from 'react';
+import Image from 'next/image';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { scrollToSection } from '@/utils/scroll-utils';
 
 const categories = [
   {
     id: 1,
-    name: "Celulares",
-    slug: "celulares",
-    icon: "/icons/celular.webp",
+    name: 'Celulares',
+    slug: 'celulares',
+    icon: '/icons/celular.webp',
   },
   {
     id: 2,
-    name: "TV & Video",
-    slug: "tv-video",
-    icon: "/icons/tv.webp",
+    name: 'TV & Video',
+    slug: 'tv-video',
+    icon: '/icons/tv.webp',
   },
   {
     id: 3,
-    name: "Tecnología",
-    slug: "tecnologia",
-    icon: "/icons/compu.webp",
+    name: 'Tecnología',
+    slug: 'tecnologia',
+    icon: '/icons/compu.webp',
   },
   {
     id: 4,
-    name: "Audio",
-    slug: "audio",
-    icon: "/icons/audio.webp",
+    name: 'Audio',
+    slug: 'audio',
+    icon: '/icons/audio.webp',
   },
   {
     id: 5,
-    name: "Lavado",
-    slug: "electrodomesticos",
-    icon: "/icons/lavadora.webp",
+    name: 'Lavado',
+    slug: 'electrodomesticos',
+    icon: '/icons/lavadora.webp',
   },
   {
     id: 6,
-    name: "Heladeras",
-    slug: "heladeras",
-    icon: "/icons/heladera.webp",
+    name: 'Heladeras',
+    slug: 'heladeras',
+    icon: '/icons/heladera.webp',
   },
   {
     id: 7,
-    name: "Cocinas",
-    slug: "cocinas",
-    icon: "/icons/cocina.webp",
+    name: 'Cocinas',
+    slug: 'cocinas',
+    icon: '/icons/cocina.webp',
   },
   {
     id: 8,
-    name: "Climatización",
-    slug: "climatizacion",
-    icon: "/icons/aire.webp",
+    name: 'Climatización',
+    slug: 'climatizacion',
+    icon: '/icons/aire.webp',
   },
   {
     id: 9,
-    name: "Cuidado Personal",
-    slug: "cuidado-personal",
-    icon: "/icons/cuidado-personal.webp",
+    name: 'Cuidado Personal',
+    slug: 'cuidado-personal',
+    icon: '/icons/cuidado-personal.webp',
   },
   {
     id: 10,
-    name: "Muebles",
-    slug: "muebles",
-    icon: "/icons/silla.webp",
+    name: 'Muebles',
+    slug: 'muebles',
+    icon: '/icons/silla.webp',
   },
   {
     id: 11,
-    name: "Colchones",
-    slug: "colchones",
-    icon: "/icons/colchon.webp",
+    name: 'Colchones',
+    slug: 'colchones',
+    icon: '/icons/colchon.webp',
   },
   {
     id: 12,
-    name: "Herramientas",
-    slug: "herramientas",
-    icon: "/icons/taladro.webp",
+    name: 'Herramientas',
+    slug: 'herramientas',
+    icon: '/icons/taladro.webp',
   },
   {
     id: 13,
-    name: "Bicicletas & Motos",
-    slug: "bicicletas-motos",
-    icon: "/icons/bicicleta.webp",
+    name: 'Bicicletas & Motos',
+    slug: 'bicicletas-motos',
+    icon: '/icons/bicicleta.webp',
   },
-]
+];
 
 // Exportar las categorías para que puedan ser usadas en otros componentes
-export const productCategories = categories
+export const productCategories = categories;
 
 export default function ProductCategories() {
-  const scrollContainerRef = useRef(null)
-  const [isMobile, setIsMobile] = useState(false)
-  const [canScrollLeft, setCanScrollLeft] = useState(false)
-  const [canScrollRight, setCanScrollRight] = useState(true)
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const [isMobile, setIsMobile] = useState(false);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(true);
 
   // Detectar tamaño de pantalla
   useEffect(() => {
     const checkScreenSize = () => {
-      setIsMobile(window.innerWidth < 768)
-    }
+      setIsMobile(window.innerWidth < 768);
+    };
 
-    checkScreenSize()
-    window.addEventListener("resize", checkScreenSize)
-    return () => window.removeEventListener("resize", checkScreenSize)
-  }, [])
+    checkScreenSize();
+    window.addEventListener('resize', checkScreenSize);
+    return () =>
+      window.removeEventListener('resize', checkScreenSize);
+  }, []);
 
   // Función para manejar el scroll a la sección - SIMPLIFICADA
   const handleScrollToSection = useCallback((slug) => {
+    window.history.pushState(null, '', `#${slug}`);
     // Usar la función de utilidad para el scroll sin cambiar ningún estado
-    scrollToSection(slug)
-  }, [])
+    scrollToSection(slug);
+  }, []);
 
   // Comprobar si se puede hacer scroll a la izquierda o derecha
   useEffect(() => {
     const checkScrollability = () => {
       if (scrollContainerRef.current) {
-        const container = scrollContainerRef.current
-        setCanScrollLeft(container.scrollLeft > 0)
-        setCanScrollRight(container.scrollLeft < container.scrollWidth - container.clientWidth - 5)
+        const container = scrollContainerRef.current;
+        setCanScrollLeft(container.scrollLeft > 0);
+        setCanScrollRight(
+          container.scrollLeft <
+            container.scrollWidth - container.clientWidth - 5
+        );
       }
-    }
+    };
 
-    const container = scrollContainerRef.current
+    const container = scrollContainerRef.current;
     if (container) {
-      container.addEventListener("scroll", checkScrollability)
-      checkScrollability()
-      return () => container.removeEventListener("scroll", checkScrollability)
+      container.addEventListener('scroll', checkScrollability);
+      checkScrollability();
+      return () =>
+        container.removeEventListener('scroll', checkScrollability);
     }
-  }, [isMobile])
+  }, [isMobile]);
 
   // Funciones para desplazar la barra de categorías
   const scrollLeft = () => {
     if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollBy({ left: -100, behavior: "smooth" })
+      scrollContainerRef.current.scrollBy({
+        left: -100,
+        behavior: 'smooth',
+      });
     }
-  }
+  };
 
   const scrollRight = () => {
     if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollBy({ left: 100, behavior: "smooth" })
+      scrollContainerRef.current.scrollBy({
+        left: 100,
+        behavior: 'smooth',
+      });
     }
-  }
+  };
 
   return (
-    <div className="py-4">
-      <div className="relative">
+    <div className='py-4'>
+      <div className='relative'>
         {/* Flechas de navegación para móvil */}
         {isMobile && (
           <>
             <button
               onClick={scrollLeft}
               className={`absolute left-0 top-1/2 transform -translate-y-1/2 z-10 bg-white p-1 rounded-r-md ${
-                canScrollLeft ? "opacity-100" : "opacity-0 pointer-events-none"
+                canScrollLeft
+                  ? 'opacity-100'
+                  : 'opacity-0 pointer-events-none'
               } transition-opacity`}
-              aria-label="Desplazar a la izquierda"
+              aria-label='Desplazar a la izquierda'
             >
-              <ChevronLeft className="h-6 w-6 text-redfutura-blue-dark" />
+              <ChevronLeft className='h-6 w-6 text-redfutura-blue-dark' />
             </button>
             <button
               onClick={scrollRight}
               className={`absolute right-0 top-1/2 transform -translate-y-1/2 z-10 bg-white p-1 rounded-l-md ${
-                canScrollRight ? "opacity-100" : "opacity-0 pointer-events-none"
+                canScrollRight
+                  ? 'opacity-100'
+                  : 'opacity-0 pointer-events-none'
               } transition-opacity`}
-              aria-label="Desplazar a la derecha"
+              aria-label='Desplazar a la derecha'
             >
-              <ChevronRight className="h-6 w-6 text-redfutura-blue-dark" />
+              <ChevronRight className='h-6 w-6 text-redfutura-blue-dark' />
             </button>
           </>
         )}
@@ -174,7 +190,9 @@ export default function ProductCategories() {
         <div
           ref={scrollContainerRef}
           className={`${
-            isMobile ? "flex overflow-x-auto scrollbar-hide px-6" : "grid grid-cols-5 md:grid-cols-7 lg:grid-cols-13"
+            isMobile
+              ? 'flex overflow-x-auto scrollbar-hide px-6'
+              : 'grid grid-cols-5 md:grid-cols-7 lg:grid-cols-13'
           } py-2`}
         >
           {categories.map((category) => (
@@ -183,19 +201,19 @@ export default function ProductCategories() {
               key={category.id}
               onClick={() => handleScrollToSection(category.slug)}
               className={`flex flex-col items-center justify-center px-2 py-2 rounded-md transition-all ${
-                isMobile ? "flex-shrink-0 mx-1" : ""
+                isMobile ? 'flex-shrink-0 mx-1' : ''
               } hover:bg-redfutura-blue hover:bg-opacity-5`}
             >
-              <div className="w-12 h-12 mb-1 relative">
+              <div className='w-12 h-12 mb-1 relative'>
                 <Image
-                  src={category.icon || "/placeholder.svg"}
+                  src={category.icon || '/placeholder.svg'}
                   alt={category.name}
                   width={50}
                   height={50}
-                  className="object-contain"
+                  className='object-contain'
                 />
               </div>
-              <span className="text-xs font-medium text-center whitespace-normal w-20 leading-tight text-redfutura-blue-dark">
+              <span className='text-xs font-medium text-center whitespace-normal w-20 leading-tight text-redfutura-blue-dark'>
                 {category.name}
               </span>
             </button>
@@ -203,5 +221,5 @@ export default function ProductCategories() {
         </div>
       </div>
     </div>
-  )
+  );
 }

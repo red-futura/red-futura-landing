@@ -1,150 +1,173 @@
-"use client"
+'use client';
 
-import Link from "next/link"
-import { Linkedin, Instagram, MapPin, Phone, Mail } from "lucide-react"
-import { scrollToSection } from "@/utils/scroll-utils"
-import { useContactModal } from "@/contexts/contact-modal-context"
-import { getProductCategories } from "@/utils/product-categories"
+import Link from 'next/link';
+import {
+  Linkedin,
+  Instagram,
+  MapPin,
+  Phone,
+  Mail,
+} from 'lucide-react';
+import { scrollToSection } from '@/utils/scroll-utils';
+import { useContactModal } from '@/contexts/contact-modal-context';
+import { getProductCategories } from '@/utils/product-categories';
 
 export default function Footer() {
-  const { openModal } = useContactModal()
+  const { openModal } = useContactModal();
   // Obtener las categorías de productos (sin "Ver todos")
-  const productCategories = getProductCategories()
-
-  const handleNavigation = (e, path) => {
-    e.preventDefault()
-    window.location.href = path
-  }
+  const productCategories = getProductCategories();
 
   const handleContactClick = (e) => {
-    e.preventDefault()
-    openModal()
-  }
+    e.preventDefault();
+    openModal();
+  };
 
   // Función para manejar el clic en una categoría de producto
   const handleCategoryClick = (e, slug) => {
-    e.preventDefault()
+    e.preventDefault();
 
     // Si estamos en la página de productos, desplazarse a la sección
-    if (window.location.pathname === "/productos") {
-      scrollToSection(slug)
-      return
+    if (window.location.pathname === '/productos') {
+      scrollToSection(slug);
+      return;
     }
 
     // Si no estamos en la página de productos, navegar a ella
-    window.location.href = `/productos#${slug}`
-  }
+    window.location.href = `/productos#${slug}`;
+  };
 
   return (
     <footer>
-      <div className="w-full h-px bg-gray-300"></div>
-      <div className="bg-gray-50">
-        <div className="content-container pt-16 pb-8">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+      <div className='w-full h-px bg-gray-300'></div>
+      <div className='bg-gray-50'>
+        <div className='content-container pt-16 pb-8'>
+          <div className='grid grid-cols-1 md:grid-cols-4 gap-8'>
             <div>
-              <a
-                href="/"
-                onClick={(e) => handleNavigation(e, "/")}
-                className="inline-block select-none cursor-pointer"
-                aria-label="Red Futura - Ir al inicio"
+              <Link
+                href='/'
+                className='inline-block select-none cursor-pointer'
+                aria-label='Red Futura - Ir al inicio'
               >
-                <h3 className="text-2xl font-bold mb-2 pointer-events-none">
-                  <span className="text-redfutura-blue">Red</span>
-                  <span className="text-redfutura-red">Futura</span>
+                <h3 className='text-2xl font-bold mb-2 pointer-events-none'>
+                  <span className='text-redfutura-blue'>Red</span>
+                  <span className='text-redfutura-red'>Futura</span>
                 </h3>
-              </a>
-              <p className="text-sm text-gray-600 mb-6">Sigamos creciendo juntos</p>
-              <div className="flex space-x-4 mb-6">
-                <Link href="https://linkedin.com" target="_blank" className="text-gray-500 hover:text-redfutura-red">
-                  <Linkedin className="h-5 w-5" />
+              </Link>
+              <p className='text-sm text-gray-600 mb-6'>
+                Sigamos creciendo juntos
+              </p>
+              <div className='flex space-x-4 mb-6'>
+                <Link
+                  href='https://linkedin.com'
+                  target='_blank'
+                  className='text-gray-500 hover:text-redfutura-red'
+                >
+                  <Linkedin className='h-5 w-5' />
                 </Link>
-                <Link href="https://instagram.com" target="_blank" className="text-gray-500 hover:text-redfutura-red">
-                  <Instagram className="h-5 w-5" />
+                <Link
+                  href='https://instagram.com'
+                  target='_blank'
+                  className='text-gray-500 hover:text-redfutura-red'
+                >
+                  <Instagram className='h-5 w-5' />
                 </Link>
               </div>
             </div>
 
             <div>
-              <h3 className="font-semibold text-lg mb-4 text-redfutura-blue">Empresa</h3>
-              <ul className="space-y-2">
+              <h3 className='font-semibold text-lg mb-4 text-redfutura-blue'>
+                Empresa
+              </h3>
+              <ul className='space-y-2'>
                 <li>
-                  <a
-                    href="/"
-                    onClick={(e) => handleNavigation(e, "/")}
-                    className="text-gray-600 hover:text-redfutura-red text-sm"
+                  <Link
+                    href='/'
+                    className='text-gray-600 hover:text-redfutura-red text-sm'
                   >
                     Home
-                  </a>
+                  </Link>
                 </li>
                 <li>
-                  <a
-                    href="/integrantes"
-                    onClick={(e) => handleNavigation(e, "/integrantes")}
-                    className="text-gray-600 hover:text-redfutura-red text-sm"
+                  <Link
+                    href='/integrantes'
+                    className='text-gray-600 hover:text-redfutura-red text-sm'
                   >
                     Integrantes
-                  </a>
+                  </Link>
                 </li>
                 <li>
-                  <a
-                    href="/proveedores"
-                    onClick={(e) => handleNavigation(e, "/proveedores")}
-                    className="text-gray-600 hover:text-redfutura-red text-sm"
+                  <Link
+                    href='/proveedores'
+                    className='text-gray-600 hover:text-redfutura-red text-sm'
                   >
                     Proveedores
-                  </a>
+                  </Link>
                 </li>
               </ul>
             </div>
 
             <div>
-              <h3 className="font-semibold text-lg mb-4 text-redfutura-blue">Productos</h3>
-              <ul className="space-y-2">
+              <h3 className='font-semibold text-lg mb-4 text-redfutura-blue'>
+                Productos
+              </h3>
+              <ul className='space-y-2'>
                 {/* Usar las categorías de productos de la fuente centralizada */}
                 {productCategories.map((category, index) => (
                   <li key={index}>
-                    <a
+                    <Link
                       href={`/productos#${category.slug}`}
-                      onClick={(e) => handleCategoryClick(e, category.slug)}
-                      className="text-gray-600 hover:text-redfutura-red text-sm"
+                      className='text-gray-600 hover:text-redfutura-red text-sm'
                     >
                       {category.name}
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>
             </div>
 
             <div>
-              <h3 className="font-semibold text-lg mb-4 text-redfutura-blue">Contacto</h3>
-              <div className="space-y-3">
-                <div className="flex items-start">
-                  <MapPin className="h-5 w-5 text-redfutura-red mr-2 mt-0.5" />
-                  <span className="text-sm text-gray-600">La Pampa 2326, Buenos Aires</span>
+              <h3 className='font-semibold text-lg mb-4 text-redfutura-blue'>
+                Contacto
+              </h3>
+              <div className='space-y-3'>
+                <div className='flex items-start'>
+                  <MapPin className='h-5 w-5 text-redfutura-red mr-2 mt-0.5' />
+                  <span className='text-sm text-gray-600'>
+                    La Pampa 2326, Buenos Aires
+                  </span>
                 </div>
-                <div className="flex items-start">
-                  <Phone className="h-5 w-5 text-redfutura-red mr-2 mt-0.5" />
-                  <span className="text-sm text-gray-600">+54 9 11 4980-4006</span>
+                <div className='flex items-start'>
+                  <Phone className='h-5 w-5 text-redfutura-red mr-2 mt-0.5' />
+                  <span className='text-sm text-gray-600'>
+                    +54 9 11 4980-4006
+                  </span>
                 </div>
-                <div className="flex items-start">
-                  <Mail className="h-5 w-5 text-redfutura-red mr-2 mt-0.5" />
-                  <span className="text-sm text-gray-600">jorge@red-futura.com</span>
+                <div className='flex items-start'>
+                  <Mail className='h-5 w-5 text-redfutura-red mr-2 mt-0.5' />
+                  <span className='text-sm text-gray-600'>
+                    jorge@red-futura.com
+                  </span>
                 </div>
-                <div className="mt-4">
+                <div className='mt-4'>
                   <a
-                    href="#"
+                    href='#'
                     onClick={handleContactClick}
-                    className="text-redfutura-red hover:text-red-700 font-medium text-sm inline-flex items-center"
+                    className='text-redfutura-red hover:text-red-700 font-medium text-sm inline-flex items-center'
                   >
                     Enviar mensaje
                     <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="h-4 w-4 ml-1"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
+                      xmlns='http://www.w3.org/2000/svg'
+                      className='h-4 w-4 ml-1'
+                      fill='none'
+                      viewBox='0 0 24 24'
+                      stroke='currentColor'
                     >
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                      <path
+                        strokeLinecap='round'
+                        strokeLinejoin='round'
+                        strokeWidth={2}
+                        d='M9 5l7 7-7 7'
+                      />
                     </svg>
                   </a>
                 </div>
@@ -152,13 +175,14 @@ export default function Footer() {
             </div>
           </div>
 
-          <div className="border-t border-gray-300 mt-10 pt-8">
-            <p className="text-sm text-gray-500 text-center">
-              Copyright © {new Date().getFullYear()} Red Futura. All Rights Reserved.
+          <div className='border-t border-gray-300 mt-10 pt-8'>
+            <p className='text-sm text-gray-500 text-center'>
+              Copyright © {new Date().getFullYear()} Red Futura. All
+              Rights Reserved.
             </p>
           </div>
         </div>
       </div>
     </footer>
-  )
+  );
 }
