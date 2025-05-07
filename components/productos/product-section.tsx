@@ -39,14 +39,10 @@ export default function ProductSection({ title, description, products = [], sect
   useEffect(() => {
     const updateVisibleCards = () => {
       const width = window.innerWidth
-      if (width < 480) {
-        setVisibleCards(1) // Móviles pequeños
-      } else if (width < 640) {
-        setVisibleCards(2) // Móviles
-      } else if (width < 768) {
-        setVisibleCards(2) // Tablets pequeñas
+      if (width < 768) {
+        setVisibleCards(2) // Móviles y tablets pequeñas: 2 tarjetas
       } else {
-        setVisibleCards(4) // Tablets y más grandes
+        setVisibleCards(4) // Tablets y más grandes: 4 tarjetas
       }
     }
 
@@ -56,11 +52,11 @@ export default function ProductSection({ title, description, products = [], sect
     return () => window.removeEventListener("resize", updateVisibleCards)
   }, [])
 
-  // Actualizar estados de navegación basados en el índice actual
+  // Actualizar estados de navegación basados en el índice actual y visibleCards
   useEffect(() => {
     setCanScrollLeft(currentIndex > 0)
-    setCanScrollRight(currentIndex < products.length - 1)
-  }, [currentIndex, products.length])
+    setCanScrollRight(currentIndex + visibleCards < products.length)
+  }, [currentIndex, products.length, visibleCards])
 
   // Asegurar que el carrusel vuelva al inicio cuando cambia el tamaño de la ventana o los productos
   useEffect(() => {
@@ -71,6 +67,37 @@ export default function ProductSection({ title, description, products = [], sect
       scrollContainerRef.current.scrollLeft = 0
     }
   }, [products, visibleCards])
+
+  // Funciones para desplazar el carrusel por grupos de tarjetas visibles
+  const scrollLeft = () => {
+    if (currentIndex > 0) {
+      const newIndex = Math.max(0, currentIndex - visibleCards)
+      setCurrentIndex(newIndex)
+
+      if (scrollContainerRef.current) {
+        const cardWidth = getCardWidth()
+        scrollContainerRef.current.scrollTo({
+          left: cardWidth * newIndex,
+          behavior: "smooth",
+        })
+      }
+    }
+  }
+
+  const scrollRight = () => {
+    if (currentIndex + visibleCards < products.length) {
+      const newIndex = Math.min(products.length - visibleCards, currentIndex + visibleCards)
+      setCurrentIndex(newIndex)
+
+      if (scrollContainerRef.current) {
+        const cardWidth = getCardWidth()
+        scrollContainerRef.current.scrollTo({
+          left: cardWidth * newIndex,
+          behavior: "smooth",
+        })
+      }
+    }
+  }
 
   // Función para obtener el ancho de una tarjeta
   const getCardWidth = (): number => {
@@ -85,37 +112,6 @@ export default function ProductSection({ title, description, products = [], sect
     const marginRight = Number.parseInt(style.marginRight || "0", 10)
 
     return firstCard.offsetWidth + marginLeft + marginRight
-  }
-
-  // Funciones para desplazar el carrusel de a 1 elemento
-  const scrollLeft = () => {
-    if (currentIndex > 0) {
-      const newIndex = currentIndex - 1
-      setCurrentIndex(newIndex)
-
-      if (scrollContainerRef.current) {
-        const cardWidth = getCardWidth()
-        scrollContainerRef.current.scrollTo({
-          left: cardWidth * newIndex,
-          behavior: "smooth",
-        })
-      }
-    }
-  }
-
-  const scrollRight = () => {
-    if (currentIndex < products.length - 1) {
-      const newIndex = currentIndex + 1
-      setCurrentIndex(newIndex)
-
-      if (scrollContainerRef.current) {
-        const cardWidth = getCardWidth()
-        scrollContainerRef.current.scrollTo({
-          left: cardWidth * newIndex,
-          behavior: "smooth",
-        })
-      }
-    }
   }
 
   // Manejar clic en el botón de contacto
@@ -145,22 +141,22 @@ export default function ProductSection({ title, description, products = [], sect
         {/* Botones de navegación - Siempre visibles */}
         <button
           onClick={scrollLeft}
-          className={`absolute left-4 top-1/2 -translate-y-1/2 z-10 bg-white rounded-full p-2 shadow-md hover:bg-gray-50 transition-all ${
+          className={`absolute left-4 top-1/2 -translate-y-1/2 z-10 bg-white !rounded-full p-2 shadow-md hover:bg-gray-50 transition-all ${
             canScrollLeft ? "opacity-100" : "opacity-50 cursor-not-allowed"
           }`}
           disabled={!canScrollLeft}
-          aria-label="Ver producto anterior"
+          aria-label="Ver productos anteriores"
         >
           <ChevronLeft className="h-5 w-5 text-redfutura-blue" />
         </button>
 
         <button
           onClick={scrollRight}
-          className={`absolute right-4 top-1/2 -translate-y-1/2 z-10 bg-white rounded-full p-2 shadow-md hover:bg-gray-50 transition-all ${
+          className={`absolute right-4 top-1/2 -translate-y-1/2 z-10 bg-white !rounded-full p-2 shadow-md hover:bg-gray-50 transition-all ${
             canScrollRight ? "opacity-100" : "opacity-50 cursor-not-allowed"
           }`}
           disabled={!canScrollRight}
-          aria-label="Ver siguiente producto"
+          aria-label="Ver siguientes productos"
         >
           <ChevronRight className="h-5 w-5 text-redfutura-blue" />
         </button>
@@ -180,38 +176,42 @@ export default function ProductSection({ title, description, products = [], sect
                 products.map((product, index) => (
                   <div
                     key={product.id}
-                    className={`flex-shrink-0 ${index > 0 ? "ml-4" : ""} w-[calc(100%-32px)] xs:w-[calc(50%-16px)] sm:w-[calc(50%-16px)] md:w-[calc(25%-16px)] lg:w-[calc(25%-16px)] xl:w-[calc(25%-16px)] min-w-[240px] snap-start`}
+                    className={`flex-shrink-0 ${
+                      index > 0 ? "ml-4" : ""
+                    } w-[calc(50%-8px)] sm:w-[calc(50%-8px)] md:w-[calc(25%-12px)] lg:w-[calc(25%-12px)] min-w-[150px] snap-start`}
                   >
-                    <div className="bg-white rounded-xl shadow-md hover:shadow-xl transition-all border border-gray-100 h-full flex flex-col overflow-hidden">
+                    <div className="bg-white !rounded-xl shadow-md hover:shadow-xl transition-all border border-gray-100 h-full flex flex-col overflow-hidden">
                       {/* Imagen del producto */}
-                      <div className="relative h-40 flex items-center justify-center p-4 bg-white rounded-t-xl">
+                      <div className="relative h-32 sm:h-40 flex items-center justify-center p-3 bg-white !rounded-t-xl">
                         <Image
                           src={getSafeImageUrl(product.image) || "/placeholder.svg"}
                           alt={product.name || "Producto"}
-                          width={150}
-                          height={150}
+                          width={120}
+                          height={120}
                           className="object-contain max-h-full max-w-full transition-transform hover:scale-105"
                         />
                       </div>
 
                       {/* Información del producto */}
-                      <div className="p-4 flex flex-col flex-grow bg-white border-t border-gray-100">
+                      <div className="p-3 flex flex-col flex-grow bg-white border-t border-gray-100">
                         <span className="text-xs text-gray-500 uppercase tracking-wider font-medium">
                           {product.brand}
                         </span>
-                        <h3 className="font-medium text-redfutura-blue mb-2 text-base line-clamp-2 h-12">
+                        <h3 className="font-medium text-redfutura-blue mb-2 text-sm sm:text-base line-clamp-2 h-10 sm:h-12">
                           {product.name}
                         </h3>
 
                         {product.description && (
-                          <p className="text-gray-600 text-sm mb-4 line-clamp-3 flex-grow">{product.description}</p>
+                          <p className="text-gray-600 text-xs sm:text-sm mb-3 line-clamp-2 flex-grow">
+                            {product.description}
+                          </p>
                         )}
 
-                        {/* Botón de consulta actualizado con el nuevo estilo */}
+                        {/* Botón de consulta */}
                         <div className="mt-auto">
                           <button
                             onClick={handleContactClick}
-                            className="bg-gradient-to-r from-redfutura-red to-redfutura-red-bright hover:from-redfutura-red-dark hover:to-redfutura-red text-white font-medium py-2 px-3 rounded-md shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-0.5 w-full text-center text-sm"
+                            className="bg-gradient-to-r from-redfutura-red to-redfutura-red-bright hover:from-redfutura-red-dark hover:to-redfutura-red text-white font-medium py-1.5 sm:py-2 px-3 !rounded-md shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-0.5 w-full text-center text-xs sm:text-sm"
                           >
                             Consultar
                           </button>

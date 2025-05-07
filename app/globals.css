@@ -209,7 +209,7 @@
   }
 }
 
-/* Añade estas reglas al final del archivo */
+/* Añade estas reglas al final del archivo para asegurar que los bordes redondeados se apliquen correctamente */
 .rounded-sm {
   border-radius: 0.125rem !important;
 }

@@ -10,7 +10,6 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["var(--font-inter)"],
         sans: ["Inter", "sans-serif"],
       },
       colors: {
@@ -74,11 +73,6 @@ module.exports = {
           "yellow-light": "#FFF3CC",
           "yellow-bright": "#FFD700",
         },
-        "red-futura": "#E30613",
-        "red-futura-dark": "#B8050F",
-        "red-futura-light": "#FF3B47",
-        "gray-futura": "#F5F5F5",
-        "dark-futura": "#333333",
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -205,5 +199,4 @@ module.exports = {
     "!rounded-full",
   ],
   plugins: [require("tailwindcss-animate")],
-  plugins: [],
 }

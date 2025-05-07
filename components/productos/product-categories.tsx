@@ -92,6 +92,7 @@ export const productCategories = categories
 export default function ProductCategories() {
   const scrollContainerRef = useRef(null)
   const [isMobile, setIsMobile] = useState(false)
+  const [isSmallScreen, setIsSmallScreen] = useState(false)
   const [canScrollLeft, setCanScrollLeft] = useState(false)
   const [canScrollRight, setCanScrollRight] = useState(true)
 
@@ -99,6 +100,7 @@ export default function ProductCategories() {
   useEffect(() => {
     const checkScreenSize = () => {
       setIsMobile(window.innerWidth < 768)
+      setIsSmallScreen(window.innerWidth < 640)
     }
 
     checkScreenSize()
@@ -106,7 +108,7 @@ export default function ProductCategories() {
     return () => window.removeEventListener("resize", checkScreenSize)
   }, [])
 
-  // Función para manejar el scroll a la sección - SIMPLIFICADA
+  // Función para manejar el scroll a la sección
   const handleScrollToSection = useCallback((slug) => {
     // Usar la función de utilidad para el scroll sin cambiar ningún estado
     scrollToSection(slug)
@@ -133,25 +135,25 @@ export default function ProductCategories() {
   // Funciones para desplazar la barra de categorías
   const scrollLeft = () => {
     if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollBy({ left: -100, behavior: "smooth" })
+      scrollContainerRef.current.scrollBy({ left: -200, behavior: "smooth" })
     }
   }
 
   const scrollRight = () => {
     if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollBy({ left: 100, behavior: "smooth" })
+      scrollContainerRef.current.scrollBy({ left: 200, behavior: "smooth" })
     }
   }
 
   return (
     <div className="py-4">
       <div className="relative">
-        {/* Flechas de navegación para móvil */}
-        {isMobile && (
+        {/* Flechas de navegación para móvil con scroll horizontal */}
+        {isMobile && !isSmallScreen && (
           <>
             <button
               onClick={scrollLeft}
-              className={`absolute left-0 top-1/2 transform -translate-y-1/2 z-10 bg-white p-1 rounded-r-md ${
+              className={`absolute left-0 top-1/2 transform -translate-y-1/2 z-10 bg-white p-1 !rounded-r-md ${
                 canScrollLeft ? "opacity-100" : "opacity-0 pointer-events-none"
               } transition-opacity`}
               aria-label="Desplazar a la izquierda"
@@ -160,7 +162,7 @@ export default function ProductCategories() {
             </button>
             <button
               onClick={scrollRight}
-              className={`absolute right-0 top-1/2 transform -translate-y-1/2 z-10 bg-white p-1 rounded-l-md ${
+              className={`absolute right-0 top-1/2 transform -translate-y-1/2 z-10 bg-white p-1 !rounded-l-md ${
                 canScrollRight ? "opacity-100" : "opacity-0 pointer-events-none"
               } transition-opacity`}
               aria-label="Desplazar a la derecha"
@@ -170,11 +172,15 @@ export default function ProductCategories() {
           </>
         )}
 
-        {/* Barra de categorías - MODIFICADA para eliminar estado activo */}
+        {/* Barra de categorías - Modificada para pantallas pequeñas */}
         <div
           ref={scrollContainerRef}
           className={`${
-            isMobile ? "flex overflow-x-auto scrollbar-hide px-6" : "grid grid-cols-5 md:grid-cols-7 lg:grid-cols-13"
+            isSmallScreen
+              ? "grid grid-cols-6 gap-1"
+              : isMobile
+                ? "flex overflow-x-auto scrollbar-hide px-6"
+                : "grid grid-cols-5 md:grid-cols-7 lg:grid-cols-13"
           } py-2`}
         >
           {categories.map((category) => (
@@ -182,20 +188,22 @@ export default function ProductCategories() {
               id={`cat-btn-${category.slug}`}
               key={category.id}
               onClick={() => handleScrollToSection(category.slug)}
-              className={`flex flex-col items-center justify-center px-2 py-2 rounded-md transition-all ${
-                isMobile ? "flex-shrink-0 mx-1" : ""
+              className={`flex flex-col items-center justify-center px-1 py-1 !rounded-md transition-all ${
+                isMobile && !isSmallScreen ? "flex-shrink-0 mx-1" : ""
               } hover:bg-redfutura-blue hover:bg-opacity-5`}
             >
-              <div className="w-12 h-12 mb-1 relative">
+              <div className={`${isSmallScreen ? "w-8 h-8" : "w-12 h-12"} mb-1 relative`}>
                 <Image
                   src={category.icon || "/placeholder.svg"}
                   alt={category.name}
-                  width={50}
-                  height={50}
+                  width={isSmallScreen ? 32 : 50}
+                  height={isSmallScreen ? 32 : 50}
                   className="object-contain"
                 />
               </div>
-              <span className="text-xs font-medium text-center whitespace-normal w-20 leading-tight text-redfutura-blue-dark">
+              <span
+                className={`text-xs font-medium text-center whitespace-normal ${isSmallScreen ? "w-16 text-[10px]" : "w-20"} leading-tight text-redfutura-blue-dark`}
+              >
                 {category.name}
               </span>
             </button>
