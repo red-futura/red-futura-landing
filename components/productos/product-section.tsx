@@ -52,10 +52,10 @@ export default function ProductSection({ title, description, products = [], sect
     return () => window.removeEventListener("resize", updateVisibleCards)
   }, [])
 
-  // Actualizar estados de navegación basados en el índice actual y visibleCards
+  // Actualizar estados de navegación basados en el índice actual
   useEffect(() => {
     setCanScrollLeft(currentIndex > 0)
-    setCanScrollRight(currentIndex + visibleCards < products.length)
+    setCanScrollRight(currentIndex < products.length - visibleCards)
   }, [currentIndex, products.length, visibleCards])
 
   // Asegurar que el carrusel vuelva al inicio cuando cambia el tamaño de la ventana o los productos
@@ -68,50 +68,37 @@ export default function ProductSection({ title, description, products = [], sect
     }
   }, [products, visibleCards])
 
-  // Funciones para desplazar el carrusel por grupos de tarjetas visibles
+  // Funciones para desplazar el carrusel de a 1 elemento
   const scrollLeft = () => {
     if (currentIndex > 0) {
-      const newIndex = Math.max(0, currentIndex - visibleCards)
+      const newIndex = currentIndex - 1
       setCurrentIndex(newIndex)
 
+      // Desplazamiento manual para asegurar precisión
       if (scrollContainerRef.current) {
-        const cardWidth = getCardWidth()
-        scrollContainerRef.current.scrollTo({
-          left: cardWidth * newIndex,
-          behavior: "smooth",
-        })
+        const cards = Array.from(scrollContainerRef.current.children)
+        if (cards.length > newIndex) {
+          const targetCard = cards[newIndex] as HTMLElement
+          scrollContainerRef.current.scrollLeft = targetCard.offsetLeft
+        }
       }
     }
   }
 
   const scrollRight = () => {
-    if (currentIndex + visibleCards < products.length) {
-      const newIndex = Math.min(products.length - visibleCards, currentIndex + visibleCards)
+    if (currentIndex < products.length - visibleCards) {
+      const newIndex = currentIndex + 1
       setCurrentIndex(newIndex)
 
+      // Desplazamiento manual para asegurar precisión
       if (scrollContainerRef.current) {
-        const cardWidth = getCardWidth()
-        scrollContainerRef.current.scrollTo({
-          left: cardWidth * newIndex,
-          behavior: "smooth",
-        })
+        const cards = Array.from(scrollContainerRef.current.children)
+        if (cards.length > newIndex) {
+          const targetCard = cards[newIndex] as HTMLElement
+          scrollContainerRef.current.scrollLeft = targetCard.offsetLeft
+        }
       }
     }
-  }
-
-  // Función para obtener el ancho de una tarjeta
-  const getCardWidth = (): number => {
-    if (!scrollContainerRef.current || !scrollContainerRef.current.firstElementChild) {
-      return 0
-    }
-
-    const firstCard = scrollContainerRef.current.firstElementChild as HTMLElement
-    // Incluir el margen en el cálculo
-    const style = window.getComputedStyle(firstCard)
-    const marginLeft = Number.parseInt(style.marginLeft || "0", 10)
-    const marginRight = Number.parseInt(style.marginRight || "0", 10)
-
-    return firstCard.offsetWidth + marginLeft + marginRight
   }
 
   // Manejar clic en el botón de contacto
@@ -145,7 +132,7 @@ export default function ProductSection({ title, description, products = [], sect
             canScrollLeft ? "opacity-100" : "opacity-50 cursor-not-allowed"
           }`}
           disabled={!canScrollLeft}
-          aria-label="Ver productos anteriores"
+          aria-label="Ver producto anterior"
         >
           <ChevronLeft className="h-5 w-5 text-redfutura-blue" />
         </button>
@@ -156,7 +143,7 @@ export default function ProductSection({ title, description, products = [], sect
             canScrollRight ? "opacity-100" : "opacity-50 cursor-not-allowed"
           }`}
           disabled={!canScrollRight}
-          aria-label="Ver siguientes productos"
+          aria-label="Ver siguiente producto"
         >
           <ChevronRight className="h-5 w-5 text-redfutura-blue" />
         </button>
@@ -166,10 +153,11 @@ export default function ProductSection({ title, description, products = [], sect
           <div className="content-container px-0">
             <div
               ref={scrollContainerRef}
-              className="flex overflow-hidden pb-4 -mx-0 snap-x"
+              className="flex overflow-hidden pb-4 -mx-0 snap-none"
               style={{
                 scrollbarWidth: "none",
                 msOverflowStyle: "none",
+                scrollBehavior: "smooth",
               }}
             >
               {products.length > 0 ? (
@@ -178,7 +166,7 @@ export default function ProductSection({ title, description, products = [], sect
                     key={product.id}
                     className={`flex-shrink-0 ${
                       index > 0 ? "ml-4" : ""
-                    } w-[calc(50%-8px)] sm:w-[calc(50%-8px)] md:w-[calc(25%-12px)] lg:w-[calc(25%-12px)] min-w-[150px] snap-start`}
+                    } w-[calc(50%-8px)] sm:w-[calc(50%-8px)] md:w-[calc(25%-12px)] lg:w-[calc(25%-12px)] min-w-[150px]`}
                   >
                     <div className="bg-white !rounded-xl shadow-md hover:shadow-xl transition-all border border-gray-100 h-full flex flex-col overflow-hidden">
                       {/* Imagen del producto */}
