@@ -94,22 +94,18 @@ export default function Testimonials() {
   }
 
   return (
-    <section className="py-12 home-section">
+    <section className="home-section">
       <div className="content-container">
         {/* Título con el azul oscuro del logo */}
-        <h2 className="text-3xl md:text-4xl font-bold text-center mb-4 text-redfutura-blue-dark">
-          Lo que dicen nuestros asociados
-        </h2>
-        <p className="text-lg text-redfutura-blue-dark text-center mb-16 max-w-3xl mx-auto">
-          Más de 140 comercios ya confían en Red Futura para crecer sus negocios
-        </p>
+        <h2 className="title-section">Lo que dicen nuestros asociados</h2>
+        <p className="subtitle-section">Más de 140 comercios ya confían en Red Futura para crecer sus negocios</p>
 
         <div className="relative">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {visibleTestimonials.map((testimonial) => (
               <div
                 key={testimonial.id}
-                className="testimonial-card p-6 h-full flex flex-col transform transition-transform hover:scale-105"
+                className="card-with-bg p-6 h-full flex flex-col transform transition-transform hover:scale-105"
               >
                 <div className="flex items-center mb-4">
                   <div className="relative h-14 w-14 rounded-full overflow-hidden mr-4 border-2 border-redfutura-blue-light">
@@ -175,11 +171,11 @@ export default function Testimonials() {
           </div>
         </div>
 
-        {/* CTA actualizado */}
+        {/* CTA actualizado con el nuevo estilo */}
         <div className="mt-12 text-center">
           <button
             onClick={openModal}
-            className="bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium py-3 px-8 rounded-md shadow-lg hover:shadow-xl transition-all"
+            className="bg-gradient-to-r from-redfutura-red to-redfutura-red-bright hover:from-redfutura-red-dark hover:to-redfutura-red text-white font-medium py-3 px-8 rounded-md shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1"
             aria-label="Quiero sumarme a la red"
           >
             Quiero sumarme a la red

@@ -2,7 +2,6 @@
 
 import { lazy, Suspense, useEffect } from "react"
 import Hero from "@/components/home/hero"
-import "@/app/home-gradient.css"
 
 // Importar componentes con lazy loading
 const Features = lazy(() => import("@/components/home/features"))

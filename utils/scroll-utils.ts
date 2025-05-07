@@ -21,17 +21,6 @@ export function scrollToSection(sectionId: string): void {
         top: offsetPosition,
         behavior: "smooth",
       })
-
-      // Eliminar el efecto de resaltado
-      // Comentado para eliminar el efecto de resaltado rojo
-      /*
-      setTimeout(() => {
-        element.classList.add("highlight-section")
-        setTimeout(() => {
-          element.classList.remove("highlight-section")
-        }, 1000)
-      }, 300)
-      */
     } else {
       console.warn(`Elemento con ID ${sectionId} no encontrado`)
     }

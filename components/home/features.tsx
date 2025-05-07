@@ -8,17 +8,13 @@ export default function Features() {
   const { openModal } = useContactModal()
 
   return (
-    <section className="py-12 home-section">
+    <section className="home-section">
       <div className="content-container">
-        {/* Título principal con el azul oscuro del logo */}
-        <h2 className="text-center text-3xl md:text-4xl font-bold mb-4 text-redfutura-blue-dark">
-          Compra al Mejor Precio en bazar, muebles y hogar
-        </h2>
-        <p className="text-center text-lg mb-16 max-w-3xl mx-auto text-redfutura-blue-dark">
-          Obtené acceso a listas de precio en tiempo real
-        </p>
+        {/* Título principal con la nueva clase section-title */}
+        <h2 className="section-title">Compra al Mejor Precio en bazar, muebles y hogar</h2>
+        <p className="section-subtitle">Obtené acceso a listas de precio en tiempo real</p>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 content-gap">
           {/* Beneficio 1 */}
           <div className="card-with-bg p-8 transform transition-transform hover:scale-105 flex flex-col h-full">
             <div className="flex justify-center mb-6">
@@ -26,10 +22,10 @@ export default function Features() {
                 <Users className="h-10 w-10 text-white" />
               </div>
             </div>
-            <h3 className="text-xl font-bold text-center mb-6 h-auto flex items-center justify-center text-redfutura-blue-dark">
+            <h3 className="card-title text-center mb-6 h-auto flex items-center justify-center">
               Junta fuerzas con más de 140 socios integrantes
             </h3>
-            <p className="text-redfutura-blue-dark text-center mb-6 flex-grow">
+            <p className="card-subtitle text-redfutura-blue-dark text-center mb-6 flex-grow">
               Obtené un mayor poder de negociación y mejora tus márgenes con compras grupales e importaciones directas!
             </p>
             <div className="text-center mt-auto pt-4">
@@ -58,10 +54,10 @@ export default function Features() {
                 <ShoppingBag className="h-10 w-10 text-white" />
               </div>
             </div>
-            <h3 className="text-xl font-bold text-center mb-6 h-auto flex items-center justify-center text-redfutura-blue-dark">
+            <h3 className="card-title text-center mb-6 h-auto flex items-center justify-center">
               Acceso a los principales proveedores de Argentina
             </h3>
-            <p className="text-redfutura-blue-dark text-center mb-6 flex-grow">
+            <p className="card-subtitle text-redfutura-blue-dark text-center mb-6 flex-grow">
               Gestionamos la apertura de cuentas por vos y te ayudamos a resolver las gestiones comerciales.
             </p>
             <div className="text-center mt-auto pt-4">
@@ -90,10 +86,10 @@ export default function Features() {
                 <HeadphonesIcon className="h-10 w-10 text-white" />
               </div>
             </div>
-            <h3 className="text-xl font-bold text-center mb-6 h-auto flex items-center justify-center text-redfutura-blue-dark">
+            <h3 className="card-title text-center mb-6 h-auto flex items-center justify-center">
               Te brindamos asesoramiento personalizado
             </h3>
-            <p className="text-redfutura-blue-dark text-center mb-6 flex-grow">
+            <p className="card-subtitle text-redfutura-blue-dark text-center mb-6 flex-grow">
               Contamos con profesionales en economía, contaduría y marketing, y el respaldo de una red con 30 años de
               experiencia!
             </p>

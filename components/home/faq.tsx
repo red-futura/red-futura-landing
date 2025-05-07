@@ -1,9 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { Plus, Minus } from "lucide-react"
+import { ChevronDown } from "lucide-react"
 import { useContactModal } from "@/contexts/contact-modal-context"
-
 // Tipo para los datos de FAQ
 interface FAQItem {
   id: number
@@ -54,47 +53,43 @@ export default function FAQ() {
   }
 
   return (
-    <section className="py-12 home-section">
+    <section className="home-section bg-gray-50">
       <div className="content-container">
         {/* Título con el mismo color que los subtítulos de las tarjetas */}
-        <h2 className="text-3xl md:text-4xl font-bold text-center mb-16 text-redfutura-blue">Preguntas frecuentes</h2>
+        <h2 className="title-section mb-16 text-center">Preguntas frecuentes</h2>
 
         <div className="max-w-3xl mx-auto">
-          {faqData.map((item) => (
-            <div key={item.id} className="mb-4 faq-item">
-              <button
-                className="w-full text-left py-6 px-6 flex justify-between items-center focus:outline-none"
-                onClick={() => toggleItem(item.id)}
-                aria-expanded={openItem === item.id}
-              >
-                <h3 className="text-xl text-redfutura-blue font-medium">{item.question}</h3>
-                <span
-                  className={`text-gray-400 flex-shrink-0 ml-4 transition-transform ${openItem === item.id ? "rotate-180" : ""}`}
-                >
-                  {openItem === item.id ? <Minus className="h-6 w-6" /> : <Plus className="h-6 w-6" />}
-                </span>
-              </button>
-
+          <div className="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100">
+            {faqData.map((item, index) => (
               <div
-                className={`overflow-hidden transition-all duration-300 ${
-                  openItem === item.id ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
-                }`}
+                key={item.id}
+                className={`border-b border-gray-100 last:border-b-0 ${openItem === item.id ? "bg-gray-50" : ""}`}
               >
-                <div className="pb-6 px-6 text-redfutura-blue">{item.answer}</div>
-              </div>
-            </div>
-          ))}
-        </div>
+                <button
+                  className="w-full text-left py-6 px-8 flex justify-between items-center focus:outline-none transition-colors duration-200 hover:bg-gray-50"
+                  onClick={() => toggleItem(item.id)}
+                  aria-expanded={openItem === item.id}
+                >
+                  <h3 className="text-xl text-redfutura-blue font-medium pr-4">{item.question}</h3>
+                  <div
+                    className={`flex-shrink-0 bg-redfutura-red text-white rounded-full p-1 transition-transform duration-300 ${
+                      openItem === item.id ? "rotate-180" : ""
+                    }`}
+                  >
+                    <ChevronDown className="h-5 w-5" />
+                  </div>
+                </button>
 
-        {/* New CTA section */}
-        <div className="mt-12 text-center">
-          <h3 className="text-xl font-bold mb-3 text-redfutura-blue">¿Tenés dudas?</h3>
-          <button
-            onClick={openModal}
-            className="bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium py-3 px-8 rounded-md shadow-lg hover:shadow-xl transition-all"
-          >
-            Agenda un llamado
-          </button>
+                <div
+                  className={`overflow-hidden transition-all duration-300 ease-in-out ${
+                    openItem === item.id ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
+                  }`}
+                >
+                  <div className="pb-6 px-8 text-redfutura-blue">{item.answer}</div>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

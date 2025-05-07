@@ -7,14 +7,11 @@ export default function HowItWorks() {
   const { openModal } = useContactModal()
 
   return (
-    <section className="py-12 home-section">
+    <section className="home-section">
       <div className="content-container">
         <div className="text-center mb-12">
-          {/* Título con el azul oscuro del logo */}
-          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-redfutura-blue-dark">Cómo funciona Red Futura</h2>
-          <p className="text-redfutura-blue-dark max-w-3xl mx-auto">
-            Unirse a nuestra red es simple y los beneficios son inmediatos
-          </p>
+          <h2 className="title-section">Cómo funciona Red Futura</h2>
+          <p className="subtitle-section">Unirse a nuestra red es simple y los beneficios son inmediatos</p>
         </div>
 
         <div className="relative max-w-5xl mx-auto">
@@ -88,11 +85,11 @@ export default function HowItWorks() {
             </div>
           </div>
 
-          {/* CTA Button - Actualizado */}
+          {/* CTA Button - Actualizado con el nuevo estilo */}
           <div className="mt-12 text-center">
             <button
               onClick={openModal}
-              className="bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium py-3 px-10 rounded-md shadow-md hover:shadow-lg transition-all"
+              className="bg-gradient-to-r from-redfutura-red to-redfutura-red-bright hover:from-redfutura-red-dark hover:to-redfutura-red text-white font-medium py-3 px-8 rounded-md shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1"
             >
               Quiero mejorar mis márgenes
             </button>

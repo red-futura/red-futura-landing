@@ -80,27 +80,27 @@ export default function ExitIntentPopup() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm transition-all duration-300"
       onClick={handleBackdropClick}
     >
       <div
         ref={modalRef}
-        className="bg-gray-50 rounded-xl shadow-xl w-full max-w-xs overflow-hidden transform transition-all duration-300 ease-out"
+        className="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden transform transition-all duration-300 ease-out border border-gray-100"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="absolute top-4 right-4 z-10">
           <button
             onClick={hideExitIntent}
-            className="text-gray-500 hover:text-gray-700 focus:outline-none"
+            className="bg-white/90 hover:bg-white text-gray-500 hover:text-redfutura-red p-1.5 rounded-full focus:outline-none transition-colors shadow-sm hover:shadow-md"
             aria-label="Cerrar"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-8">
           <div className="flex flex-col items-center mb-4">
-            <h2 className="text-lg font-medium text-center text-redfutura-blue mb-2">
+            <h2 className="text-xl font-bold text-center text-redfutura-blue mb-2">
               ¡Esperá! No te vayas, te queremos ayudar a<br />
               <span className="font-bold">crecer tu negocio</span>!
             </h2>
@@ -163,7 +163,7 @@ export default function ExitIntentPopup() {
               <div className="pt-3">
                 <button
                   type="submit"
-                  className="w-full bg-redfutura-red hover:bg-red-700 text-white font-bold py-3 px-6 rounded-md transition-colors disabled:opacity-70"
+                  className="w-full bg-gradient-to-r from-redfutura-red to-redfutura-red-bright hover:from-redfutura-red-dark hover:to-redfutura-red text-white font-bold py-3 px-6 rounded-md transition-all disabled:opacity-70 shadow-md hover:shadow-lg transform hover:-translate-y-0.5"
                   disabled={isSubmitting}
                 >
                   {isSubmitting ? (

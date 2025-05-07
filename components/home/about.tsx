@@ -5,21 +5,19 @@ import Link from "next/link"
 
 export default function About() {
   return (
-    <section className="py-12 home-section">
+    <section className="home-section">
       <div className="content-container">
         {/* Título con el azul oscuro del logo */}
-        <h2 className="text-3xl md:text-4xl font-bold text-center mb-4 text-redfutura-blue-dark">Conoce Red Futura</h2>
-        <p className="text-lg text-redfutura-blue-dark text-center mb-16 max-w-3xl mx-auto">
-          Somos la Red de Compras de mayor crecimiento en los últimos años
-        </p>
+        <h2 className="title-section">Conoce Red Futura</h2>
+        <p className="subtitle-section">Somos la Red de Compras de mayor crecimiento en los últimos años</p>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 content-gap">
           <div className="card-with-bg p-8 flex flex-col h-full">
             <div className="flex items-center mb-6">
               <div className="bg-redfutura-blue-dark rounded-full p-3 mr-4">
                 <Building2 className="h-8 w-8 text-white" />
               </div>
-              <h3 className="text-xl font-bold text-redfutura-blue-dark">Quiénes Somos</h3>
+              <h3 className="title-card">Quiénes Somos</h3>
             </div>
             <div className="flex-grow">
               <p className="text-redfutura-blue-dark mb-4">
@@ -59,17 +57,16 @@ export default function About() {
               <div className="bg-redfutura-blue-dark rounded-full p-3 mr-4">
                 <Target className="h-8 w-8 text-white" />
               </div>
-              <h3 className="text-xl font-bold text-redfutura-blue-dark">Nuestra Misión</h3>
+              <h3 className="title-card">Nuestra Misión</h3>
             </div>
             <div className="flex-grow">
               <p className="text-redfutura-blue-dark mb-4">
                 En Red Futura, nuestro objetivo es ofrecer a nuestros miembros las mejores oportunidades comerciales,
-                con acceso a ofertas exclusivas que normalmente no son accesibles y que solo se comercializan en la
-                capital.
+                con acceso a ofertas exclusivas que normalmente no son accesibles para todos.
               </p>
               <p className="text-redfutura-blue-dark mb-4">
                 Facilitamos la compra directa con fabricantes nacionales e internacionales, evitando intermediarios.
-                Brindamos apoyo en la búsqueda de nuevos negocios, proveedores y oportunidades de compra.
+                Brindamos apoyo en la búsqueda de nuevos negocios y oportunidades de compra.
               </p>
               <p className="text-redfutura-blue-dark mb-4">
                 Esta unión nos permite concentrar fuerzas, reducir costos y mejorar la rentabilidad de los comercios que

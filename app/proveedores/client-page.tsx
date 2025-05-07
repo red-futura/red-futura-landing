@@ -59,7 +59,7 @@ export default function ClientPage() {
               <a
                 href="#"
                 onClick={handleContactClick}
-                className="inline-block bg-redfutura-red hover:bg-red-700 text-white py-2.5 px-6 rounded-md transition-colors text-base font-medium"
+                className="bg-gradient-to-r from-redfutura-red to-redfutura-red-bright hover:from-redfutura-red-dark hover:to-redfutura-red text-white font-medium py-3 px-8 rounded-md shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1 inline-block"
               >
                 Quiero comprar directo
               </a>

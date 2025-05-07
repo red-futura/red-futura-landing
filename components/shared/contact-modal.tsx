@@ -41,18 +41,18 @@ export default function ContactModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm transition-all duration-300"
       onClick={handleBackdropClick}
     >
       <div
         ref={modalRef}
-        className="bg-white rounded-xl shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto transform transition-all duration-300 ease-out"
+        className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto transform transition-all duration-300 ease-out border border-gray-100"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="absolute top-3 right-3 z-10">
           <button
             onClick={closeModal}
-            className="bg-white/80 hover:bg-white text-gray-500 hover:text-redfutura-red p-1.5 rounded-full focus:outline-none transition-colors"
+            className="bg-white/90 hover:bg-white text-gray-500 hover:text-redfutura-red p-2 rounded-full focus:outline-none transition-colors shadow-sm hover:shadow-md"
             aria-label="Cerrar"
           >
             <X className="h-5 w-5" />
