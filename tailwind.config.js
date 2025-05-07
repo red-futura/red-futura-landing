@@ -10,6 +10,7 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
+        sans: ["var(--font-inter)"],
         sans: ["Inter", "sans-serif"],
       },
       colors: {
@@ -73,11 +74,25 @@ module.exports = {
           "yellow-light": "#FFF3CC",
           "yellow-bright": "#FFD700",
         },
+        "red-futura": "#E30613",
+        "red-futura-dark": "#B8050F",
+        "red-futura-light": "#FF3B47",
+        "gray-futura": "#F5F5F5",
+        "dark-futura": "#333333",
       },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+        none: "0",
+        sm: "0.125rem",
+        DEFAULT: "0.25rem",
+        md: "0.375rem",
+        lg: "0.5rem",
+        xl: "0.75rem",
+        "2xl": "1rem",
+        "3xl": "1.5rem",
+        full: "9999px",
       },
       spacing: {
         header: "80px", // Altura del header
@@ -173,5 +188,22 @@ module.exports = {
       },
     },
   },
+  safelist: [
+    "rounded",
+    "rounded-md",
+    "rounded-lg",
+    "rounded-xl",
+    "rounded-2xl",
+    "rounded-3xl",
+    "rounded-full",
+    "!rounded",
+    "!rounded-md",
+    "!rounded-lg",
+    "!rounded-xl",
+    "!rounded-2xl",
+    "!rounded-3xl",
+    "!rounded-full",
+  ],
   plugins: [require("tailwindcss-animate")],
+  plugins: [],
 }

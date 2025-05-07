@@ -85,13 +85,13 @@ export default function ExitIntentPopup() {
     >
       <div
         ref={modalRef}
-        className="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden transform transition-all duration-300 ease-out border border-gray-100"
+        className="bg-white !rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden transform transition-all duration-300 ease-out border border-gray-100"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="absolute top-4 right-4 z-10">
           <button
             onClick={hideExitIntent}
-            className="bg-white/90 hover:bg-white text-gray-500 hover:text-redfutura-red p-1.5 rounded-full focus:outline-none transition-colors shadow-sm hover:shadow-md"
+            className="bg-white/90 hover:bg-white text-gray-500 hover:text-redfutura-red p-1.5 !rounded-full focus:outline-none transition-colors shadow-sm hover:shadow-md"
             aria-label="Cerrar"
           >
             <X className="h-5 w-5" />
@@ -111,7 +111,7 @@ export default function ExitIntentPopup() {
 
           {submitSuccess ? (
             <div className="text-center py-4">
-              <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-green-100 mb-3">
+              <div className="inline-flex items-center justify-center w-12 h-12 !rounded-full bg-green-100 mb-3">
                 <svg className="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                 </svg>
@@ -127,7 +127,7 @@ export default function ExitIntentPopup() {
                   id="name"
                   name="name"
                   placeholder="Nombre y apellido"
-                  className="w-full px-3 py-2 text-sm rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-redfutura-blue focus:border-transparent transition-all"
+                  className="w-full px-3 py-2 text-sm !rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-redfutura-blue focus:border-transparent transition-all"
                   value={formData.name}
                   onChange={handleChange}
                   required
@@ -140,7 +140,7 @@ export default function ExitIntentPopup() {
                   id="phone"
                   name="phone"
                   placeholder="Teléfono"
-                  className="w-full px-3 py-2 text-sm rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-redfutura-blue focus:border-transparent transition-all"
+                  className="w-full px-3 py-2 text-sm !rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-redfutura-blue focus:border-transparent transition-all"
                   value={formData.phone}
                   onChange={handleChange}
                   required
@@ -153,7 +153,7 @@ export default function ExitIntentPopup() {
                   id="email"
                   name="email"
                   placeholder="Email"
-                  className="w-full px-3 py-2 text-sm rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-redfutura-blue focus:border-transparent transition-all"
+                  className="w-full px-3 py-2 text-sm !rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-redfutura-blue focus:border-transparent transition-all"
                   value={formData.email}
                   onChange={handleChange}
                   required
@@ -163,7 +163,7 @@ export default function ExitIntentPopup() {
               <div className="pt-3">
                 <button
                   type="submit"
-                  className="w-full bg-gradient-to-r from-redfutura-red to-redfutura-red-bright hover:from-redfutura-red-dark hover:to-redfutura-red text-white font-bold py-3 px-6 rounded-md transition-all disabled:opacity-70 shadow-md hover:shadow-lg transform hover:-translate-y-0.5"
+                  className="w-full bg-gradient-to-r from-redfutura-red to-redfutura-red-bright hover:from-redfutura-red-dark hover:to-redfutura-red text-white font-bold py-3 px-6 !rounded-md transition-all disabled:opacity-70 shadow-md hover:shadow-lg transform hover:-translate-y-0.5"
                   disabled={isSubmitting}
                 >
                   {isSubmitting ? (
