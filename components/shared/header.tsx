@@ -13,6 +13,7 @@ export default function Header() {
   const [scrolled, setScrolled] = useState(false)
   const [isProductsDropdownOpen, setIsProductsDropdownOpen] = useState(false)
   const dropdownRef = useRef(null)
+  const mobileDropdownRef = useRef(null)
   const { openModal } = useContactModal()
   const router = useRouter()
 
@@ -30,7 +31,12 @@ export default function Header() {
   // Cerrar el dropdown al hacer clic fuera de él
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+      // Verificar si el clic fue fuera de ambos dropdowns (desktop y mobile)
+      const clickedOutsideDesktop = dropdownRef.current && !dropdownRef.current.contains(event.target)
+      const clickedOutsideMobile = mobileDropdownRef.current && !mobileDropdownRef.current.contains(event.target)
+
+      // Solo cerrar si el clic fue fuera de ambos dropdowns
+      if (clickedOutsideDesktop && (clickedOutsideMobile || !mobileDropdownRef.current)) {
         setIsProductsDropdownOpen(false)
       }
     }
@@ -166,7 +172,7 @@ export default function Header() {
               >
                 Proveedores
               </Link>
-              <div className="relative">
+              <div className="relative" ref={mobileDropdownRef}>
                 <button
                   onClick={() => setIsProductsDropdownOpen(!isProductsDropdownOpen)}
                   className="w-full flex justify-center items-center px-3 py-2 rounded-md text-base font-medium text-redfutura-blue-dark hover:text-redfutura-red-bright hover:bg-gray-50 select-none"

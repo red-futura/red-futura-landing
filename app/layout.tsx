@@ -8,6 +8,7 @@ import { ContactModalProvider } from "@/contexts/contact-modal-context"
 import { ExitIntentProvider } from "@/contexts/exit-intent-context"
 import ContactModal from "@/components/shared/contact-modal"
 import ExitIntentPopup from "@/components/shared/exit-intent-popup"
+import SchemaMarkup from "@/components/shared/schema-markup"
 
 // Optimizar la carga de la fuente
 const inter = Inter({
@@ -33,6 +34,36 @@ export const metadata: Metadata = {
       },
     ],
   },
+  // Nuevos metadatos para mejorar SEO
+  metadataBase: new URL("https://www.red-futura.com"),
+  alternates: {
+    canonical: "/",
+    languages: {
+      "es-AR": "/",
+    },
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-video-preview": -1,
+      "max-snippet": -1,
+    },
+  },
+  verification: {
+    google: "verificacion-google", // Reemplazar con tu código de verificación real
+  },
+  authors: [{ name: "Red Futura" }],
+  creator: "Red Futura",
+  publisher: "Red Futura",
+  formatDetection: {
+    email: false,
+    address: false,
+    telephone: false,
+  },
     generator: 'v0.dev'
 }
 
@@ -43,6 +74,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="es">
+      <head>
+        <SchemaMarkup />
+      </head>
       <body id="top" className={inter.className}>
         <ContactModalProvider>
           <ExitIntentProvider>
