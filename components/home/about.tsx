@@ -36,7 +36,7 @@ export default function About() {
             <div className="mt-6">
               <Link
                 href="/integrantes"
-                className="text-redfutura-red hover:text-red-700 font-medium text-sm inline-flex items-center"
+                className="text-redfutura-red hover:text-redfutura-red-dark font-semibold text-sm inline-flex items-center border-b border-transparent hover:border-redfutura-red"
               >
                 Conoce a nuestros integrantes
                 <svg
@@ -76,7 +76,7 @@ export default function About() {
             <div className="mt-6">
               <Link
                 href="/proveedores"
-                className="text-redfutura-red hover:text-red-700 font-medium text-sm inline-flex items-center"
+                className="text-redfutura-red hover:text-redfutura-red-dark font-semibold text-sm inline-flex items-center border-b border-transparent hover:border-redfutura-red"
               >
                 Conoce a nuestros proveedores
                 <svg

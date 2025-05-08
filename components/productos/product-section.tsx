@@ -33,16 +33,22 @@ export default function ProductSection({ title, description, products = [], sect
   const [canScrollRight, setCanScrollRight] = useState(false)
   const [visibleCards, setVisibleCards] = useState(4) // Por defecto 4 tarjetas visibles
   const [currentIndex, setCurrentIndex] = useState(0) // Índice del primer elemento visible
+  const [screenSize, setScreenSize] = useState("large")
   const { openModal } = useContactModal()
 
   // Determinar cuántas tarjetas son visibles según el ancho de la pantalla
   useEffect(() => {
     const updateVisibleCards = () => {
       const width = window.innerWidth
-      if (width < 768) {
-        setVisibleCards(2) // Móviles y tablets pequeñas: 2 tarjetas
+      if (width < 640) {
+        setVisibleCards(2) // Móviles: 2 tarjetas
+        setScreenSize("small")
+      } else if (width < 1024) {
+        setVisibleCards(3) // Tablets: 3 tarjetas
+        setScreenSize("medium")
       } else {
-        setVisibleCards(4) // Tablets y más grandes: 4 tarjetas
+        setVisibleCards(4) // Desktops: 4 tarjetas
+        setScreenSize("large")
       }
     }
 
@@ -115,6 +121,18 @@ export default function ProductSection({ title, description, products = [], sect
     return imageUrl
   }
 
+  // Función para obtener las clases de ancho según el tamaño de pantalla
+  const getCardWidthClasses = () => {
+    switch (screenSize) {
+      case "small":
+        return "w-[calc(50%-8px)]" // 2 cards por fila
+      case "medium":
+        return "w-[calc(33.333%-12px)]" // 3 cards por fila
+      default:
+        return "w-[calc(25%-12px)]" // 4 cards por fila
+    }
+  }
+
   return (
     <section id={sectionId} className="py-8 border-t border-gray-200 w-full">
       {/* Encabezado de sección */}
@@ -164,9 +182,7 @@ export default function ProductSection({ title, description, products = [], sect
                 products.map((product, index) => (
                   <div
                     key={product.id}
-                    className={`flex-shrink-0 ${
-                      index > 0 ? "ml-4" : ""
-                    } w-[calc(50%-8px)] sm:w-[calc(50%-8px)] md:w-[calc(25%-12px)] lg:w-[calc(25%-12px)] min-w-[150px]`}
+                    className={`flex-shrink-0 ${index > 0 ? "ml-4" : ""} ${getCardWidthClasses()} min-w-[150px]`}
                   >
                     <div className="bg-white !rounded-xl shadow-md hover:shadow-xl transition-all border border-gray-100 h-full flex flex-col overflow-hidden">
                       {/* Imagen del producto */}

@@ -37,11 +37,11 @@
 
   /* ===== 2. MINI HEROES (páginas secundarias) ===== */
   .mini-hero-title {
-    @apply text-3xl md:text-4xl font-bold text-white leading-tight mb-4 text-center;
+    @apply text-3xl sm:text-4xl font-bold text-white leading-tight mb-3 sm:mb-4 text-center;
   }
 
   .mini-hero-subtitle {
-    @apply text-base md:text-lg text-white/90 max-w-2xl mx-auto mb-6 text-center;
+    @apply text-base sm:text-lg text-white/90 max-w-2xl mx-auto mb-4 sm:mb-6 text-center;
   }
 
   /* ===== 3. COMPONENTES (secciones de la home y otras páginas) ===== */

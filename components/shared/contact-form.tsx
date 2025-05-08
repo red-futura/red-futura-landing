@@ -111,30 +111,30 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           <div className="flex flex-col md:flex-row">
             {/* Lado izquierdo - Información (hidden on mobile) */}
             <div className="hidden md:flex bg-redfutura-blue text-white p-8 md:p-10 md:w-1/2 text-left flex-col justify-center">
-              <h2 className="text-xl md:text-2xl font-bold mb-4">Te queremos ayudar a crecer tu negocio</h2>
+              <h2 className="text-white text-xl md:text-2xl font-bold mb-4">Te queremos ayudar a crecer tu negocio</h2>
 
-              <p className="text-white/90 mb-12">Dejanos tus datos y nos comunicamos a la brevedad con vos</p>
+              <p className="text-white mb-12">Dejanos tus datos y nos comunicamos a la brevedad con vos</p>
 
               <div className="space-y-6 mb-12">
                 <div className="flex items-center">
                   <div className="bg-white/20 rounded-full p-1 mr-3">
                     <Check className="h-4 w-4 text-white" />
                   </div>
-                  <p className="text-white/90">Juntá fuerzas con +140 comercios</p>
+                  <p className="text-white">Juntá fuerzas con +140 comercios</p>
                 </div>
 
                 <div className="flex items-center">
                   <div className="bg-white/20 rounded-full p-1 mr-3">
                     <Check className="h-4 w-4 text-white" />
                   </div>
-                  <p className="text-white/90">Mejorá tus márgenes</p>
+                  <p className="text-white">Mejorá tus márgenes</p>
                 </div>
 
                 <div className="flex items-center">
                   <div className="bg-white/20 rounded-full p-1 mr-3">
                     <Check className="h-4 w-4 text-white" />
                   </div>
-                  <p className="text-white/90">Comprá directo</p>
+                  <p className="text-white">Comprá directo</p>
                 </div>
               </div>
 
@@ -143,14 +143,20 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                   <Image src="/contemplative-artist.png" alt="Jorge Pocztaruk" fill className="object-cover" />
                 </div>
                 <div className="text-left">
-                  <p className="font-medium">Jorge Pocztaruk</p>
-                  <p className="text-sm text-white/80">Fundador, Red Futura</p>
+                  <p className="font-medium text-white">Jorge Pocztaruk</p>
+                  <p className="text-sm text-white">Fundador, Red Futura</p>
                 </div>
               </div>
             </div>
 
             {/* Lado derecho - Formulario */}
             <div className="bg-white p-8 md:p-10 w-full md:w-1/2">
+              {/* Texto informativo solo visible en móviles */}
+              <div className="block md:hidden mb-6 text-center">
+                <h2 className="text-xl font-bold mb-3">Te queremos ayudar a crecer tu negocio</h2>
+                <p className="text-gray-600">Dejanos tus datos y nos comunicamos a la brevedad con vos</p>
+              </div>
+
               <form onSubmit={handleSubmit} className="space-y-5">
                 {/* Nombre y Apellido */}
                 <div className="group">
@@ -275,7 +281,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                 <div className="pt-4">
                   <button
                     type="submit"
-                    className="w-full bg-redfutura-red hover:bg-red-700 text-white font-medium py-3 px-8 rounded-md transition-colors disabled:opacity-70 shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all"
+                    className="w-full bg-gradient-to-r from-redfutura-red to-redfutura-red-bright hover:from-redfutura-red-dark hover:to-redfutura-red text-white font-medium py-3 px-8 rounded-md shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1 disabled:opacity-70"
                     disabled={isSubmitting}
                   >
                     {isSubmitting ? (

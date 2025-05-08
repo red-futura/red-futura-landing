@@ -1,6 +1,4 @@
 "use client"
-
-import Link from "next/link"
 import { Users, ShoppingBag, HeadphonesIcon } from "lucide-react"
 import { useContactModal } from "@/contexts/contact-modal-context"
 
@@ -29,11 +27,11 @@ export default function Features() {
               Obtené un mayor poder de negociación y mejora tus márgenes con compras grupales e importaciones directas!
             </p>
             <div className="text-center mt-auto pt-4">
-              <Link
-                href="/integrantes"
-                className="text-redfutura-red hover:text-red-700 font-medium text-sm inline-flex items-center"
+              <button
+                onClick={openModal}
+                className="text-redfutura-red hover:text-redfutura-red-dark transition-colors text-sm font-semibold flex items-center justify-center mx-auto border-b border-transparent hover:border-redfutura-red"
               >
-                Conoce a nuestros integrantes
+                Compra en grupo
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   className="h-4 w-4 ml-1"
@@ -43,7 +41,7 @@ export default function Features() {
                 >
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                 </svg>
-              </Link>
+              </button>
             </div>
           </div>
 
@@ -61,11 +59,11 @@ export default function Features() {
               Gestionamos la apertura de cuentas por vos y te ayudamos a resolver las gestiones comerciales.
             </p>
             <div className="text-center mt-auto pt-4">
-              <Link
-                href="/proveedores"
-                className="text-redfutura-red hover:text-red-700 font-medium text-sm inline-flex items-center"
+              <button
+                onClick={openModal}
+                className="text-redfutura-red hover:text-redfutura-red-dark transition-colors text-sm font-semibold flex items-center justify-center mx-auto border-b border-transparent hover:border-redfutura-red"
               >
-                Conoce a nuestros proveedores
+                Compra con garantía
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   className="h-4 w-4 ml-1"
@@ -75,7 +73,7 @@ export default function Features() {
                 >
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                 </svg>
-              </Link>
+              </button>
             </div>
           </div>
 
@@ -96,9 +94,9 @@ export default function Features() {
             <div className="text-center mt-auto pt-4">
               <button
                 onClick={openModal}
-                className="text-redfutura-red hover:text-red-700 font-medium text-sm inline-flex items-center"
+                className="text-redfutura-red hover:text-redfutura-red-dark transition-colors text-sm font-semibold flex items-center justify-center mx-auto border-b border-transparent hover:border-redfutura-red"
               >
-                Contactanos
+                Recibe asesoramiento
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   className="h-4 w-4 ml-1"

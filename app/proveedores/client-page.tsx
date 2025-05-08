@@ -47,19 +47,19 @@ export default function ClientPage() {
         {/* Fondo con degradado hacia abajo */}
         <div
           id="top"
-          className="bg-gradient-to-b from-redfutura-blue to-redfutura-blue-light py-16"
-          style={{ paddingBottom: "180px", position: "relative", zIndex: 1 }}
+          className="bg-gradient-to-b from-redfutura-blue to-redfutura-blue-light py-10 sm:py-16"
+          style={{ paddingBottom: "160px", position: "relative", zIndex: 1 }}
         >
           <div className="content-container mini-hero-content">
-            <h1 className="text-4xl font-bold text-center mb-4 text-white">Nuestros Proveedores</h1>
-            <p className="text-lg text-white text-center max-w-3xl mx-auto mb-6 opacity-90">
+            <h1 className="text-3xl sm:text-4xl font-bold text-center mb-3 sm:mb-4 text-white">Nuestros Proveedores</h1>
+            <p className="text-base sm:text-lg text-white text-center max-w-3xl mx-auto mb-4 sm:mb-6 opacity-90">
               Trabajamos con las marcas líderes de Argentina para ofrecerte lo mejor.
             </p>
             <div className="text-center">
               <a
                 href="#"
                 onClick={handleContactClick}
-                className="bg-gradient-to-r from-redfutura-red to-redfutura-red-bright hover:from-redfutura-red-dark hover:to-redfutura-red text-white font-medium py-3 px-8 rounded-md shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1 inline-block"
+                className="bg-gradient-to-r from-redfutura-red to-redfutura-red-bright hover:from-redfutura-red-dark hover:to-redfutura-red text-white font-medium py-2 sm:py-3 px-6 sm:px-8 rounded-md shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1 inline-block text-sm sm:text-base"
               >
                 Quiero comprar directo
               </a>
@@ -68,8 +68,8 @@ export default function ClientPage() {
         </div>
 
         {/* Componente de proveedores por encima - CON CARGA DIFERIDA */}
-        <div className="relative" style={{ marginTop: "-180px", zIndex: 2, position: "relative" }}>
-          <div className="content-container py-20">
+        <div className="relative" style={{ marginTop: "-160px", zIndex: 2, position: "relative" }}>
+          <div className="content-container py-16 sm:py-20">
             <div className="bg-white rounded-xl overflow-hidden shadow-xl">
               <Suspense fallback={<ProvidersSkeleton />}>
                 <Providers />

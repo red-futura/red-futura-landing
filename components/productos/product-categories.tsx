@@ -1,8 +1,7 @@
 "use client"
 
-import { useState, useEffect, useRef, useCallback } from "react"
+import { useState, useEffect, useCallback, useRef } from "react"
 import Image from "next/image"
-import { ChevronLeft, ChevronRight } from "lucide-react"
 import { scrollToSection } from "@/utils/scroll-utils"
 
 const categories = [
@@ -89,18 +88,46 @@ const categories = [
 // Exportar las categorías para que puedan ser usadas en otros componentes
 export const productCategories = categories
 
-export default function ProductCategories() {
-  const scrollContainerRef = useRef(null)
-  const [isMobile, setIsMobile] = useState(false)
-  const [isSmallScreen, setIsSmallScreen] = useState(false)
-  const [canScrollLeft, setCanScrollLeft] = useState(false)
-  const [canScrollRight, setCanScrollRight] = useState(true)
+// Dividir las categorías en filas según el tamaño de pantalla
+const getCategoryRows = (screenSize) => {
+  if (screenSize === "small") {
+    // Para pantallas pequeñas: 3 filas (5-4-4)
+    return [
+      categories.slice(0, 5), // Primera fila: 5 categorías
+      categories.slice(5, 9), // Segunda fila: 4 categorías
+      categories.slice(9), // Tercera fila: 4 categorías
+    ]
+  } else {
+    // Para pantallas medianas y grandes: 2 filas
+    const midpoint = Math.ceil(categories.length / 2)
+    return [
+      categories.slice(0, midpoint), // Primera fila
+      categories.slice(midpoint), // Segunda fila
+    ]
+  }
+}
 
-  // Detectar tamaño de pantalla
+export default function ProductCategories() {
+  const [screenSize, setScreenSize] = useState("large")
+  const containerRef = useRef(null)
+  const [containerWidth, setContainerWidth] = useState(0)
+
+  // Detectar tamaño de pantalla y ancho del contenedor
   useEffect(() => {
     const checkScreenSize = () => {
-      setIsMobile(window.innerWidth < 768)
-      setIsSmallScreen(window.innerWidth < 640)
+      const width = window.innerWidth
+      if (width < 640) {
+        setScreenSize("small") // Pequeño (3 filas)
+      } else if (width < 1024) {
+        setScreenSize("medium") // Mediano (2 filas)
+      } else {
+        setScreenSize("large") // Grande (2 filas)
+      }
+
+      // Actualizar el ancho del contenedor
+      if (containerRef.current) {
+        setContainerWidth(containerRef.current.offsetWidth)
+      }
     }
 
     checkScreenSize()
@@ -110,106 +137,74 @@ export default function ProductCategories() {
 
   // Función para manejar el scroll a la sección
   const handleScrollToSection = useCallback((slug) => {
-    // Usar la función de utilidad para el scroll sin cambiar ningún estado
     scrollToSection(slug)
   }, [])
 
-  // Comprobar si se puede hacer scroll a la izquierda o derecha
-  useEffect(() => {
-    const checkScrollability = () => {
-      if (scrollContainerRef.current) {
-        const container = scrollContainerRef.current
-        setCanScrollLeft(container.scrollLeft > 0)
-        setCanScrollRight(container.scrollLeft < container.scrollWidth - container.clientWidth - 5)
-      }
-    }
-
-    const container = scrollContainerRef.current
-    if (container) {
-      container.addEventListener("scroll", checkScrollability)
-      checkScrollability()
-      return () => container.removeEventListener("scroll", checkScrollability)
-    }
-  }, [isMobile])
-
-  // Funciones para desplazar la barra de categorías
-  const scrollLeft = () => {
-    if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollBy({ left: -200, behavior: "smooth" })
+  // Determinar el tamaño de los iconos según el tamaño de pantalla
+  const getIconSize = () => {
+    switch (screenSize) {
+      case "small":
+        return 32 // Pequeño para pantallas pequeñas
+      case "medium":
+        return 40 // Mediano para pantallas medianas
+      default:
+        return 50 // Normal para pantallas grandes
     }
   }
 
-  const scrollRight = () => {
-    if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollBy({ left: 200, behavior: "smooth" })
-    }
-  }
+  // Obtener las filas de categorías según el tamaño de pantalla
+  const categoryRows = getCategoryRows(screenSize)
+
+  // Encontrar el número máximo de categorías en una fila
+  const maxCategoriesInRow = Math.max(...categoryRows.map((row) => row.length))
+
+  // Calcular el ancho de cada categoría basado en el número máximo de categorías
+  const categoryWidth = containerWidth > 0 ? containerWidth / maxCategoriesInRow : 0
 
   return (
-    <div className="py-4">
-      <div className="relative">
-        {/* Flechas de navegación para móvil con scroll horizontal */}
-        {isMobile && !isSmallScreen && (
-          <>
-            <button
-              onClick={scrollLeft}
-              className={`absolute left-0 top-1/2 transform -translate-y-1/2 z-10 bg-white p-1 !rounded-r-md ${
-                canScrollLeft ? "opacity-100" : "opacity-0 pointer-events-none"
-              } transition-opacity`}
-              aria-label="Desplazar a la izquierda"
-            >
-              <ChevronLeft className="h-6 w-6 text-redfutura-blue-dark" />
-            </button>
-            <button
-              onClick={scrollRight}
-              className={`absolute right-0 top-1/2 transform -translate-y-1/2 z-10 bg-white p-1 !rounded-l-md ${
-                canScrollRight ? "opacity-100" : "opacity-0 pointer-events-none"
-              } transition-opacity`}
-              aria-label="Desplazar a la derecha"
-            >
-              <ChevronRight className="h-6 w-6 text-redfutura-blue-dark" />
-            </button>
-          </>
-        )}
-
-        {/* Barra de categorías - Modificada para pantallas pequeñas */}
-        <div
-          ref={scrollContainerRef}
-          className={`${
-            isSmallScreen
-              ? "grid grid-cols-6 gap-1"
-              : isMobile
-                ? "flex overflow-x-auto scrollbar-hide px-6"
-                : "grid grid-cols-5 md:grid-cols-7 lg:grid-cols-13"
-          } py-2`}
-        >
-          {categories.map((category) => (
-            <button
-              id={`cat-btn-${category.slug}`}
-              key={category.id}
-              onClick={() => handleScrollToSection(category.slug)}
-              className={`flex flex-col items-center justify-center px-1 py-1 !rounded-md transition-all ${
-                isMobile && !isSmallScreen ? "flex-shrink-0 mx-1" : ""
-              } hover:bg-redfutura-blue hover:bg-opacity-5`}
-            >
-              <div className={`${isSmallScreen ? "w-8 h-8" : "w-12 h-12"} mb-1 relative`}>
-                <Image
-                  src={category.icon || "/placeholder.svg"}
-                  alt={category.name}
-                  width={isSmallScreen ? 32 : 50}
-                  height={isSmallScreen ? 32 : 50}
-                  className="object-contain"
-                />
+    <div className="py-2 w-full" ref={containerRef}>
+      {containerWidth > 0 && (
+        <>
+          {/* Renderizar cada fila de categorías */}
+          {categoryRows.map((row, rowIndex) => (
+            <div key={`row-${rowIndex}`} className="w-full mb-3">
+              <div className="flex justify-start w-full">
+                {row.map((category) => (
+                  <button
+                    id={`cat-btn-${category.slug}`}
+                    key={category.id}
+                    onClick={() => handleScrollToSection(category.slug)}
+                    className="flex flex-col items-center justify-center !rounded-md transition-all hover:bg-redfutura-blue hover:bg-opacity-5"
+                    style={{
+                      width: `${categoryWidth}px`,
+                    }}
+                  >
+                    <div className="relative mb-1 flex justify-center">
+                      <Image
+                        src={category.icon || "/placeholder.svg"}
+                        alt={category.name}
+                        width={getIconSize()}
+                        height={getIconSize()}
+                        className="object-contain"
+                      />
+                    </div>
+                    <span
+                      className={`text-center whitespace-normal leading-tight text-redfutura-blue-dark ${
+                        screenSize === "small" ? "text-[10px]" : "text-xs"
+                      }`}
+                      style={{
+                        maxWidth: "90%",
+                      }}
+                    >
+                      {category.name}
+                    </span>
+                  </button>
+                ))}
               </div>
-              <span
-                className={`text-xs font-medium text-center whitespace-normal ${isSmallScreen ? "w-16 text-[10px]" : "w-20"} leading-tight text-redfutura-blue-dark`}
-              >
-                {category.name}
-              </span>
-            </button>
+            </div>
           ))}
-        </div>
-      </div>
+        </>
+      )}
     </div>
   )
 }
