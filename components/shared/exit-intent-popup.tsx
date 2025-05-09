@@ -218,13 +218,6 @@ export default function ExitIntentPopup() {
             </form>
           )}
         </div>
-
-        {/* Botón de cierre en la parte inferior */}
-        <div className="px-8 pb-6 pt-2 text-center">
-          <button onClick={closePopup} className="text-sm text-gray-500 hover:text-redfutura-red transition-colors">
-            No, gracias. Cerrar ventana
-          </button>
-        </div>
       </div>
     </div>
   )

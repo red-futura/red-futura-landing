@@ -173,6 +173,22 @@ export default function FAQ() {
               </div>
             ))}
           </div>
+          <div
+            className="mt-10 flex justify-center"
+            style={{
+              opacity: showFAQs ? 1 : 0,
+              transform: showFAQs ? "translateY(0)" : "translateY(6px)",
+              transition: "opacity 0.6s ease-out, transform 0.6s ease-out",
+              transitionDelay: "300ms",
+            }}
+          >
+            <button
+              onClick={() => openModal()}
+              className="bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium py-3 px-6 rounded-md shadow-sm hover:shadow-lg transition-all duration-150"
+            >
+              Tengo otra pregunta
+            </button>
+          </div>
         </div>
       </div>
     </section>
