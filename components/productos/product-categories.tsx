@@ -31,55 +31,61 @@ const categories = [
   },
   {
     id: 5,
+    name: "Electrodomésticos",
+    slug: "electrodomesticos-pequenos",
+    icon: "/icons/electrodomesticos.webp",
+  },
+  {
+    id: 6,
     name: "Lavado",
     slug: "electrodomesticos",
     icon: "/icons/lavadora.webp",
   },
   {
-    id: 6,
+    id: 7,
     name: "Heladeras",
     slug: "heladeras",
     icon: "/icons/heladera.webp",
   },
   {
-    id: 7,
+    id: 8,
     name: "Cocinas",
     slug: "cocinas",
     icon: "/icons/cocina.webp",
   },
   {
-    id: 8,
+    id: 9,
     name: "Climatización",
     slug: "climatizacion",
     icon: "/icons/aire.webp",
   },
   {
-    id: 9,
-    name: "Cuidado Personal",
+    id: 10,
+    name: "Salud",
     slug: "cuidado-personal",
     icon: "/icons/cuidado-personal.webp",
   },
   {
-    id: 10,
+    id: 11,
     name: "Muebles",
     slug: "muebles",
     icon: "/icons/silla.webp",
   },
   {
-    id: 11,
+    id: 12,
     name: "Colchones",
     slug: "colchones",
     icon: "/icons/colchon.webp",
   },
   {
-    id: 12,
+    id: 13,
     name: "Herramientas",
     slug: "herramientas",
     icon: "/icons/taladro.webp",
   },
   {
-    id: 13,
-    name: "Bicicletas & Motos",
+    id: 14,
+    name: "Rodados",
     slug: "bicicletas-motos",
     icon: "/icons/bicicleta.webp",
   },
@@ -91,11 +97,11 @@ export const productCategories = categories
 // Dividir las categorías en filas según el tamaño de pantalla
 const getCategoryRows = (screenSize) => {
   if (screenSize === "small") {
-    // Para pantallas pequeñas: 3 filas (5-4-4)
+    // Para pantallas pequeñas: 3 filas (5-5-4)
     return [
       categories.slice(0, 5), // Primera fila: 5 categorías
-      categories.slice(5, 9), // Segunda fila: 4 categorías
-      categories.slice(9), // Tercera fila: 4 categorías
+      categories.slice(5, 10), // Segunda fila: 5 categorías
+      categories.slice(10), // Tercera fila: 4 categorías
     ]
   } else {
     // Para pantallas medianas y grandes: 2 filas

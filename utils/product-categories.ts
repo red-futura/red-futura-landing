@@ -5,6 +5,7 @@ export const productCategories = [
   { name: "TV & Video", slug: "tv-video" },
   { name: "Tecnología", slug: "tecnologia" },
   { name: "Audio", slug: "audio" },
+  { name: "Electrodomésticos", slug: "electrodomesticos-pequenos" },
   { name: "Lavado", slug: "electrodomesticos" },
   { name: "Heladeras", slug: "heladeras" },
   { name: "Cocinas", slug: "cocinas" },

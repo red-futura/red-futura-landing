@@ -51,18 +51,23 @@ export default function ClientPage() {
           style={{ paddingBottom: "160px", position: "relative", zIndex: 1 }}
         >
           <div className="content-container mini-hero-content">
-            <h1 className="text-3xl sm:text-4xl font-bold text-center mb-3 sm:mb-4 text-white">Nuestros Proveedores</h1>
-            <p className="text-base sm:text-lg text-white text-center max-w-3xl mx-auto mb-4 sm:mb-6 opacity-90">
-              Trabajamos con las marcas líderes de Argentina para ofrecerte lo mejor.
-            </p>
-            <div className="text-center">
-              <a
-                href="#"
-                onClick={handleContactClick}
-                className="bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium py-2 sm:py-3 px-6 sm:px-8 rounded-md shadow-sm hover:shadow-lg transition-all duration-300 inline-block text-sm sm:text-base"
-              >
-                Quiero comprar directo
-              </a>
+            {/* Añadimos padding-top adicional en móvil para bajar el contenido un 10% */}
+            <div className="pt-4 sm:pt-0">
+              <h1 className="text-3xl sm:text-4xl font-bold text-center mb-3 sm:mb-4 text-white">
+                Nuestros Proveedores
+              </h1>
+              <p className="text-base sm:text-lg text-white text-center max-w-3xl mx-auto mb-4 sm:mb-6 opacity-90">
+                Trabajamos con las marcas líderes de Argentina para ofrecerte lo mejor.
+              </p>
+              <div className="text-center">
+                <a
+                  href="#"
+                  onClick={handleContactClick}
+                  className="bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium py-3 sm:py-3 px-8 sm:px-8 rounded-md shadow-sm hover:shadow-lg transition-all duration-300 inline-block text-lg sm:text-base"
+                >
+                  Quiero comprar directo
+                </a>
+              </div>
             </div>
           </div>
         </div>

@@ -35,31 +35,152 @@ const PRODUCTS_CSV_URL =
 let productsCache: ProductCSV[] | null = null
 
 // Actualizar el mapeo de categorías para incluir las nuevas categorías
-
-const categoryMapping: Record<string, { slug: string; title: string }> = {
-  celulares: { slug: "celulares", title: "Celulares" },
-  "tv y video": { slug: "tv-video", title: "TV & Video" },
-  "tv-video": { slug: "tv-video", title: "TV & Video" },
-  "tv & video": { slug: "tv-video", title: "TV & Video" },
-  tecnologia: { slug: "tecnologia", title: "Tecnología" },
-  tecnología: { slug: "tecnologia", title: "Tecnología" },
-  audio: { slug: "audio", title: "Audio" },
-  electrodomesticos: { slug: "electrodomesticos", title: "Lavado" },
-  electrodomésticos: { slug: "electrodomesticos", title: "Lavado" },
-  "electro domesticos": { slug: "electrodomesticos", title: "Lavado" },
-  "electro domésticos": { slug: "electrodomesticos", title: "Lavado" },
-  lavado: { slug: "electrodomesticos", title: "Lavado" },
-  heladeras: { slug: "heladeras", title: "Heladeras" },
-  cocinas: { slug: "cocinas", title: "Cocinas" },
-  climatizacion: { slug: "climatizacion", title: "Climatización" },
-  climatización: { slug: "climatizacion", title: "Climatización" },
-  "cuidado personal": { slug: "cuidado-personal", title: "Cuidado Personal" },
-  muebles: { slug: "muebles", title: "Muebles" },
-  "muebles y colchones": { slug: "muebles", title: "Muebles" },
-  colchones: { slug: "colchones", title: "Colchones" },
-  herramientas: { slug: "herramientas", title: "Herramientas" },
-  "bicicletas y motos": { slug: "bicicletas-motos", title: "Bicicletas & Motos" },
-  "bicicletas & motos": { slug: "bicicletas-motos", title: "Bicicletas & Motos" },
+const categoryMapping: Record<string, { slug: string; title: string; description: string }> = {
+  celulares: {
+    slug: "celulares",
+    title: "Celulares",
+    description: "Samsung, Motorola, Xiaomi, Realme, Iphone y mas",
+  },
+  "tv y video": {
+    slug: "tv-video",
+    title: "TV & Video",
+    description: "Smart TV Noblex, Lg, Samsung, Philips, Enova, TCL, RCA, Philco, y mas!",
+  },
+  "tv-video": {
+    slug: "tv-video",
+    title: "TV & Video",
+    description: "Smart TV Noblex, Lg, Samsung, Philips, Enova, TCL, RCA, Philco, y mas!",
+  },
+  "tv & video": {
+    slug: "tv-video",
+    title: "TV & Video",
+    description: "Smart TV Noblex, Lg, Samsung, Philips, Enova, TCL, RCA, Philco, y mas!",
+  },
+  tecnologia: {
+    slug: "tecnologia",
+    title: "Tecnología",
+    description: "Computacion, noteobokls, tablets, Smartwatches, y mas",
+  },
+  tecnología: {
+    slug: "tecnologia",
+    title: "Tecnología",
+    description: "Computacion, noteobokls, tablets, Smartwatches, y mas",
+  },
+  audio: {
+    slug: "audio",
+    title: "Audio",
+    description: "POArlatnes y audirculaers!",
+  },
+  electrodomesticos: {
+    slug: "electrodomesticos-pequenos",
+    title: "Electrodomésticos",
+    description: "Liliana, PEabody, Eiffel, Atma, Yelmo, Ultracomb y mas!",
+  },
+  electrodomésticos: {
+    slug: "electrodomesticos-pequenos",
+    title: "Electrodomésticos",
+    description: "Liliana, PEabody, Eiffel, Atma, Yelmo, Ultracomb y mas!",
+  },
+  "electro domesticos": {
+    slug: "electrodomesticos-pequenos",
+    title: "Electrodomésticos",
+    description: "Liliana, PEabody, Eiffel, Atma, Yelmo, Ultracomb y mas!",
+  },
+  "electro domésticos": {
+    slug: "electrodomesticos-pequenos",
+    title: "Electrodomésticos",
+    description: "Liliana, PEabody, Eiffel, Atma, Yelmo, Ultracomb y mas!",
+  },
+  "electrodomesticos pequeños": {
+    slug: "electrodomesticos-pequenos",
+    title: "Electrodomésticos",
+    description: "Liliana, PEabody, Eiffel, Atma, Yelmo, Ultracomb y mas!",
+  },
+  "electrodomésticos pequeños": {
+    slug: "electrodomesticos-pequenos",
+    title: "Electrodomésticos",
+    description: "Liliana, PEabody, Eiffel, Atma, Yelmo, Ultracomb y mas!",
+  },
+  lavado: {
+    slug: "electrodomesticos",
+    title: "Lavado",
+    description: "Samsung, Whirpool, Drean, Enova, Philco y mas",
+  },
+  "lavado y secado": {
+    slug: "electrodomesticos",
+    title: "Lavado",
+    description: "Samsung, Whirpool, Drean, Enova, Philco y mas",
+  },
+  lavarropas: {
+    slug: "electrodomesticos",
+    title: "Lavado",
+    description: "Samsung, Whirpool, Drean, Enova, Philco y mas",
+  },
+  heladeras: {
+    slug: "heladeras",
+    title: "Heladeras",
+    description: "Samsing, LG, Philco, Electrolux, Inerlo, y mas!",
+  },
+  cocinas: {
+    slug: "cocinas",
+    title: "Cocinas",
+    description: "A gas, escorial, moretti, y mas",
+  },
+  climatizacion: {
+    slug: "climatizacion",
+    title: "Climatización",
+    description: "Aires acondicionados, aircoolers y ventiladore",
+  },
+  climatización: {
+    slug: "climatizacion",
+    title: "Climatización",
+    description: "Aires acondicionados, aircoolers y ventiladore",
+  },
+  "cuidado personal": {
+    slug: "cuidado-personal",
+    title: "Salud",
+    description: "mquinas de afeitar, cordarolas de pelo, planchitas de pelo, secadores hy mas",
+  },
+  salud: {
+    slug: "cuidado-personal",
+    title: "Salud",
+    description: "mquinas de afeitar, cordarolas de pelo, planchitas de pelo, secadores hy mas",
+  },
+  muebles: {
+    slug: "muebles",
+    title: "Muebles",
+    description: "Placares, mesas, y mas",
+  },
+  "muebles y colchones": {
+    slug: "muebles",
+    title: "Muebles",
+    description: "Placares, mesas, y mas",
+  },
+  colchones: {
+    slug: "colchones",
+    title: "Colchones",
+    description: "Springawall",
+  },
+  herramientas: {
+    slug: "herramientas",
+    title: "Herramientas",
+    description: "talados, amoladoras, solladoras, hidrolavadoras, y mas",
+  },
+  "bicicletas y motos": {
+    slug: "bicicletas-motos",
+    title: "Rodados",
+    description: "biclceltas y motos, futura, top mega, venzo, y mas",
+  },
+  "bicicletas & motos": {
+    slug: "bicicletas-motos",
+    title: "Rodados",
+    description: "biclceltas y motos, futura, top mega, venzo, y mas",
+  },
+  rodados: {
+    slug: "bicicletas-motos",
+    title: "Rodados",
+    description: "biclceltas y motos, futura, top mega, venzo, y mas",
+  },
 }
 
 // Actualizar el orden de categorías para incluir las nuevas
@@ -68,6 +189,7 @@ const categoryOrder = [
   "tv-video",
   "tecnologia",
   "audio",
+  "electrodomesticos-pequenos",
   "electrodomesticos",
   "heladeras",
   "cocinas",
@@ -123,10 +245,12 @@ export const ProductsService = {
             ? categoryEntry[1].title
             : slug.replace(/-/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())
 
+          const categoryDescription = categoryEntry ? categoryEntry[1].description : categoryTitle
+
           categories.push({
             id: slug,
             title: categoryTitle,
-            description: `Productos de ${categoryTitle}`,
+            description: categoryDescription,
             products: products.map((p) => ({
               id: p.id,
               name: p.nombre,
@@ -462,7 +586,7 @@ const productCategories: ProductCategory[] = [
   {
     id: "celulares",
     title: "Celulares",
-    description: "Smartphones, accesorios y más",
+    description: "Samsung, Motorola, Xiaomi, Realme, Iphone y mas",
     products: [
       {
         id: 1,
@@ -497,7 +621,7 @@ const productCategories: ProductCategory[] = [
   {
     id: "tv-video",
     title: "TV & Video",
-    description: "Smart TVs, LED, OLED y más",
+    description: "Smart TV Noblex, Lg, Samsung, Philips, Enova, TCL, RCA, Philco, y mas!",
     products: [
       {
         id: 1,
@@ -532,7 +656,7 @@ const productCategories: ProductCategory[] = [
   {
     id: "tecnologia",
     title: "Tecnología",
-    description: "Laptops, tablets, accesorios y más",
+    description: "Computacion, noteobokls, tablets, Smartwatches, y mas",
     products: [
       {
         id: 1,
@@ -567,7 +691,7 @@ const productCategories: ProductCategory[] = [
   {
     id: "audio",
     title: "Audio",
-    description: "Parlantes, auriculares, equipos de sonido y más",
+    description: "POArlatnes y audirculaers!",
     products: [
       {
         id: 1,
@@ -600,9 +724,44 @@ const productCategories: ProductCategory[] = [
     ],
   },
   {
+    id: "electrodomesticos-pequenos",
+    title: "Electrodomésticos",
+    description: "Liliana, PEabody, Eiffel, Atma, Yelmo, Ultracomb y mas!",
+    products: [
+      {
+        id: 1,
+        name: "Cafetera Eléctrica",
+        brand: "Liliana",
+        description: "12 tazas, filtro permanente, función mantener caliente",
+        image: "/productos/modern-coffee-maker.png",
+      },
+      {
+        id: 2,
+        name: "Tostadora 2 Ranuras",
+        brand: "Peabody",
+        description: "7 niveles de tostado, bandeja para migas, 850W",
+        image: "/productos/sleek-toaster.png",
+      },
+      {
+        id: 3,
+        name: "Licuadora de Mano",
+        brand: "Atma",
+        description: "600W, 5 velocidades, cuchillas de acero inoxidable",
+        image: "/productos/modern-hand-blender.png",
+      },
+      {
+        id: 4,
+        name: "Freidora de Aire",
+        brand: "Ultracomb",
+        description: "3.5L, panel digital, 1500W, temporizador",
+        image: "/productos/modern-air-fryer.png",
+      },
+    ],
+  },
+  {
     id: "electrodomesticos",
-    title: "Electro domésticos",
-    description: "Heladeras, lavarropas, cocinas y más",
+    title: "Lavado",
+    description: "Samsung, Whirpool, Drean, Enova, Philco y mas",
     products: [
       {
         id: 1,
@@ -637,7 +796,7 @@ const productCategories: ProductCategory[] = [
   {
     id: "climatizacion",
     title: "Climatización",
-    description: "Aires acondicionados, ventiladores y calefactores",
+    description: "Aires acondicionados, aircoolers y ventiladore",
     products: [
       {
         id: 1,
@@ -671,8 +830,8 @@ const productCategories: ProductCategory[] = [
   },
   {
     id: "cuidado-personal",
-    title: "Cuidado Personal",
-    description: "Secadores, planchas, afeitadoras y más",
+    title: "Salud",
+    description: "mquinas de afeitar, cordarolas de pelo, planchitas de pelo, secadores hy mas",
     products: [
       {
         id: 1,
@@ -705,9 +864,9 @@ const productCategories: ProductCategory[] = [
     ],
   },
   {
-    id: "muebles-colchones",
-    title: "Muebles y Colchones",
-    description: "Muebles para living, comedor, dormitorio y colchones",
+    id: "muebles",
+    title: "Muebles",
+    description: "Placares, mesas, y mas",
     products: [
       {
         id: 1,
@@ -725,24 +884,59 @@ const productCategories: ProductCategory[] = [
       },
       {
         id: 3,
+        name: "Placard 3 Puertas",
+        brand: "Platinum",
+        description: "Melamina, con estantes y cajonera",
+        image: "/productos/modern-wardrobe-bedroom.png",
+      },
+      {
+        id: 4,
+        name: "Escritorio con Cajonera",
+        brand: "Mica",
+        description: "Melamina, 120x60cm, 3 cajones",
+        image: "/productos/modern-home-office-desk.png",
+      },
+    ],
+  },
+  {
+    id: "colchones",
+    title: "Colchones",
+    description: "Springawall",
+    products: [
+      {
+        id: 1,
         name: "Colchón de Espuma Alta Densidad",
         brand: "Piero",
         description: "2 plazas, 30kg/m³, altura 24cm",
         image: "/productos/plush-foam-comfort.png",
       },
       {
-        id: 4,
+        id: 2,
         name: "Sommier y Colchón 2 Plazas",
         brand: "Suavestar",
         description: "Resortes pocket, pillow top, tela jackard",
         image: "/productos/platform-bed-storage.png",
+      },
+      {
+        id: 3,
+        name: "Colchón Springwall",
+        brand: "Springwall",
+        description: "King size, resortes individuales, euro top",
+        image: "/productos/luxury-mattress-bedroom.png",
+      },
+      {
+        id: 4,
+        name: "Almohada Viscoelástica",
+        brand: "Cannon",
+        description: "Memory foam, antiácaros, funda lavable",
+        image: "/productos/memory-foam-pillow.png",
       },
     ],
   },
   {
     id: "herramientas",
     title: "Herramientas",
-    description: "Taladros, amoladoras, cajas de herramientas y más",
+    description: "talados, amoladoras, solladoras, hidrolavadoras, y mas",
     products: [
       {
         id: 1,
@@ -776,8 +970,8 @@ const productCategories: ProductCategory[] = [
   },
   {
     id: "bicicletas-motos",
-    title: "Bicicletas y Motos",
-    description: "Bicicletas urbanas, de montaña, eléctricas y motos",
+    title: "Rodados",
+    description: "biclceltas y motos, futura, top mega, venzo, y mas",
     products: [
       {
         id: 1,
