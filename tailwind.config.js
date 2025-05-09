@@ -89,7 +89,7 @@ module.exports = {
         full: "9999px",
       },
       spacing: {
-        header: "80px", // Altura del header
+        header: "70px", // Altura del header reducida (antes 80px)
         "content-mobile": "40px", // Margen lateral en móvil
         "content-tablet": "80px", // Margen lateral en tablet
         "content-desktop": "88px", // Margen lateral en desktop

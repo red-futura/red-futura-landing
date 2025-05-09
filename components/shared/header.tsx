@@ -89,7 +89,7 @@ export default function Header() {
 
   return (
     <header
-      className={`bg-white border-b sticky top-0 z-50 w-full h-header transition-all duration-300 ${scrolled ? "shadow-md" : ""}`}
+      className={`bg-white border-b sticky top-0 z-50 w-full h-[60px] md:h-header transition-all duration-300 ${scrolled ? "shadow-md" : ""}`}
     >
       <div className="content-container flex items-center justify-between h-full">
         <Link
@@ -99,7 +99,7 @@ export default function Header() {
           }`}
           aria-label="Red Futura - Ir al inicio"
         >
-          <div className="relative h-12 w-48 md:h-14 md:w-56 pointer-events-none">
+          <div className="relative h-10 w-40 md:h-14 md:w-56 pointer-events-none">
             <Image src="/logo.png" alt="Red Futura Logo" fill className="object-contain" priority />
           </div>
         </Link>

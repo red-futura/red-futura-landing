@@ -10,6 +10,7 @@ export default function Hero() {
   const { openModal } = useContactModal()
   const ctaRef = useRef<HTMLAnchorElement>(null)
   const [isSmallScreen, setIsSmallScreen] = useState<boolean>(false)
+  const [isVerySmallScreen, setIsVerySmallScreen] = useState<boolean>(false)
   const [isLoaded, setIsLoaded] = useState(false)
   const [showTitle, setShowTitle] = useState(false)
   const [showSubtitle, setShowSubtitle] = useState(false)
@@ -32,7 +33,9 @@ export default function Hero() {
   useEffect(() => {
     const handleResize = () => {
       const smallScreen = window.innerWidth < 640
+      const verySmallScreen = window.innerWidth < 360
       setIsSmallScreen(smallScreen)
+      setIsVerySmallScreen(verySmallScreen)
     }
 
     // Ejecutar inicialmente
@@ -92,6 +95,15 @@ export default function Hero() {
     }
   }, [])
 
+  // Versiones más cortas de los textos para pantallas muy pequeñas
+  const titleText = isVerySmallScreen
+    ? "Potenciá tu negocio con la red de compras líder"
+    : "Potenciá tu negocio con la red de compras de mayor crecimiento en Argentina"
+
+  const subtitleText = isVerySmallScreen
+    ? "Red Futura conecta a más de 140 comercios con los principales proveedores!"
+    : "Red Futura conecta a más de 140 comercios con los principales proveedores de muebles, electronica, y artículos para el hogar!"
+
   return (
     <section id="top" className="relative bg-redfutura-blue h-[90vh] min-h-[600px] max-h-[900px] overflow-hidden">
       {/* Fondo con animación de fade in */}
@@ -116,29 +128,32 @@ export default function Hero() {
 
       <div className="content-container relative z-20 h-full flex flex-col justify-center">
         <div className="flex flex-col md:flex-row items-start justify-between">
-          <div className={`max-w-2xl ${isSmallScreen ? "mb-4" : ""}`}>
-            {/* Título principal con animación de slide up */}
+          <div className={`max-w-2xl ${isSmallScreen ? "mb-4 max-w-[95%]" : ""}`}>
+            {/* Título principal con animación de slide up - REDUCIDO EN SMALL SCREEN */}
             <h1
-              className={`hero-title mb-4 md:mb-6 leading-tight ${isSmallScreen ? "text-3xl" : ""} transition-all duration-400 ease-out transform ${
+              className={`hero-title mb-4 md:mb-6 leading-tight ${
+                isSmallScreen ? "text-2xl leading-7 tracking-tight" : ""
+              } transition-all duration-400 ease-out transform ${
                 showTitle ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
               }`}
               style={{ willChange: "transform, opacity" }}
             >
-              Potenciá tu negocio con la red de compras de mayor crecimiento en Argentina
+              {titleText}
             </h1>
 
-            {/* Subtítulo con animación de slide up */}
+            {/* Subtítulo con animación de slide up - AUMENTADO EN SMALL SCREEN */}
             <p
-              className={`hero-subtitle ${isSmallScreen ? "text-sm mb-4" : ""} transition-all duration-400 ease-out transform ${
+              className={`hero-subtitle ${
+                isSmallScreen ? "text-base mb-4 font-medium leading-5" : ""
+              } transition-all duration-400 ease-out transform ${
                 showSubtitle ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
               }`}
               style={{ willChange: "transform, opacity" }}
             >
-              Red Futura conecta a más de 140 comercios con los principales proveedores de muebles, electronica, y
-              artículos para el hogar!
+              {subtitleText}
             </p>
 
-            {/* Botón CTA con animación de slide up */}
+            {/* Botón CTA con animación de slide up - AUMENTADO EN SMALL SCREEN */}
             <div
               className={`mt-4 md:mt-8 flex flex-col items-start transition-all duration-400 ease-out transform ${
                 showCTA ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
@@ -151,7 +166,7 @@ export default function Hero() {
                   href="#"
                   onClick={handleContactClick}
                   className={`w-full bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium !rounded-md shadow-sm hover:shadow-lg transition-all duration-300 text-center ${
-                    isSmallScreen ? "py-2 px-6 text-sm" : "py-3 px-8"
+                    isSmallScreen ? "py-3 px-6 text-base" : "py-3 px-8"
                   }`}
                 >
                   Te explicamos como
@@ -159,7 +174,9 @@ export default function Hero() {
 
                 {/* Texto debajo del CTA con exactamente el mismo ancho */}
                 <div className="w-full mt-2">
-                  <p className="text-white opacity-80 text-xs leading-tight text-center">
+                  <p
+                    className={`text-white opacity-80 ${isSmallScreen ? "text-sm" : "text-xs"} leading-tight text-center`}
+                  >
                     {line1}
                     <br />
                     {line2}
@@ -181,7 +198,7 @@ export default function Hero() {
               <ValueCard
                 title="Importación Directa"
                 subtitle="+Margen!"
-                icon={<Ship className={`text-redfutura-red ${isSmallScreen ? "h-6 w-6" : "h-8 w-8"}`} />}
+                icon={<Ship className={`text-redfutura-red ${isSmallScreen ? "h-5 w-5" : "h-8 w-8"}`} />}
                 smallScreen={isSmallScreen}
               />
             </div>
@@ -196,7 +213,7 @@ export default function Hero() {
               <ValueCard
                 title="Compras Grupales"
                 subtitle="+Margen"
-                icon={<Users className={`text-green-500 ${isSmallScreen ? "h-6 w-6" : "h-8 w-8"}`} />}
+                icon={<Users className={`text-green-500 ${isSmallScreen ? "h-5 w-5" : "h-8 w-8"}`} />}
                 smallScreen={isSmallScreen}
               />
             </div>
@@ -211,7 +228,7 @@ export default function Hero() {
               <ValueCard
                 title="Aperturas de cuenta"
                 subtitle="+Financiacion"
-                icon={<DollarSign className={`text-yellow-500 ${isSmallScreen ? "h-6 w-6" : "h-8 w-8"}`} />}
+                icon={<DollarSign className={`text-yellow-500 ${isSmallScreen ? "h-5 w-5" : "h-8 w-8"}`} />}
                 smallScreen={isSmallScreen}
               />
             </div>
@@ -226,7 +243,7 @@ export default function Hero() {
               <ValueCard
                 title="Gestion de redes"
                 subtitle="+Clientes"
-                icon={<Globe className={`text-blue-400 ${isSmallScreen ? "h-6 w-6" : "h-8 w-8"}`} />}
+                icon={<Globe className={`text-blue-400 ${isSmallScreen ? "h-5 w-5" : "h-8 w-8"}`} />}
                 smallScreen={isSmallScreen}
               />
             </div>

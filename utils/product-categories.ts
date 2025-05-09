@@ -9,11 +9,11 @@ export const productCategories = [
   { name: "Heladeras", slug: "heladeras" },
   { name: "Cocinas", slug: "cocinas" },
   { name: "Climatización", slug: "climatizacion" },
-  { name: "Cuidado Personal", slug: "cuidado-personal" },
+  { name: "Salud", slug: "cuidado-personal" },
   { name: "Muebles", slug: "muebles" },
   { name: "Colchones", slug: "colchones" },
   { name: "Herramientas", slug: "herramientas" },
-  { name: "Bicicletas & Motos", slug: "bicicletas-motos" },
+  { name: "Rodados", slug: "bicicletas-motos" },
 ]
 
 // Función para obtener una categoría por su slug
