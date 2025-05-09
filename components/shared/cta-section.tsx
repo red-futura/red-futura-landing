@@ -3,6 +3,8 @@
 import type React from "react"
 import { useContactModal } from "@/contexts/contact-modal-context"
 import { MessageCircleQuestionIcon } from "lucide-react"
+import { useEffect, useState } from "react"
+import { animateOnScroll } from "@/utils/animation-utils"
 
 interface CTASectionProps {
   buttonText?: string
@@ -10,6 +12,22 @@ interface CTASectionProps {
 
 export default function CTASection({ buttonText = "Agenda un llamado gratis" }: CTASectionProps) {
   const { openModal } = useContactModal()
+  const [isVisible, setIsVisible] = useState(false)
+
+  useEffect(() => {
+    // Inicializar animaciones basadas en scroll
+    const cleanup = animateOnScroll(".cta-animate", "reveal active", 20, true)
+
+    // Establecer visibilidad después de un breve retraso para permitir la animación
+    const timer = setTimeout(() => {
+      setIsVisible(true)
+    }, 100)
+
+    return () => {
+      cleanup()
+      clearTimeout(timer)
+    }
+  }, [])
 
   const handleClick = (e: React.MouseEvent) => {
     e.preventDefault()
@@ -17,15 +35,23 @@ export default function CTASection({ buttonText = "Agenda un llamado gratis" }: 
   }
 
   return (
-    <section className="py-20 bg-gradient-to-r from-redfutura-blue to-redfutura-blue-light text-white">
-      <div className="content-container relative overflow-hidden">
-        {/* Elementos decorativos de fondo */}
-        <div className="absolute top-0 right-0 w-64 h-64 bg-white opacity-5 rounded-full -translate-y-1/2 translate-x-1/2"></div>
-        <div className="absolute bottom-0 left-0 w-48 h-48 bg-redfutura-red opacity-10 rounded-full translate-y-1/2 -translate-x-1/2"></div>
+    <section className="py-20 bg-gradient-to-r from-redfutura-blue to-redfutura-blue-light text-white overflow-hidden">
+      <div className="content-container relative">
+        {/* Elementos decorativos de fondo con animación */}
+        <div
+          className={`absolute top-0 right-0 w-64 h-64 bg-white opacity-5 rounded-full -translate-y-1/2 translate-x-1/2 transition-transform duration-750 ${
+            isVisible ? "scale-100" : "scale-0"
+          }`}
+        ></div>
+        <div
+          className={`absolute bottom-0 left-0 w-48 h-48 bg-redfutura-red opacity-10 rounded-full translate-y-1/2 -translate-x-1/2 transition-transform duration-750 ${
+            isVisible ? "scale-100" : "scale-0"
+          }`}
+        ></div>
 
         <div className="flex flex-col md:flex-row items-center justify-between gap-8 relative z-10">
-          <div className="flex items-center gap-6 md:w-2/3">
-            <div className="hidden md:flex bg-white/10 rounded-full p-5">
+          <div className="flex items-center gap-6 md:w-2/3 cta-animate reveal-left">
+            <div className="hidden md:flex bg-white/10 rounded-full p-5 transition-all duration-150 hover:bg-white/20">
               <MessageCircleQuestionIcon className="h-10 w-10 text-white" />
             </div>
 
@@ -37,10 +63,10 @@ export default function CTASection({ buttonText = "Agenda un llamado gratis" }: 
             </div>
           </div>
 
-          <div className="md:w-1/3 flex justify-center md:justify-end mt-6 md:mt-0">
+          <div className="md:w-1/3 flex justify-center md:justify-end mt-6 md:mt-0 cta-animate reveal-right">
             <button
               onClick={handleClick}
-              className="bg-gradient-to-r from-redfutura-red to-redfutura-red-bright hover:from-redfutura-red-dark hover:to-redfutura-red text-white font-medium py-4 px-8 rounded-md shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1 text-lg"
+              className="bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium py-4 px-8 rounded-md shadow-sm hover:shadow-lg transition-all duration-150 text-lg"
             >
               {buttonText}
             </button>

@@ -1,7 +1,8 @@
 import type React from "react"
+import "./globals.css"
+import "./animations.css"
 import type { Metadata } from "next"
 import { Inter } from "next/font/google"
-import "./globals.css"
 import Header from "@/components/shared/header"
 import Footer from "@/components/shared/footer"
 import { ContactModalProvider } from "@/contexts/contact-modal-context"
@@ -9,84 +10,35 @@ import { ExitIntentProvider } from "@/contexts/exit-intent-context"
 import ContactModal from "@/components/shared/contact-modal"
 import ExitIntentPopup from "@/components/shared/exit-intent-popup"
 import SchemaMarkup from "@/components/shared/schema-markup"
+import { AnimationProvider } from "@/contexts/animation-context"
 
-// Optimizar la carga de la fuente
-const inter = Inter({
-  subsets: ["latin"],
-  display: "swap", // Mejora rendimiento
-  preload: true, // Mejora rendimiento
-  fallback: ["system-ui", "sans-serif"], // Fallback para mejorar CLS
-})
+const inter = Inter({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: {
-    template: "%s | Red Futura",
-    default: "Red Futura | Red de Compras Colaborativa en Argentina",
-  },
+  title: "Red Futura - Red de Compras para Comercios de Artículos para el Hogar",
   description:
-    "Red Futura es una red de compras colaborativa para pequeñas y medianas empresas dedicadas a la venta de artículos para el hogar, muebles y tecnología en Argentina.",
-  keywords: "red de compras, argentina, artículos para el hogar, muebles, tecnología, pymes",
-  icons: {
-    icon: [
-      {
-        url: "/favicon.png",
-        type: "image/png",
-      },
-    ],
-  },
-  // Nuevos metadatos para mejorar SEO
-  metadataBase: new URL("https://www.red-futura.com"),
-  alternates: {
-    canonical: "/",
-    languages: {
-      "es-AR": "/",
-    },
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-image-preview": "large",
-      "max-video-preview": -1,
-      "max-snippet": -1,
-    },
-  },
-  verification: {
-    google: "verificacion-google", // Reemplazar con tu código de verificación real
-  },
-  authors: [{ name: "Red Futura" }],
-  creator: "Red Futura",
-  publisher: "Red Futura",
-  formatDetection: {
-    email: false,
-    address: false,
-    telephone: false,
-  },
+    "Red Futura es una red de compras que une a más de 140 comercios de artículos para el hogar en Argentina, ofreciendo mejores precios y condiciones comerciales.",
+  keywords:
+    "red de compras, artículos para el hogar, electrodomésticos, muebles, tecnología, mayorista, proveedores, Argentina",
     generator: 'v0.dev'
 }
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es">
-      <head>
-        <SchemaMarkup />
-      </head>
-      <body id="top" className={inter.className}>
-        <ContactModalProvider>
-          <ExitIntentProvider>
-            <Header />
-            <main>{children}</main>
-            <Footer />
-            <ContactModal />
-            <ExitIntentPopup />
-          </ExitIntentProvider>
-        </ContactModalProvider>
+      <body className={inter.className}>
+        <AnimationProvider>
+          <ContactModalProvider>
+            <ExitIntentProvider>
+              <SchemaMarkup />
+              <Header />
+              {children}
+              <Footer />
+              <ContactModal />
+              <ExitIntentPopup />
+            </ExitIntentProvider>
+          </ContactModalProvider>
+        </AnimationProvider>
       </body>
     </html>
   )

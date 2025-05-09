@@ -184,7 +184,7 @@ export default function ProductSection({ title, description, products = [], sect
                     key={product.id}
                     className={`flex-shrink-0 ${index > 0 ? "ml-4" : ""} ${getCardWidthClasses()} min-w-[150px]`}
                   >
-                    <div className="bg-white !rounded-xl shadow-md hover:shadow-xl transition-all border border-gray-100 h-full flex flex-col overflow-hidden">
+                    <div className="bg-white !rounded-xl shadow-none hover:shadow-md transition-all duration-300 border border-gray-100 h-full flex flex-col overflow-hidden hover-elevate">
                       {/* Imagen del producto */}
                       <div className="relative h-32 sm:h-40 flex items-center justify-center p-3 bg-white !rounded-t-xl">
                         <Image
@@ -215,7 +215,7 @@ export default function ProductSection({ title, description, products = [], sect
                         <div className="mt-auto">
                           <button
                             onClick={handleContactClick}
-                            className="bg-gradient-to-r from-redfutura-red to-redfutura-red-bright hover:from-redfutura-red-dark hover:to-redfutura-red text-white font-medium py-1.5 sm:py-2 px-3 !rounded-md shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-0.5 w-full text-center text-xs sm:text-sm"
+                            className="bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium py-1.5 sm:py-2 px-3 !rounded-md shadow-sm hover:shadow-lg transition-all duration-300 w-full text-center text-xs sm:text-sm"
                           >
                             Consultar
                           </button>

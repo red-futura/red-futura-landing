@@ -77,7 +77,7 @@ export default function ClientPage() {
               <a
                 href="#"
                 onClick={handleContactClick}
-                className="bg-gradient-to-r from-redfutura-red to-redfutura-red-bright hover:from-redfutura-red-dark hover:to-redfutura-red text-white font-medium py-2 sm:py-3 px-6 sm:px-8 rounded-md shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1 inline-block text-sm sm:text-base"
+                className="bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium py-2 sm:py-3 px-6 sm:px-8 rounded-md shadow-sm hover:shadow-lg transition-all duration-300 inline-block text-sm sm:text-base"
               >
                 Quiero mejorar mis márgenes
               </a>
@@ -107,7 +107,7 @@ export default function ClientPage() {
               <p className="text-red-500">{error}</p>
               <button
                 onClick={() => window.location.reload()}
-                className="mt-4 bg-redfutura-blue text-white px-4 py-2 rounded-md shadow-md hover:shadow-lg"
+                className="mt-4 bg-redfutura-blue text-white px-4 py-2 rounded-md shadow-sm hover:shadow-lg transition-all duration-300"
               >
                 Reintentar
               </button>

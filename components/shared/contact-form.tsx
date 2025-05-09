@@ -2,8 +2,8 @@
 
 import { useState, useCallback } from "react"
 import type React from "react"
-import Image from "next/image"
 import { Check } from "lucide-react"
+import OptimizedImage from "@/components/shared/optimized-image"
 
 interface ContactFormProps {
   onSuccess?: () => void
@@ -140,7 +140,16 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
 
               <div className="flex items-center mt-12">
                 <div className="relative h-16 w-16 rounded-full overflow-hidden mr-4 border-2 border-white">
-                  <Image src="/contemplative-artist.png" alt="Jorge Pocztaruk" fill className="object-cover" />
+                  <OptimizedImage
+                    src="/contemplative-artist.png"
+                    alt="Jorge Pocztaruk"
+                    fill
+                    className="object-cover"
+                    containerClassName="h-full w-full"
+                    priority={true}
+                    sizes="64px" // Tamaño real del contenedor (16*4=64px)
+                    quality={85}
+                  />
                 </div>
                 <div className="text-left">
                   <p className="font-medium text-white">Jorge Pocztaruk</p>
@@ -150,17 +159,17 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
             </div>
 
             {/* Lado derecho - Formulario */}
-            <div className="bg-white p-8 md:p-10 w-full md:w-1/2">
+            <div className="bg-white p-5 sm:p-6 md:p-8 lg:p-10 w-full md:w-1/2">
               {/* Texto informativo solo visible en móviles */}
-              <div className="block md:hidden mb-6 text-center">
-                <h2 className="text-xl font-bold mb-3">Te queremos ayudar a crecer tu negocio</h2>
-                <p className="text-gray-600">Dejanos tus datos y nos comunicamos a la brevedad con vos</p>
+              <div className="block md:hidden mb-3 text-center">
+                <h2 className="text-lg font-bold mb-1">Te queremos ayudar a crecer tu negocio</h2>
+                <p className="text-gray-600 text-sm">Dejanos tus datos y nos comunicamos a la brevedad con vos</p>
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-5">
+              <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4 md:space-y-5">
                 {/* Nombre y Apellido */}
                 <div className="group">
-                  <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
+                  <label htmlFor="name" className="block text-xs sm:text-sm font-medium text-gray-700 mb-0.5 sm:mb-1">
                     Nombre y Apellido
                   </label>
                   <input
@@ -168,7 +177,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                     id="name"
                     name="name"
                     placeholder="Ingresa tu nombre completo"
-                    className="w-full px-4 py-2.5 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-redfutura-blue focus:border-transparent transition-all text-sm"
+                    className="w-full px-3 py-2 sm:px-4 sm:py-2.5 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-redfutura-blue focus:border-transparent transition-all text-xs sm:text-sm"
                     value={formData.name}
                     onChange={handleChange}
                     required
@@ -177,7 +186,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
 
                 {/* Teléfono */}
                 <div className="group">
-                  <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1">
+                  <label htmlFor="phone" className="block text-xs sm:text-sm font-medium text-gray-700 mb-0.5 sm:mb-1">
                     Teléfono
                   </label>
                   <input
@@ -185,7 +194,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                     id="phone"
                     name="phone"
                     placeholder="Ej: +54 9 11 1234-5678"
-                    className="w-full px-4 py-2.5 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-redfutura-blue focus:border-transparent transition-all text-sm"
+                    className="w-full px-3 py-2 sm:px-4 sm:py-2.5 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-redfutura-blue focus:border-transparent transition-all text-xs sm:text-sm"
                     value={formData.phone}
                     onChange={handleChange}
                     required
@@ -194,7 +203,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
 
                 {/* Email */}
                 <div className="group">
-                  <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+                  <label htmlFor="email" className="block text-xs sm:text-sm font-medium text-gray-700 mb-0.5 sm:mb-1">
                     Email
                   </label>
                   <input
@@ -202,7 +211,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                     id="email"
                     name="email"
                     placeholder="tu@email.com"
-                    className="w-full px-4 py-2.5 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-redfutura-blue focus:border-transparent transition-all text-sm"
+                    className="w-full px-3 py-2 sm:px-4 sm:py-2.5 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-redfutura-blue focus:border-transparent transition-all text-xs sm:text-sm"
                     value={formData.email}
                     onChange={handleChange}
                     required
@@ -211,13 +220,16 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
 
                 {/* Tipo de Local */}
                 <div className="group">
-                  <label htmlFor="localType" className="block text-sm font-medium text-gray-700 mb-1">
+                  <label
+                    htmlFor="localType"
+                    className="block text-xs sm:text-sm font-medium text-gray-700 mb-0.5 sm:mb-1"
+                  >
                     ¿Tenés local?
                   </label>
                   <select
                     id="localType"
                     name="localType"
-                    className="w-full px-4 py-2.5 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-redfutura-blue focus:border-transparent transition-all bg-white h-[45px] text-sm"
+                    className="w-full px-3 py-2 sm:px-4 sm:py-2.5 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-redfutura-blue focus:border-transparent transition-all bg-white h-[38px] sm:h-[45px] text-xs sm:text-sm"
                     value={formData.localType}
                     onChange={handleChange}
                     required
@@ -235,16 +247,19 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
 
                 {/* Fecha y Hora para llamado */}
                 <div className="group">
-                  <label htmlFor="callDate" className="block text-sm font-medium text-gray-700 mb-1">
+                  <label
+                    htmlFor="callDate"
+                    className="block text-xs sm:text-sm font-medium text-gray-700 mb-0.5 sm:mb-1"
+                  >
                     ¿Cuándo te queda bien?
                   </label>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-4">
                     <div>
                       <input
                         type="date"
                         id="callDate"
                         name="callDate"
-                        className="w-full px-4 py-2.5 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-redfutura-blue focus:border-transparent transition-all h-[45px] bg-white text-sm"
+                        className="w-full px-3 py-2 sm:px-4 sm:py-2.5 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-redfutura-blue focus:border-transparent transition-all h-[38px] sm:h-[45px] bg-white text-xs sm:text-sm"
                         value={formData.callDate}
                         onChange={handleChange}
                         min={today}
@@ -255,7 +270,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                       <select
                         id="callTime"
                         name="callTime"
-                        className="w-full px-4 py-2.5 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-redfutura-blue focus:border-transparent transition-all bg-white h-[45px] text-sm"
+                        className="w-full px-3 py-2 sm:px-4 sm:py-2.5 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-redfutura-blue focus:border-transparent transition-all bg-white h-[38px] sm:h-[45px] text-xs sm:text-sm"
                         value={formData.callTime}
                         onChange={handleChange}
                       >
@@ -273,21 +288,21 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                 </div>
 
                 {submitError && (
-                  <div className="bg-red-50 border border-red-200 rounded-md p-4">
-                    <p className="text-red-700 text-sm">{submitError}</p>
+                  <div className="bg-red-50 border border-red-200 rounded-md p-2 sm:p-4">
+                    <p className="text-red-700 text-xs sm:text-sm">{submitError}</p>
                   </div>
                 )}
 
-                <div className="pt-4">
+                <div className="pt-2 sm:pt-4">
                   <button
                     type="submit"
-                    className="w-full bg-gradient-to-r from-redfutura-red to-redfutura-red-bright hover:from-redfutura-red-dark hover:to-redfutura-red text-white font-medium py-3 px-8 rounded-md shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1 disabled:opacity-70"
+                    className="w-full bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium py-2 sm:py-3 px-6 sm:px-8 rounded-md shadow-sm hover:shadow-lg transition-all duration-150 disabled:opacity-70 text-sm"
                     disabled={isSubmitting}
                   >
                     {isSubmitting ? (
                       <div className="flex items-center justify-center">
                         <svg
-                          className="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                          className="animate-spin -ml-1 mr-2 h-3 w-3 sm:h-4 sm:w-4 text-white"
                           xmlns="http://www.w3.org/2000/svg"
                           fill="none"
                           viewBox="0 0 24 24"
@@ -314,7 +329,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                   </button>
                 </div>
 
-                <p className="text-xs text-gray-500 text-center mt-4">
+                <p className="text-[10px] sm:text-xs text-gray-500 text-center mt-1 sm:mt-4">
                   Al enviar este formulario, aceptas recibir comunicaciones de Red Futura.
                 </p>
               </form>

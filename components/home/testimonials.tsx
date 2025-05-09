@@ -1,9 +1,9 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import Image from "next/image"
+import { useState, useEffect, useRef } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { useContactModal } from "@/contexts/contact-modal-context"
+import OptimizedImage from "@/components/shared/optimized-image"
 
 const testimonials = [
   {
@@ -53,6 +53,30 @@ export default function Testimonials() {
   const [visibleTestimonials, setVisibleTestimonials] = useState<typeof testimonials>([])
   const [windowWidth, setWindowWidth] = useState(0)
   const { openModal } = useContactModal()
+  const [isAnimating, setIsAnimating] = useState(false)
+  const sectionRef = useRef(null)
+  const [isVisible, setIsVisible] = useState(false)
+  const [showTitle, setShowTitle] = useState(false)
+  const [showTestimonials, setShowTestimonials] = useState(false)
+  const [showControls, setShowControls] = useState(false)
+  const [loadedImages, setLoadedImages] = useState<Record<string, boolean>>({})
+
+  // Precargar solo las primeras 3 imágenes (o menos según el ancho de pantalla)
+  useEffect(() => {
+    let itemsToPreload = 1
+    if (window.innerWidth >= 1024) {
+      itemsToPreload = 3
+    } else if (window.innerWidth >= 640) {
+      itemsToPreload = 2
+    }
+
+    // Precargar solo las imágenes visibles inicialmente
+    for (let i = 0; i < itemsToPreload; i++) {
+      const index = i % testimonials.length
+      const img = new Image()
+      img.src = testimonials[index].image
+    }
+  }, [])
 
   useEffect(() => {
     const handleResize = () => {
@@ -65,6 +89,41 @@ export default function Testimonials() {
     window.addEventListener("resize", handleResize)
     return () => window.removeEventListener("resize", handleResize)
   }, [])
+
+  useEffect(() => {
+    // Función para verificar si la sección está visible
+    const checkVisibility = () => {
+      if (!sectionRef.current) return
+
+      const rect = sectionRef.current.getBoundingClientRect()
+      const isInView = rect.top <= window.innerHeight * 0.75 && rect.bottom >= 0
+
+      if (isInView && !isVisible) {
+        setIsVisible(true)
+
+        // Secuencia de arriba hacia abajo
+        setShowTitle(true)
+
+        setTimeout(() => {
+          setShowTestimonials(true)
+
+          setTimeout(() => {
+            setShowControls(true)
+          }, 300)
+        }, 500)
+      }
+    }
+
+    // Verificar visibilidad inicial
+    checkVisibility()
+
+    // Agregar listener de scroll
+    window.addEventListener("scroll", checkVisibility)
+
+    return () => {
+      window.removeEventListener("scroll", checkVisibility)
+    }
+  }, [isVisible])
 
   useEffect(() => {
     // Determine how many testimonials to show based on screen width
@@ -85,43 +144,111 @@ export default function Testimonials() {
     setVisibleTestimonials(visible)
   }, [currentIndex, windowWidth])
 
+  const handleImageLoad = (id: number) => {
+    setLoadedImages((prev) => ({
+      ...prev,
+      [id]: true,
+    }))
+  }
+
   const nextSlide = () => {
+    if (isAnimating) return
+    setIsAnimating(true)
     setCurrentIndex((prevIndex) => (prevIndex + 1) % testimonials.length)
+    setTimeout(() => setIsAnimating(false), 700)
   }
 
   const prevSlide = () => {
+    if (isAnimating) return
+    setIsAnimating(true)
     setCurrentIndex((prevIndex) => (prevIndex - 1 + testimonials.length) % testimonials.length)
+    setTimeout(() => setIsAnimating(false), 700)
+  }
+
+  // Función para animar texto por palabras en lugar de por letras
+  const AnimatedText = ({ text, isVisible, delay = 0, className = "" }) => {
+    const words = text.split(" ")
+
+    return (
+      <span className={`block overflow-hidden ${className}`}>
+        {words.map((word, wordIndex) => (
+          <span key={wordIndex} className="inline-block" style={{ marginRight: "0.25em" }}>
+            <span
+              className="inline-block transform"
+              style={{
+                transitionProperty: "opacity, transform",
+                transitionDuration: "600ms", // Reducido de 800ms a 600ms
+                transitionTimingFunction: "cubic-bezier(0.33, 0.1, 0.25, 1)", // Curva más suave
+                transitionDelay: `${delay + wordIndex * 20}ms`, // Reducido de 30ms a 20ms
+                opacity: isVisible ? 1 : 0,
+                transform: isVisible ? "translateY(0)" : "translateY(6px)", // Reducido de 10px a 6px
+              }}
+            >
+              {word}
+            </span>
+          </span>
+        ))}
+      </span>
+    )
   }
 
   return (
-    <section className="home-section">
+    <section className="home-section" ref={sectionRef}>
       <div className="content-container">
-        {/* Título con el azul oscuro del logo */}
-        <h2 className="title-section">Lo que dicen nuestros asociados</h2>
-        <p className="subtitle-section">Más de 140 comercios ya confían en Red Futura para crecer sus negocios</p>
+        {/* Título y subtítulo aparecen primero */}
+        <div className="text-center mb-12 overflow-hidden">
+          <h2 className="title-section overflow-hidden">
+            <AnimatedText text="Lo que dicen nuestros asociados" isVisible={showTitle} delay={0} />
+          </h2>
+          <p className="subtitle-section overflow-hidden">
+            <AnimatedText
+              text="Más de 140 comercios ya confían en Red Futura para crecer sus negocios"
+              isVisible={showTitle}
+              delay={500}
+            />
+          </p>
+        </div>
 
         <div className="relative">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {visibleTestimonials.map((testimonial) => (
+            {/* Todos los testimonios aparecen al mismo tiempo */}
+            {visibleTestimonials.map((testimonial, index) => (
               <div
                 key={testimonial.id}
-                className="card-with-bg p-6 h-full flex flex-col transform transition-transform hover:scale-105"
+                className="card-with-bg p-6 h-full flex flex-col shadow-none hover:shadow-md transition-shadow duration-300 overflow-hidden"
+                style={{
+                  transform: showTestimonials ? "translateY(0)" : "translateY(6px)", // Reducido de 10px a 6px
+                  opacity: showTestimonials ? 1 : 0,
+                  transition: "transform 0.6s ease-out, opacity 0.6s ease-out", // Reducido de 0.8s a 0.6s
+                  transitionDelay: "0ms",
+                }}
               >
                 <div className="flex items-center mb-4">
                   <div className="relative h-14 w-14 rounded-full overflow-hidden mr-4 border-2 border-redfutura-blue-light">
-                    <Image
-                      src={testimonial.image || "/placeholder.svg"}
+                    <OptimizedImage
+                      src={testimonial.image}
                       alt={testimonial.name}
                       fill
                       className="object-cover"
+                      containerClassName="h-full w-full"
+                      priority={index === 0} // Priorizar la primera imagen visible
+                      onLoad={() => handleImageLoad(testimonial.id)}
+                      sizes="56px" // Tamaño real del contenedor (14*4=56px)
+                      quality={85} // Calidad ligeramente reducida para mejorar rendimiento
                     />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-redfutura-blue-dark text-base">{testimonial.name}</h3>
-                    <p className="text-sm text-redfutura-blue-dark h-5">{testimonial.position}</p>
+                    <h3 className="font-semibold text-redfutura-blue-dark text-base overflow-hidden">
+                      <AnimatedText text={testimonial.name} isVisible={showTestimonials} delay={200} />
+                    </h3>
+                    <p className="text-sm text-redfutura-blue-dark h-5 overflow-hidden">
+                      <AnimatedText text={testimonial.position} isVisible={showTestimonials} delay={300} />
+                    </p>
                   </div>
                 </div>
-                <p className="text-redfutura-blue-dark italic flex-grow">{testimonial.content}</p>
+                <p className="text-redfutura-blue-dark italic flex-grow overflow-hidden">
+                  <AnimatedText text={testimonial.content} isVisible={showTestimonials} delay={400} />
+                </p>
                 <div className="mt-4 flex">
                   {[...Array(5)].map((_, i) => (
                     <svg
@@ -130,6 +257,12 @@ export default function Testimonials() {
                       xmlns="http://www.w3.org/2000/svg"
                       viewBox="0 0 20 20"
                       fill="currentColor"
+                      style={{
+                        opacity: showTestimonials ? 1 : 0,
+                        transform: showTestimonials ? "scale(1)" : "scale(0.5)",
+                        transition: "opacity 0.8s ease-out, transform 0.8s ease-out",
+                        transitionDelay: `${500 + i * 50}ms`,
+                      }}
                     >
                       <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-.118L2.98 8.72c-.783-.57-.38-1.81.588-.181h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                     </svg>
@@ -139,43 +272,63 @@ export default function Testimonials() {
             ))}
           </div>
 
-          {/* Navigation buttons */}
-          <button
-            onClick={prevSlide}
-            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 lg:-translate-x-8 bg-white rounded-full p-2 shadow-md hover:bg-gray-100 focus:outline-none"
-            aria-label="Testimonio anterior"
-          >
-            <ChevronLeft className="h-6 w-6 text-redfutura-blue-dark" />
-          </button>
+          {/* Navigation buttons y controles aparecen después de los testimonios */}
+          <div className={`transition-opacity duration-600 ease-out ${showControls ? "opacity-100" : "opacity-0"}`}>
+            <button
+              onClick={prevSlide}
+              className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 lg:-translate-x-8 bg-white rounded-full p-2 shadow-sm hover:shadow-md focus:outline-none transition-shadow duration-300"
+              aria-label="Testimonio anterior"
+              disabled={isAnimating || !showControls}
+            >
+              <ChevronLeft className="h-6 w-6 text-redfutura-blue-dark" />
+            </button>
 
-          <button
-            onClick={nextSlide}
-            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 lg:translate-x-8 bg-white rounded-full p-2 shadow-md hover:bg-gray-100 focus:outline-none"
-            aria-label="Testimonio siguiente"
-          >
-            <ChevronRight className="h-6 w-6 text-redfutura-blue-dark" />
-          </button>
+            <button
+              onClick={nextSlide}
+              className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 lg:translate-x-8 bg-white rounded-full p-2 shadow-sm hover:shadow-md focus:outline-none transition-shadow duration-300"
+              aria-label="Testimonio siguiente"
+              disabled={isAnimating || !showControls}
+            >
+              <ChevronRight className="h-6 w-6 text-redfutura-blue-dark" />
+            </button>
 
-          {/* Indicators */}
-          <div className="flex justify-center mt-10 space-x-2">
-            {testimonials.map((_, index) => (
-              <button
-                key={index}
-                onClick={() => setCurrentIndex(index)}
-                className={`h-2 rounded-full transition-all ${
-                  index === currentIndex ? "w-8 bg-redfutura-blue-dark" : "w-2 bg-gray-300"
-                }`}
-                aria-label={`Ir al testimonio ${index + 1}`}
-              />
-            ))}
+            {/* Indicators */}
+            <div className="flex justify-center mt-10 space-x-2">
+              {testimonials.map((_, index) => (
+                <button
+                  key={index}
+                  onClick={() => {
+                    if (!isAnimating && showControls) {
+                      setIsAnimating(true)
+                      setCurrentIndex(index)
+                      setTimeout(() => setIsAnimating(false), 600) // Reducido de 700ms a 600ms
+                    }
+                  }}
+                  className={`h-2 rounded-full transition-all duration-250 ${
+                    index === currentIndex ? "w-8 bg-redfutura-blue-dark" : "w-2 bg-gray-300 hover:bg-gray-400"
+                  }`}
+                  aria-label={`Ir al testimonio ${index + 1}`}
+                  style={{
+                    opacity: showControls ? 1 : 0,
+                    transform: showControls ? "translateY(0)" : "translateY(6px)", // Reducido de 10px a 6px
+                    transition: "opacity 0.6s ease-out, transform 0.6s ease-out", // Reducido de 0.8s a 0.6s
+                    transitionDelay: `${index * 40}ms`, // Reducido de 50ms a 40ms
+                  }}
+                />
+              ))}
+            </div>
           </div>
         </div>
 
-        {/* CTA actualizado con el nuevo estilo */}
-        <div className="mt-12 text-center">
+        {/* CTA aparece al final */}
+        <div
+          className={`mt-12 text-center transform transition-all duration-600 ease-out ${
+            showControls ? "opacity-100 translate-y-0" : "opacity-0 translate-y-12"
+          }`}
+        >
           <button
             onClick={openModal}
-            className="bg-gradient-to-r from-redfutura-red to-redfutura-red-bright hover:from-redfutura-red-dark hover:to-redfutura-red text-white font-medium py-3 px-8 rounded-md shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1"
+            className="bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium py-3 px-8 rounded-md shadow-sm hover:shadow-lg transition-shadow duration-300"
             aria-label="Quiero sumarme a la red"
           >
             Quiero sumarme a la red

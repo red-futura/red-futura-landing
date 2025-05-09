@@ -9,6 +9,7 @@ export default function ExitIntentPopup() {
   const { isExitIntentShown, hideExitIntent } = useExitIntent()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitSuccess, setSubmitSuccess] = useState(false)
+  const [isClosing, setIsClosing] = useState(false)
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
@@ -16,10 +17,20 @@ export default function ExitIntentPopup() {
   })
   const modalRef = useRef<HTMLDivElement>(null)
 
+  // Función para cerrar el popup con animación
+  const closePopup = () => {
+    setIsClosing(true)
+    // Esperar a que termine la animación antes de ocultar completamente
+    setTimeout(() => {
+      hideExitIntent()
+      setIsClosing(false)
+    }, 300)
+  }
+
   // Cerrar el modal al presionar Escape
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") hideExitIntent()
+      if (e.key === "Escape") closePopup()
     }
 
     if (isExitIntentShown) {
@@ -38,7 +49,7 @@ export default function ExitIntentPopup() {
   // Cerrar el modal al hacer clic fuera de él
   const handleBackdropClick = (e: React.MouseEvent) => {
     if (modalRef.current && !modalRef.current.contains(e.target as Node)) {
-      hideExitIntent()
+      closePopup()
     }
   }
 
@@ -65,7 +76,7 @@ export default function ExitIntentPopup() {
 
       // Cerrar el modal después de un breve retraso
       setTimeout(() => {
-        hideExitIntent()
+        closePopup()
         // Resetear el estado de éxito para futuras aperturas
         setTimeout(() => setSubmitSuccess(false), 500)
       }, 2000)
@@ -80,17 +91,21 @@ export default function ExitIntentPopup() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm transition-all duration-300"
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm transition-opacity duration-300 ${
+        isClosing ? "opacity-0" : "opacity-100"
+      }`}
       onClick={handleBackdropClick}
     >
       <div
         ref={modalRef}
-        className="bg-white !rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden transform transition-all duration-300 ease-out border border-gray-100"
+        className={`bg-white !rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden border border-gray-100 transition-all duration-300 ${
+          isClosing ? "opacity-0 scale-95" : "opacity-100 scale-100"
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="absolute top-4 right-4 z-10">
           <button
-            onClick={hideExitIntent}
+            onClick={closePopup}
             className="bg-white/90 hover:bg-white text-gray-500 hover:text-redfutura-red p-1.5 !rounded-full focus:outline-none transition-colors shadow-sm hover:shadow-md"
             aria-label="Cerrar"
           >
@@ -101,7 +116,8 @@ export default function ExitIntentPopup() {
         <div className="p-8">
           <div className="flex flex-col items-center mb-4">
             <h2 className="text-xl font-bold text-center text-redfutura-blue mb-2">
-              ¡Esperá! No te vayas, te queremos ayudar a<br />
+              ¡Esperá! No te vayas, te queremos ayudar a
+              <br />
               <span className="font-bold">crecer tu negocio</span>!
             </h2>
             <p className="text-redfutura-blue text-center text-sm mb-4">
@@ -163,7 +179,7 @@ export default function ExitIntentPopup() {
               <div className="pt-3">
                 <button
                   type="submit"
-                  className="w-full bg-gradient-to-r from-redfutura-red to-redfutura-red-bright hover:from-redfutura-red-dark hover:to-redfutura-red text-white font-bold py-3 px-6 !rounded-md transition-all disabled:opacity-70 shadow-md hover:shadow-lg transform hover:-translate-y-0.5"
+                  className="w-full bg-redfutura-red hover:bg-redfutura-red-dark text-white font-bold py-3 px-6 !rounded-md transition-all disabled:opacity-70 shadow-md hover:shadow-lg"
                   disabled={isSubmitting}
                 >
                   {isSubmitting ? (
@@ -201,6 +217,13 @@ export default function ExitIntentPopup() {
               </p>
             </form>
           )}
+        </div>
+
+        {/* Botón de cierre en la parte inferior */}
+        <div className="px-8 pb-6 pt-2 text-center">
+          <button onClick={closePopup} className="text-sm text-gray-500 hover:text-redfutura-red transition-colors">
+            No, gracias. Cerrar ventana
+          </button>
         </div>
       </div>
     </div>

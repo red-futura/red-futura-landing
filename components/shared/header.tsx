@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { useRouter, usePathname } from "next/navigation"
 import { Menu, X, ChevronDown, ChevronUp } from "lucide-react"
 import { useContactModal } from "@/contexts/contact-modal-context"
 import { productCategories } from "@/utils/product-categories"
@@ -12,10 +12,13 @@ export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [isProductsDropdownOpen, setIsProductsDropdownOpen] = useState(false)
+  const [isLoaded, setIsLoaded] = useState(false)
   const dropdownRef = useRef(null)
   const mobileDropdownRef = useRef(null)
   const { openModal } = useContactModal()
   const router = useRouter()
+  const pathname = usePathname()
+  const isHomePage = pathname === "/" || pathname === "/home"
 
   // Detectar scroll para resaltar el botón de contacto
   useEffect(() => {
@@ -27,6 +30,16 @@ export default function Header() {
     window.addEventListener("scroll", handleScroll)
     return () => window.removeEventListener("scroll", handleScroll)
   }, [])
+
+  // Efecto para animaciones de entrada - solo en la home
+  useEffect(() => {
+    if (isHomePage) {
+      setIsLoaded(true)
+    } else {
+      // En otras páginas, mostrar el header inmediatamente
+      setIsLoaded(true)
+    }
+  }, [isHomePage])
 
   // Cerrar el dropdown al hacer clic fuera de él
   useEffect(() => {
@@ -75,11 +88,15 @@ export default function Header() {
   }
 
   return (
-    <header className="bg-white border-b sticky top-0 z-50 w-full h-header">
+    <header
+      className={`bg-white border-b sticky top-0 z-50 w-full h-header transition-all duration-300 ${scrolled ? "shadow-md" : ""}`}
+    >
       <div className="content-container flex items-center justify-between h-full">
         <Link
           href="/"
-          className="flex-shrink-0 block select-none cursor-pointer"
+          className={`flex-shrink-0 block select-none cursor-pointer ${
+            isHomePage ? `transition-opacity duration-500 ${isLoaded ? "opacity-100" : "opacity-0"}` : "opacity-100"
+          }`}
           aria-label="Red Futura - Ir al inicio"
         >
           <div className="relative h-12 w-48 md:h-14 md:w-56 pointer-events-none">
@@ -87,7 +104,13 @@ export default function Header() {
           </div>
         </Link>
 
-        <nav className="hidden md:flex gap-8">
+        <nav
+          className={`hidden md:flex gap-8 ${
+            isHomePage
+              ? `transition-all duration-500 ${isLoaded ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"}`
+              : "opacity-100"
+          }`}
+        >
           <Link href="/" className="nav-link">
             Home
           </Link>
@@ -113,7 +136,7 @@ export default function Header() {
               <div className="absolute top-full left-0 mt-2 w-56 bg-white rounded-md shadow-lg py-1 z-50">
                 <Link
                   href="/productos"
-                  className="block px-4 py-2 text-sm font-bold text-redfutura-blue hover:bg-gray-100"
+                  className="block px-4 py-2 text-sm font-bold text-redfutura-blue hover:bg-gray-100 transition-colors"
                   onClick={() => setIsProductsDropdownOpen(false)}
                 >
                   Ver todos
@@ -123,7 +146,7 @@ export default function Header() {
                   <Link
                     key={index}
                     href={`/productos#${category.slug}`}
-                    className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                    className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
                     onClick={() => setIsProductsDropdownOpen(false)}
                   >
                     {category.name}
@@ -132,13 +155,18 @@ export default function Header() {
               </div>
             )}
           </div>
-          <button onClick={handleContactClick} className="nav-link">
+          <button
+            onClick={handleContactClick}
+            className={`nav-link ${scrolled ? "text-redfutura-red font-semibold" : ""} transition-colors duration-150`}
+          >
             Contacto
           </button>
         </nav>
 
         <button
-          className="md:hidden p-1 rounded-full text-redfutura-blue-dark hover:text-redfutura-red-bright focus:outline-none"
+          className={`md:hidden p-1 rounded-full text-redfutura-blue-dark hover:text-redfutura-red-bright focus:outline-none ${
+            isHomePage ? `transition-all duration-500 ${isLoaded ? "opacity-100" : "opacity-0"}` : "opacity-100"
+          }`}
           onClick={() => setIsMenuOpen(!isMenuOpen)}
           aria-label="Menú"
         >
@@ -153,21 +181,21 @@ export default function Header() {
             <div className="flex flex-col gap-4 text-center py-4">
               <Link
                 href="/"
-                className="block px-3 py-2 rounded-md text-base font-medium text-redfutura-blue-dark hover:text-redfutura-red-bright hover:bg-gray-50 select-none"
+                className="block px-3 py-2 rounded-md text-base font-medium text-redfutura-blue-dark hover:text-redfutura-red-bright hover:bg-gray-50 select-none transition-colors"
                 onClick={() => setIsMenuOpen(false)}
               >
                 Home
               </Link>
               <Link
                 href="/integrantes"
-                className="block px-3 py-2 rounded-md text-base font-medium text-redfutura-blue-dark hover:text-redfutura-red-bright hover:bg-gray-50 select-none"
+                className="block px-3 py-2 rounded-md text-base font-medium text-redfutura-blue-dark hover:text-redfutura-red-bright hover:bg-gray-50 select-none transition-colors"
                 onClick={() => setIsMenuOpen(false)}
               >
                 Integrantes
               </Link>
               <Link
                 href="/proveedores"
-                className="block px-3 py-2 rounded-md text-base font-medium text-redfutura-blue-dark hover:text-redfutura-red-bright hover:bg-gray-50 select-none"
+                className="block px-3 py-2 rounded-md text-base font-medium text-redfutura-blue-dark hover:text-redfutura-red-bright hover:bg-gray-50 select-none transition-colors"
                 onClick={() => setIsMenuOpen(false)}
               >
                 Proveedores
@@ -175,7 +203,7 @@ export default function Header() {
               <div className="relative" ref={mobileDropdownRef}>
                 <button
                   onClick={() => setIsProductsDropdownOpen(!isProductsDropdownOpen)}
-                  className="w-full flex justify-center items-center px-3 py-2 rounded-md text-base font-medium text-redfutura-blue-dark hover:text-redfutura-red-bright hover:bg-gray-50 select-none"
+                  className="w-full flex justify-center items-center px-3 py-2 rounded-md text-base font-medium text-redfutura-blue-dark hover:text-redfutura-red-bright hover:bg-gray-50 select-none transition-colors"
                 >
                   <span>Productos</span>
                   {isProductsDropdownOpen ? (
@@ -188,7 +216,7 @@ export default function Header() {
                   <div className="mt-2 flex flex-col gap-1 text-center">
                     <Link
                       href="/productos"
-                      className="block px-3 py-1 text-sm font-bold text-redfutura-blue hover:text-redfutura-red-bright"
+                      className="block px-3 py-1 text-sm font-bold text-redfutura-blue hover:text-redfutura-red-bright transition-colors"
                       onClick={() => {
                         setIsMenuOpen(false)
                         setIsProductsDropdownOpen(false)
@@ -201,7 +229,7 @@ export default function Header() {
                       <Link
                         key={index}
                         href={`/productos#${category.slug}`}
-                        className="block px-3 py-1 text-sm text-gray-600 hover:text-redfutura-red-bright"
+                        className="block px-3 py-1 text-sm text-gray-600 hover:text-redfutura-red-bright transition-colors"
                         onClick={() => {
                           setIsMenuOpen(false)
                           setIsProductsDropdownOpen(false)
@@ -215,7 +243,7 @@ export default function Header() {
               </div>
               <button
                 onClick={handleContactClick}
-                className="block px-3 py-2 rounded-md text-base font-medium text-redfutura-blue-dark hover:text-redfutura-red-bright hover:bg-gray-50 select-none"
+                className="block px-3 py-2 rounded-md text-base font-medium text-redfutura-blue-dark hover:text-redfutura-red-bright hover:bg-gray-50 select-none transition-colors"
               >
                 Contacto
               </button>

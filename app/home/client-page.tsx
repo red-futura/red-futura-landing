@@ -2,6 +2,7 @@
 
 import { lazy, Suspense, useEffect } from "react"
 import Hero from "@/components/home/hero"
+import { useAnimation } from "@/contexts/animation-context"
 
 // Importar componentes con lazy loading
 const Features = lazy(() => import("@/components/home/features"))
@@ -30,9 +31,19 @@ const SectionSkeleton = () => (
 )
 
 export default function ClientPage() {
+  const { setHasSeenAnimations } = useAnimation()
+
   // Scroll to top on page load
   useEffect(() => {
     window.scrollTo(0, 0)
+
+    // Inicializar animaciones globales
+    const cleanupAnimations = () => {
+      // Limpiar event listeners cuando el componente se desmonte
+      window.removeEventListener("scroll", () => {})
+    }
+
+    return cleanupAnimations
   }, [])
 
   return (

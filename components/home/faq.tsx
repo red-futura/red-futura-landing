@@ -1,8 +1,9 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect, useRef } from "react"
 import { ChevronDown } from "lucide-react"
 import { useContactModal } from "@/contexts/contact-modal-context"
+
 // Tipo para los datos de FAQ
 interface FAQItem {
   id: number
@@ -44,33 +45,115 @@ const faqData: FAQItem[] = [
   },
 ]
 
+// Modificar la función AnimatedText para hacerla más sutil
+const AnimatedText = ({ text, isVisible, delay = 0, className = "" }) => {
+  const words = text.split(" ")
+
+  return (
+    <span className={`block overflow-hidden ${className}`}>
+      {words.map((word, wordIndex) => (
+        <span key={wordIndex} className="inline-block" style={{ marginRight: "0.25em" }}>
+          <span
+            className="inline-block transform"
+            style={{
+              transitionProperty: "opacity, transform",
+              transitionDuration: "600ms", // Reducido de 800ms a 600ms
+              transitionTimingFunction: "cubic-bezier(0.33, 0.1, 0.25, 1)", // Curva más suave
+              transitionDelay: `${delay + wordIndex * 20}ms`, // Reducido de 30ms a 20ms
+              opacity: isVisible ? 1 : 0,
+              transform: isVisible ? "translateY(0)" : "translateY(6px)", // Reducido de 10px a 6px
+            }}
+          >
+            {word}
+          </span>
+        </span>
+      ))}
+    </span>
+  )
+}
+
 export default function FAQ() {
   const [openItem, setOpenItem] = useState<number | null>(null)
   const { openModal } = useContactModal()
+  const sectionRef = useRef(null)
+  const [isVisible, setIsVisible] = useState(false)
+  const [showTitle, setShowTitle] = useState(false)
+  const [showFAQs, setShowFAQs] = useState(false)
+
+  useEffect(() => {
+    // Función para verificar si la sección está visible
+    const checkVisibility = () => {
+      if (!sectionRef.current) return
+
+      const rect = sectionRef.current.getBoundingClientRect()
+      const isInView = rect.top <= window.innerHeight * 0.75 && rect.bottom >= 0
+
+      if (isInView && !isVisible) {
+        setIsVisible(true)
+
+        // Secuencia de arriba hacia abajo
+        setShowTitle(true)
+
+        setTimeout(() => {
+          setShowFAQs(true)
+        }, 500) // Mismo tiempo que el header
+      }
+    }
+
+    // Verificar visibilidad inicial
+    checkVisibility()
+
+    // Agregar listener de scroll
+    window.addEventListener("scroll", checkVisibility)
+
+    return () => {
+      window.removeEventListener("scroll", checkVisibility)
+    }
+  }, [isVisible])
 
   const toggleItem = (id: number) => {
     setOpenItem(openItem === id ? null : id)
   }
 
   return (
-    <section className="home-section bg-gray-50">
+    <section className="home-section bg-gray-50" ref={sectionRef}>
       <div className="content-container">
         {/* Título con el mismo color que los subtítulos de las tarjetas */}
-        <h2 className="title-section mb-16 text-center">Preguntas frecuentes</h2>
+        <div className="overflow-hidden mb-16">
+          <h2 className="title-section text-center overflow-hidden">
+            <AnimatedText text="Preguntas frecuentes" isVisible={showTitle} delay={0} />
+          </h2>
+        </div>
 
         <div className="max-w-3xl mx-auto">
-          <div className="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100">
+          {/* Contenedor principal deslizándose hacia arriba */}
+          <div
+            className="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100"
+            style={{
+              transform: showFAQs ? "translateY(0)" : "translateY(6px)", // Reducido de 10px a 6px
+              opacity: showFAQs ? 1 : 0,
+              transition: "transform 0.6s ease-out, opacity 0.6s ease-out", // Reducido de 0.8s y 0.7s a 0.6s
+            }}
+          >
             {faqData.map((item, index) => (
               <div
                 key={item.id}
                 className={`border-b border-gray-100 last:border-b-0 ${openItem === item.id ? "bg-gray-50" : ""}`}
+                style={{
+                  transitionDelay: `${index * 80}ms`, // Reducido de 100ms a 80ms
+                  opacity: showFAQs ? 1 : 0,
+                  transform: showFAQs ? "translateY(0)" : "translateY(4px)", // Reducido de 5px a 4px
+                  transition: "opacity 0.6s ease-out, transform 0.6s ease-out", // Reducido de 0.7s a 0.6s
+                }}
               >
                 <button
                   className="w-full text-left py-6 px-8 flex justify-between items-center focus:outline-none transition-colors duration-200 hover:bg-gray-50"
                   onClick={() => toggleItem(item.id)}
                   aria-expanded={openItem === item.id}
                 >
-                  <h3 className="text-xl text-redfutura-blue font-medium pr-4">{item.question}</h3>
+                  <h3 className="text-xl text-redfutura-blue font-medium pr-4 overflow-hidden">
+                    <AnimatedText text={item.question} isVisible={showFAQs} delay={index * 100 + 100} />
+                  </h3>
                   <div
                     className={`flex-shrink-0 bg-redfutura-red text-white rounded-full p-1 transition-transform duration-300 ${
                       openItem === item.id ? "rotate-180" : ""
@@ -81,7 +164,7 @@ export default function FAQ() {
                 </button>
 
                 <div
-                  className={`overflow-hidden transition-all duration-300 ease-in-out ${
+                  className={`overflow-hidden transition-all duration-400 ease-in-out ${
                     openItem === item.id ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
                   }`}
                 >
