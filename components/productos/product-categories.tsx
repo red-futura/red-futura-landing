@@ -191,7 +191,8 @@ export default function ProductCategories() {
                         alt={category.name}
                         width={getIconSize()}
                         height={getIconSize()}
-                        className="object-contain"
+                        className="object-contain mix-blend-multiply"
+                        style={{ backgroundColor: "transparent" }}
                       />
                     </div>
                     <span
