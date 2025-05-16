@@ -54,6 +54,7 @@ export default function LazyImage({
     }
   }, [])
 
+  // No procesamos la URL aquí, dejamos que OptimizedImage lo haga
   return (
     <div ref={imgRef} className={`relative ${containerClassName}`}>
       {isVisible ? (

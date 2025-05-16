@@ -7,6 +7,11 @@ import { ProvidersService, type Provider } from "@/services/providers-service"
 // Función para convertir URLs de Google Drive a un formato más confiable
 function getProperGoogleDriveUrl(url: string): string {
   try {
+    // Si no es una URL, devolver una imagen de respaldo
+    if (!url || typeof url !== "string" || !url.includes("http")) {
+      return "/proveedores/generic-logo-placeholder.png"
+    }
+
     // Si ya es una URL de Google Drive con el formato correcto
     if (url.includes("drive.google.com/uc?export=view&id=")) {
       // Extraer el ID
@@ -35,7 +40,7 @@ function getProperGoogleDriveUrl(url: string): string {
     return url
   } catch (error) {
     console.error("Error al procesar URL de Google Drive:", error)
-    return url
+    return "/proveedores/generic-logo-placeholder.png"
   }
 }
 
@@ -116,7 +121,7 @@ export default function Providers() {
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
           {providers.map((provider) => {
             // Determinar la URL de la imagen
-            let logoUrl = "/proveedores/generic-logo-placeholder.svg"
+            let logoUrl = "/proveedores/generic-logo-placeholder.png"
 
             if (provider.logo && isValidUrl(provider.logo)) {
               // Si es una URL de Google Drive, convertirla a un formato más confiable
@@ -137,13 +142,14 @@ export default function Providers() {
                   {imageErrors[provider.id] ? (
                     // Mostrar imagen de respaldo si hubo un error
                     <Image
-                      src="/proveedores/generic-logo-placeholder.svg"
+                      src="/proveedores/generic-logo-placeholder.png"
                       alt={`Logo de ${provider.name}`}
                       width={100}
                       height={50}
                       className="object-contain max-w-full max-h-full"
                       style={{ width: "auto", height: "auto" }}
                       priority
+                      unoptimized={true}
                     />
                   ) : (
                     // Intentar cargar la imagen original
@@ -155,7 +161,7 @@ export default function Providers() {
                         </div>
                       )}
                       <Image
-                        src={logoUrl || "/placeholder.svg"}
+                        src={logoUrl || "/proveedores/generic-logo-placeholder.png"}
                         alt={`Logo de ${provider.name}`}
                         width={100}
                         height={50}

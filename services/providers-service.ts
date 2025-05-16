@@ -92,7 +92,14 @@ async function fetchProvidersFromCSV(url: string): Promise<Provider[]> {
       throw new Error(`Error al obtener el CSV: ${response.status}`)
     }
 
-    const csvText = await response.text()
+    let csvText
+    try {
+      csvText = await response.text()
+    } catch (error) {
+      console.error("Error al obtener el texto del CSV:", error)
+      throw new Error("Error al procesar la respuesta del CSV")
+    }
+
     console.log("CSV obtenido, longitud:", csvText.length)
     console.log("Primeros 100 caracteres:", csvText.substring(0, 100))
 
@@ -104,103 +111,114 @@ async function fetchProvidersFromCSV(url: string): Promise<Provider[]> {
 
     // Procesar el CSV con PapaParse
     return new Promise((resolve, reject) => {
-      Papa.parse(csvText, {
-        header: true,
-        skipEmptyLines: true,
-        complete: (results) => {
-          console.log("Resultados del parsing:", results)
+      try {
+        Papa.parse(csvText, {
+          header: true,
+          skipEmptyLines: true,
+          complete: (results) => {
+            try {
+              // Resto del código igual...
+              console.log("Resultados del parsing:", results)
 
-          if (!results.data || results.data.length === 0) {
-            console.error("No se encontraron datos en el CSV")
-            reject(new Error("No se encontraron datos en el CSV"))
-            return
-          }
+              if (!results.data || results.data.length === 0) {
+                console.error("No se encontraron datos en el CSV")
+                reject(new Error("No se encontraron datos en el CSV"))
+                return
+              }
 
-          console.log("Ejemplo de fila:", results.data[0])
-          console.log("Nombres de columnas:", results.meta.fields)
+              console.log("Ejemplo de fila:", results.data[0])
+              console.log("Nombres de columnas:", results.meta.fields)
 
-          // Detectar los nombres de las columnas
-          const firstRow = results.data[0]
-          const columnNames = Object.keys(firstRow)
+              // Detectar los nombres de las columnas
+              const firstRow = results.data[0]
+              const columnNames = Object.keys(firstRow)
 
-          console.log("Nombres de columnas detectados:", columnNames)
+              console.log("Nombres de columnas detectados:", columnNames)
 
-          // Buscar las columnas necesarias
-          const nombreCol = findColumn(columnNames, ["Nombre", "nombre", "Name", "name"])
-          const marcasCol = findColumn(columnNames, ["Marcas", "marcas", "Brands", "brands"])
-          const logoCol = findColumn(columnNames, ["Logo", "logo", "Image", "image"])
+              // Buscar las columnas necesarias
+              const nombreCol = findColumn(columnNames, ["Nombre", "nombre", "Name", "name"])
+              const marcasCol = findColumn(columnNames, ["Marcas", "marcas", "Brands", "brands"])
+              const logoCol = findColumn(columnNames, ["Logo", "logo", "Image", "image"])
 
-          console.log("Columnas encontradas:", {
-            nombreCol,
-            marcasCol,
-            logoCol,
-          })
+              console.log("Columnas encontradas:", {
+                nombreCol,
+                marcasCol,
+                logoCol,
+              })
 
-          // Verificar que se encontraron las columnas necesarias
-          if (!nombreCol || !logoCol) {
-            console.error("No se encontraron todas las columnas necesarias")
-            reject(new Error("No se encontraron todas las columnas necesarias en el CSV"))
-            return
-          }
+              // Verificar que se encontraron las columnas necesarias
+              if (!nombreCol || !logoCol) {
+                console.error("No se encontraron todas las columnas necesarias")
+                reject(new Error("No se encontraron todas las columnas necesarias en el CSV"))
+                return
+              }
 
-          // Transformar y filtrar los datos
-          const providers: Provider[] = []
+              // Transformar y filtrar los datos
+              const providers: Provider[] = []
 
-          for (let i = 0; i < results.data.length; i++) {
-            const row = results.data[i]
+              for (let i = 0; i < results.data.length; i++) {
+                const row = results.data[i]
 
-            // Verificar que la fila tenga datos
-            if (!row || typeof row !== "object") {
-              console.log(`Fila ${i} inválida:`, row)
-              continue
+                // Verificar que la fila tenga datos
+                if (!row || typeof row !== "object") {
+                  console.log(`Fila ${i} inválida:`, row)
+                  continue
+                }
+
+                // Obtener los valores de las columnas
+                const name = row[nombreCol]
+                const brands = marcasCol ? row[marcasCol] : undefined
+                const logo = row[logoCol]
+
+                // Verificar que los datos sean válidos
+                if (name && logo) {
+                  // Procesar la URL del logo
+                  const logoUrl = logo.trim()
+
+                  // Convertir URL de Google Drive si es necesario
+                  const processedLogo = logoUrl.includes("drive.google.com") ? convertGoogleDriveUrl(logoUrl) : logoUrl
+
+                  console.log(`Logo para ${name}:`, {
+                    original: logoUrl,
+                    processed: processedLogo,
+                  })
+
+                  providers.push({
+                    id: i + 1,
+                    name: String(name),
+                    brands: brands ? String(brands) : undefined,
+                    logo: processedLogo,
+                  })
+                } else {
+                  console.log(`Fila ${i} filtrada por datos inválidos:`, {
+                    name,
+                    logo,
+                    isNameValid: !!name,
+                    isLogoValid: !!logo,
+                  })
+                }
+              }
+
+              console.log(`Procesadas ${results.data.length} filas, obtenidos ${providers.length} proveedores válidos`)
+              resolve(providers)
+            } catch (error) {
+              console.error("Error en el procesamiento del CSV:", error)
+              resolve(fallbackProviders) // Usar datos de respaldo en caso de error
             }
-
-            // Obtener los valores de las columnas
-            const name = row[nombreCol]
-            const brands = marcasCol ? row[marcasCol] : undefined
-            const logo = row[logoCol]
-
-            // Verificar que los datos sean válidos
-            if (name && logo) {
-              // Procesar la URL del logo
-              const logoUrl = logo.trim()
-
-              // Convertir URL de Google Drive si es necesario
-              const processedLogo = logoUrl.includes("drive.google.com") ? convertGoogleDriveUrl(logoUrl) : logoUrl
-
-              console.log(`Logo para ${name}:`, {
-                original: logoUrl,
-                processed: processedLogo,
-              })
-
-              providers.push({
-                id: i + 1,
-                name: String(name),
-                brands: brands ? String(brands) : undefined,
-                logo: processedLogo,
-              })
-            } else {
-              console.log(`Fila ${i} filtrada por datos inválidos:`, {
-                name,
-                logo,
-                isNameValid: !!name,
-                isLogoValid: !!logo,
-              })
-            }
-          }
-
-          console.log(`Procesadas ${results.data.length} filas, obtenidos ${providers.length} proveedores válidos`)
-          resolve(providers)
-        },
-        error: (error) => {
-          console.error("Error en Papa.parse:", error)
-          reject(new Error(`Error al procesar el CSV: ${error}`))
-        },
-      })
+          },
+          error: (error) => {
+            console.error("Error en Papa.parse:", error)
+            resolve(fallbackProviders) // Usar datos de respaldo en caso de error
+          },
+        })
+      } catch (error) {
+        console.error("Error al iniciar el parsing del CSV:", error)
+        resolve(fallbackProviders) // Usar datos de respaldo en caso de error
+      }
     })
   } catch (error) {
     console.error("Error en fetchProvidersFromCSV:", error)
-    throw error
+    return fallbackProviders // Usar datos de respaldo en caso de error
   }
 }
 
@@ -225,7 +243,7 @@ const fallbackProviders: Provider[] = [
   {
     id: 1,
     name: "BGH",
-    logo: "/proveedores/generic-logo-placeholder.svg",
+    logo: "/proveedores/generic-logo-placeholder.png",
     brands: "BGH, Philco",
     category: "electrodomesticos",
     website: "https://www.bgh.com.ar",
@@ -234,7 +252,7 @@ const fallbackProviders: Provider[] = [
   {
     id: 2,
     name: "Electrolux",
-    logo: "/proveedores/generic-logo-placeholder.svg",
+    logo: "/proveedores/generic-logo-placeholder.png",
     brands: "Electrolux, White-Westinghouse",
     category: "electrodomesticos",
     website: "https://www.electrolux.com.ar",
@@ -243,7 +261,7 @@ const fallbackProviders: Provider[] = [
   {
     id: 3,
     name: "Atma",
-    logo: "/proveedores/generic-logo-placeholder.svg",
+    logo: "/proveedores/generic-logo-placeholder.png",
     brands: "Atma",
     category: "electrodomesticos",
     website: "https://www.atma.com.ar",
@@ -252,7 +270,7 @@ const fallbackProviders: Provider[] = [
   {
     id: 4,
     name: "LG",
-    logo: "/proveedores/generic-logo-placeholder.svg",
+    logo: "/proveedores/generic-logo-placeholder.png",
     brands: "LG",
     category: "tecnologia",
     website: "https://www.lg.com/ar",
@@ -261,7 +279,7 @@ const fallbackProviders: Provider[] = [
   {
     id: 5,
     name: "Philips",
-    logo: "/proveedores/generic-logo-placeholder.svg",
+    logo: "/proveedores/generic-logo-placeholder.png",
     brands: "Philips",
     category: "tecnologia",
     website: "https://www.philips.com.ar",
@@ -270,7 +288,7 @@ const fallbackProviders: Provider[] = [
   {
     id: 6,
     name: "Samsung",
-    logo: "/proveedores/generic-logo-placeholder.svg",
+    logo: "/proveedores/generic-logo-placeholder.png",
     brands: "Samsung",
     category: "tecnologia",
     website: "https://www.samsung.com/ar",
@@ -279,7 +297,7 @@ const fallbackProviders: Provider[] = [
   {
     id: 7,
     name: "Whirlpool",
-    logo: "/proveedores/generic-logo-placeholder.svg",
+    logo: "/proveedores/generic-logo-placeholder.png",
     brands: "Whirlpool",
     category: "electrodomesticos",
     website: "https://www.whirlpool.com.ar",
@@ -288,7 +306,7 @@ const fallbackProviders: Provider[] = [
   {
     id: 8,
     name: "Oster",
-    logo: "/proveedores/generic-logo-placeholder.svg",
+    logo: "/proveedores/generic-logo-placeholder.png",
     brands: "Oster",
     category: "electrodomesticos",
     website: "https://www.oster.com.ar",

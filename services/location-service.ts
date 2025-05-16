@@ -134,19 +134,31 @@ export async function getLocationsFromCSV(): Promise<LocationData[]> {
     console.log("Cargando datos de ubicaciones desde CSV:", LOCATIONS_CSV_URL)
 
     // Intentar cargar los datos desde la URL
-    const response = await fetch(LOCATIONS_CSV_URL, {
-      cache: "no-store",
-      headers: {
-        "Content-Type": "text/csv",
-        "Cache-Control": "no-cache",
-      },
-    })
+    let response
+    try {
+      response = await fetch(LOCATIONS_CSV_URL, {
+        cache: "no-store",
+        headers: {
+          "Content-Type": "text/csv",
+          "Cache-Control": "no-cache",
+        },
+      })
+    } catch (error) {
+      console.error("Error al hacer fetch del CSV:", error)
+      throw new Error("Error al conectar con el servidor CSV")
+    }
 
     if (!response.ok) {
       throw new Error(`Error HTTP: ${response.status}`)
     }
 
-    const csvText = await response.text()
+    let csvText
+    try {
+      csvText = await response.text()
+    } catch (error) {
+      console.error("Error al obtener el texto del CSV:", error)
+      throw new Error("Error al procesar la respuesta del CSV")
+    }
 
     if (!csvText || csvText.trim().length === 0) {
       throw new Error("CSV vacío")

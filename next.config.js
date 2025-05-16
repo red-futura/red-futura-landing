@@ -20,6 +20,7 @@ const nextConfig = {
       "githubusercontent.com",
       "firebasestorage.googleapis.com",
       "storage.googleapis.com",
+      "v0.blob.com", // Añadido v0.blob.com como dominio permitido
     ],
     formats: ["image/webp", "image/avif"],
     minimumCacheTTL: 60 * 60 * 24 * 7,
@@ -31,7 +32,7 @@ const nextConfig = {
         hostname: "**",
       },
     ],
-    unoptimized: true,
+    unoptimized: true, // Crucial para exportaciones estáticas
   },
   optimizeFonts: true,
   compress: true,
@@ -42,11 +43,11 @@ const nextConfig = {
   },
   // Desactivar la optimización de CSS que requiere critters
   experimental: {
-    optimizeCss: false, // Cambiado de true a false
+    optimizeCss: false,
     optimizePackageImports: ["lucide-react"],
   },
   // Configuración para exportación estática
-  output: "export", // Añadido para generar una exportación estática
+  output: "export",
 }
 
 module.exports = nextConfig

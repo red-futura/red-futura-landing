@@ -1,6 +1,8 @@
 "use client"
 
 import { useEffect } from "react"
+// Importar la nueva utilidad de procesamiento de imágenes
+import { processImageUrl } from "@/utils/image-helpers"
 
 // Lista de imágenes críticas que deben precargarse
 const criticalImages = [
@@ -18,7 +20,8 @@ export default function ImagePreloader() {
     // Precargar imágenes críticas
     criticalImages.forEach((src) => {
       const img = new Image()
-      img.src = src
+      img.src = processImageUrl(src, "Preloaded Image")
+      img.crossOrigin = "anonymous" // Añadir esto para evitar problemas CORS
     })
   }, [])
 

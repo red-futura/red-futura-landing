@@ -46,14 +46,30 @@ export default function OptimizedImage({
     .substring(0, 2)
     .toUpperCase()
 
+  // Procesar la URL de la imagen
+  let imageSrc = src
+
+  // Si es una URL externa que contiene v0.blob.com, reemplazarla con un placeholder
+  if (src.includes("v0.blob.com")) {
+    imageSrc = `/placeholder.svg?height=${height || 300}&width=${width || 300}&query=${encodeURIComponent(alt)}`
+  }
+  // Si no es una URL absoluta (http/https) ni comienza con /, añadir /
+  else if (!src.startsWith("http") && !src.startsWith("/")) {
+    imageSrc = `/${src}`
+  }
+
   const handleImageLoad = () => {
     setIsLoaded(true)
     if (onLoad) onLoad()
   }
 
   const handleImageError = () => {
+    console.error(`Error al cargar imagen: ${src}`)
     setError(true)
   }
+
+  // Determinar la imagen de respaldo en caso de error
+  const fallbackImage = `/placeholder.svg?height=${height || 300}&width=${width || 300}&query=${encodeURIComponent(alt)}`
 
   return (
     <div className={cn("relative overflow-hidden", containerClassName)}>
@@ -69,7 +85,7 @@ export default function OptimizedImage({
 
       {/* Imagen real */}
       <Image
-        src={error ? `/placeholder.svg?height=300&width=300&query=${encodeURIComponent(alt)}` : src}
+        src={error ? fallbackImage : imageSrc}
         alt={alt}
         width={width}
         height={height}
@@ -83,6 +99,7 @@ export default function OptimizedImage({
         onLoad={handleImageLoad}
         onError={handleImageError}
         loading={priority ? "eager" : "lazy"}
+        unoptimized={true} // Importante para exportaciones estáticas
       />
     </div>
   )
