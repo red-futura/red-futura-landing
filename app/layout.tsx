@@ -37,7 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <ExitIntentProvider>
               <SchemaMarkup />
               <Header />
-              <Suspense>{children}</Suspense>
+              <Suspense fallback={<div>Cargando...</div>}>{children}</Suspense>
               <Footer />
               <ContactModal />
               <ExitIntentPopup />

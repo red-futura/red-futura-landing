@@ -11,16 +11,26 @@ export default function ClientPage() {
   const [productCategories, setProductCategories] = useState<ProductCategory[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [mounted, setMounted] = useState(false)
   const { openModal } = useContactModal()
+
+  // Asegurar que el componente esté montado en el cliente
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   // Cargar datos de productos al montar el componente
   useEffect(() => {
+    if (!mounted) return
+
     // Scroll to top on page load
     window.scrollTo(0, 0)
 
     async function loadProducts() {
       try {
         setLoading(true)
+        setError(null)
+
         const categories = await ProductsService.getProductCategories()
 
         if (Array.isArray(categories) && categories.length > 0) {
@@ -28,7 +38,7 @@ export default function ClientPage() {
           setProductCategories(categories)
 
           // Verificar si hay un hash en la URL y desplazarse a esa sección
-          if (window.location.hash) {
+          if (typeof window !== "undefined" && window.location.hash) {
             const hash = window.location.hash.replace("#", "")
             setTimeout(() => {
               const element = document.getElementById(hash)
@@ -39,21 +49,71 @@ export default function ClientPage() {
           }
         } else {
           console.warn("No product categories found")
-          setProductCategories([]) // Asegurar que sea un array vacío
+          setProductCategories([])
           setError("No se encontraron categorías de productos.")
         }
-
-        setLoading(false)
       } catch (err) {
         console.error("Error al cargar los productos:", err)
-        setProductCategories([]) // Asegurar que sea un array vacío en caso de error
+        setProductCategories([])
         setError("No se pudieron cargar los productos. Por favor, intenta de nuevo más tarde.")
+      } finally {
         setLoading(false)
       }
     }
 
     loadProducts()
-  }, [])
+  }, [mounted])
+
+  // No renderizar hasta que el componente esté montado
+  if (!mounted) {
+    return (
+      <main>
+        <div className="relative">
+          <div
+            id="top"
+            className="bg-gradient-to-b from-redfutura-blue to-redfutura-blue-light py-10 sm:py-16"
+            style={{ paddingBottom: "160px", position: "relative", zIndex: 1 }}
+          >
+            <div className="content-container mini-hero-content">
+              <div className="pt-4 sm:pt-0">
+                <h1 className="text-3xl sm:text-4xl font-bold text-center mb-3 sm:mb-4 text-white">
+                  Nuestros Productos
+                </h1>
+                <div className="text-center max-w-3xl mx-auto mb-4 sm:mb-6">
+                  <p className="text-base sm:text-lg text-white text-center max-w-3xl mx-auto mb-4 sm:mb-6 opacity-90">
+                    Busca productos, compará precios y encontrá el mejor proveedor!
+                  </p>
+                </div>
+                <div className="text-center">
+                  <div className="bg-redfutura-red text-white font-medium py-3 sm:py-3 px-8 sm:px-8 rounded-md shadow-sm inline-block text-lg sm:text-base">
+                    Quiero mejorar mis márgenes
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="relative" style={{ marginTop: "-160px", zIndex: 2, position: "relative" }}>
+            <div className="content-container py-16 sm:py-20">
+              <div className="bg-white rounded-xl overflow-hidden shadow-xl">
+                <div className="py-8">
+                  <div className="flex justify-center items-center py-12">
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-redfutura-blue"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="bg-gray-50 py-8">
+          <div className="content-container">
+            <div className="flex justify-center items-center py-12">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-redfutura-blue"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+    )
+  }
 
   // Asegurar que productCategories sea siempre un array
   const safeProductCategories = Array.isArray(productCategories) ? productCategories : []
