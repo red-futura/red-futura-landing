@@ -23,7 +23,7 @@ export default function ClientPage() {
         setLoading(true)
         const categories = await ProductsService.getProductCategories()
 
-        if (categories && categories.length > 0) {
+        if (Array.isArray(categories) && categories.length > 0) {
           console.log(`Loaded ${categories.length} product categories`)
           setProductCategories(categories)
 
@@ -39,12 +39,14 @@ export default function ClientPage() {
           }
         } else {
           console.warn("No product categories found")
+          setProductCategories([]) // Asegurar que sea un array vacío
           setError("No se encontraron categorías de productos.")
         }
 
         setLoading(false)
       } catch (err) {
         console.error("Error al cargar los productos:", err)
+        setProductCategories([]) // Asegurar que sea un array vacío en caso de error
         setError("No se pudieron cargar los productos. Por favor, intenta de nuevo más tarde.")
         setLoading(false)
       }
@@ -52,6 +54,9 @@ export default function ClientPage() {
 
     loadProducts()
   }, [])
+
+  // Asegurar que productCategories sea siempre un array
+  const safeProductCategories = Array.isArray(productCategories) ? productCategories : []
 
   return (
     <main>
@@ -113,13 +118,13 @@ export default function ClientPage() {
                 Reintentar
               </button>
             </div>
-          ) : productCategories.length > 0 ? (
-            productCategories.map((category) => (
+          ) : safeProductCategories.length > 0 ? (
+            safeProductCategories.map((category) => (
               <ProductSection
                 key={category.id}
                 title={category.title}
                 description={category.description}
-                products={category.products}
+                products={Array.isArray(category.products) ? category.products : []}
                 sectionId={category.id}
               />
             ))

@@ -38,6 +38,9 @@ export default function ProductSection({ title, description, products = [], sect
   const { openModal } = useContactModal()
   const { trackCTAClick } = useAnalytics()
 
+  // Asegurar que products sea siempre un array
+  const safeProducts = Array.isArray(products) ? products : []
+
   // Determinar cuántas tarjetas son visibles según el ancho de la pantalla
   useEffect(() => {
     const updateVisibleCards = () => {
@@ -63,8 +66,8 @@ export default function ProductSection({ title, description, products = [], sect
   // Actualizar estados de navegación basados en el índice actual
   useEffect(() => {
     setCanScrollLeft(currentIndex > 0)
-    setCanScrollRight(currentIndex < products.length - visibleCards)
-  }, [currentIndex, products.length, visibleCards])
+    setCanScrollRight(currentIndex < safeProducts.length - visibleCards)
+  }, [currentIndex, safeProducts.length, visibleCards])
 
   // Asegurar que el carrusel vuelva al inicio cuando cambia el tamaño de la ventana o los productos
   useEffect(() => {
@@ -74,7 +77,7 @@ export default function ProductSection({ title, description, products = [], sect
     if (scrollContainerRef.current) {
       scrollContainerRef.current.scrollLeft = 0
     }
-  }, [products, visibleCards])
+  }, [safeProducts, visibleCards])
 
   // Funciones para desplazar el carrusel de a 1 elemento
   const scrollLeft = () => {
@@ -94,7 +97,7 @@ export default function ProductSection({ title, description, products = [], sect
   }
 
   const scrollRight = () => {
-    if (currentIndex < products.length - visibleCards) {
+    if (currentIndex < safeProducts.length - visibleCards) {
       const newIndex = currentIndex + 1
       setCurrentIndex(newIndex)
 
@@ -146,28 +149,32 @@ export default function ProductSection({ title, description, products = [], sect
 
       {/* Contenedor del carrusel - Ocupa todo el ancho */}
       <div className="w-full relative">
-        {/* Botones de navegación - Siempre visibles */}
-        <button
-          onClick={scrollLeft}
-          className={`absolute left-4 top-1/2 -translate-y-1/2 z-10 bg-white !rounded-full p-2 shadow-md hover:bg-gray-50 transition-all ${
-            canScrollLeft ? "opacity-100" : "opacity-50 cursor-not-allowed"
-          }`}
-          disabled={!canScrollLeft}
-          aria-label="Ver producto anterior"
-        >
-          <ChevronLeft className="h-5 w-5 text-redfutura-blue" />
-        </button>
+        {/* Botones de navegación - Solo visibles si hay productos */}
+        {safeProducts.length > 0 && (
+          <>
+            <button
+              onClick={scrollLeft}
+              className={`absolute left-4 top-1/2 -translate-y-1/2 z-10 bg-white !rounded-full p-2 shadow-md hover:bg-gray-50 transition-all ${
+                canScrollLeft ? "opacity-100" : "opacity-50 cursor-not-allowed"
+              }`}
+              disabled={!canScrollLeft}
+              aria-label="Ver producto anterior"
+            >
+              <ChevronLeft className="h-5 w-5 text-redfutura-blue" />
+            </button>
 
-        <button
-          onClick={scrollRight}
-          className={`absolute right-4 top-1/2 -translate-y-1/2 z-10 bg-white !rounded-full p-2 shadow-md hover:bg-gray-50 transition-all ${
-            canScrollRight ? "opacity-100" : "opacity-50 cursor-not-allowed"
-          }`}
-          disabled={!canScrollRight}
-          aria-label="Ver siguiente producto"
-        >
-          <ChevronRight className="h-5 w-5 text-redfutura-blue" />
-        </button>
+            <button
+              onClick={scrollRight}
+              className={`absolute right-4 top-1/2 -translate-y-1/2 z-10 bg-white !rounded-full p-2 shadow-md hover:bg-gray-50 transition-all ${
+                canScrollRight ? "opacity-100" : "opacity-50 cursor-not-allowed"
+              }`}
+              disabled={!canScrollRight}
+              aria-label="Ver siguiente producto"
+            >
+              <ChevronRight className="h-5 w-5 text-redfutura-blue" />
+            </button>
+          </>
+        )}
 
         {/* Carrusel de productos - Alineado con el margen izquierdo */}
         <div className="w-full overflow-hidden">
@@ -181,8 +188,8 @@ export default function ProductSection({ title, description, products = [], sect
                 scrollBehavior: "smooth",
               }}
             >
-              {products.length > 0 ? (
-                products.map((product, index) => (
+              {safeProducts.length > 0 ? (
+                safeProducts.map((product, index) => (
                   <div
                     key={product.id}
                     className={`flex-shrink-0 ${index > 0 ? "ml-4" : ""} ${getCardWidthClasses()} min-w-[150px]`}

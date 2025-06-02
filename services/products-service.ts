@@ -214,25 +214,27 @@ export const ProductsService = {
       // Try to get products from CSV first
       const csvProducts = await ProductsCSVService.getProducts()
 
-      if (csvProducts && csvProducts.length > 0) {
+      if (Array.isArray(csvProducts) && csvProducts.length > 0) {
         // Group products by category
         const productsByCategory = new Map<string, ProductCSV[]>()
 
         csvProducts.forEach((product) => {
-          const categoryLower = product.categoria.toLowerCase()
-          // Find the matching category in our mapping
-          const categoryInfo = Object.entries(categoryMapping).find(
-            ([key]) => key === categoryLower || key.replace(/\s+/g, "-") === categoryLower,
-          )
+          if (product && typeof product === "object" && product.categoria) {
+            const categoryLower = product.categoria.toLowerCase()
+            // Find the matching category in our mapping
+            const categoryInfo = Object.entries(categoryMapping).find(
+              ([key]) => key === categoryLower || key.replace(/\s+/g, "-") === categoryLower,
+            )
 
-          // Use the slug from our mapping or fallback to a normalized version of the category name
-          const categorySlug = categoryInfo ? categoryInfo[1].slug : categoryLower.replace(/\s+/g, "-")
+            // Use the slug from our mapping or fallback to a normalized version of the category name
+            const categorySlug = categoryInfo ? categoryInfo[1].slug : categoryLower.replace(/\s+/g, "-")
 
-          if (!productsByCategory.has(categorySlug)) {
-            productsByCategory.set(categorySlug, [])
+            if (!productsByCategory.has(categorySlug)) {
+              productsByCategory.set(categorySlug, [])
+            }
+
+            productsByCategory.get(categorySlug)?.push(product)
           }
-
-          productsByCategory.get(categorySlug)?.push(product)
         })
 
         // Convert to ProductCategory format
@@ -247,15 +249,18 @@ export const ProductsService = {
 
           const categoryDescription = categoryEntry ? categoryEntry[1].description : categoryTitle
 
+          // Asegurar que products sea un array válido
+          const safeProducts = Array.isArray(products) ? products : []
+
           categories.push({
             id: slug,
             title: categoryTitle,
             description: categoryDescription,
-            products: products.map((p) => ({
-              id: p.id,
-              name: p.nombre,
-              brand: p.proveedor,
-              description: p.descripcion,
+            products: safeProducts.map((p) => ({
+              id: p.id || 0,
+              name: p.nombre || "Producto sin nombre",
+              brand: p.proveedor || "Sin marca",
+              description: p.descripcion || "",
               image: p.imagen || "/placeholder.svg?height=200&width=200&text=Producto",
             })),
           })
@@ -289,7 +294,8 @@ export const ProductsService = {
   getProductCategory: async (categoryId: string): Promise<ProductCategory | null> => {
     try {
       const allCategories = await ProductsService.getProductCategories()
-      return allCategories.find((cat) => cat.id === categoryId) || null
+      const safeCategories = Array.isArray(allCategories) ? allCategories : []
+      return safeCategories.find((cat) => cat.id === categoryId) || null
     } catch (error) {
       console.error("Error getting product category:", error)
       return null
@@ -309,18 +315,18 @@ export const ProductsCSVService = {
     // Si ya tenemos los datos en caché, los devolvemos directamente
     if (productsCache !== null) {
       console.log("Usando datos de productos desde caché en memoria")
-      return productsCache
+      return Array.isArray(productsCache) ? productsCache : []
     }
 
     try {
       console.log("Intentando obtener productos desde CSV...")
       const products = await fetchProductsFromCSV(PRODUCTS_CSV_URL)
-      console.log(`Obtenidos ${products.length} productos desde CSV`)
+      console.log(`Obtenidos ${Array.isArray(products) ? products.length : 0} productos desde CSV`)
 
       // Guardar en caché para futuros usos
-      productsCache = products
+      productsCache = Array.isArray(products) ? products : []
 
-      return products
+      return productsCache
     } catch (error) {
       console.error("Error al obtener productos desde CSV:", error)
       console.log("Retornando array vacío, se usarán datos estáticos")
@@ -337,6 +343,7 @@ export const ProductsCSVService = {
   getProductsByCategory: async (category: string): Promise<ProductCSV[]> => {
     try {
       const allProducts = await ProductsCSVService.getProducts()
+      const safeProducts = Array.isArray(allProducts) ? allProducts : []
 
       // Find all possible category names that map to this slug
       const possibleCategoryNames = Object.entries(categoryMapping)
@@ -348,7 +355,10 @@ export const ProductsCSVService = {
         possibleCategoryNames.push(category)
       }
 
-      const filteredProducts = allProducts.filter((product) => {
+      const filteredProducts = safeProducts.filter((product) => {
+        if (!product || typeof product !== "object" || !product.categoria) {
+          return false
+        }
         const productCategory = product.categoria.toLowerCase()
         return possibleCategoryNames.some((name) => productCategory === name)
       })
@@ -440,7 +450,7 @@ async function fetchProductsFromCSV(url: string): Promise<ProductCSV[]> {
                 console.warn("Errores en Papa.parse:", results.errors)
               }
 
-              if (!results.data || results.data.length === 0) {
+              if (!results.data || !Array.isArray(results.data) || results.data.length === 0) {
                 console.log("No se encontraron datos válidos en el CSV")
                 resolve([])
                 return
@@ -448,7 +458,7 @@ async function fetchProductsFromCSV(url: string): Promise<ProductCSV[]> {
 
               // Detectar los nombres de las columnas
               const firstRow = results.data[0] as any
-              const columnNames = Object.keys(firstRow)
+              const columnNames = Object.keys(firstRow || {})
 
               console.log("Columnas detectadas:", columnNames)
 
@@ -598,7 +608,7 @@ async function fetchProductsFromCSV(url: string): Promise<ProductCSV[]> {
     })
   } catch (error) {
     console.error("Error general en fetchProductsFromCSV:", error)
-    throw error
+    return []
   }
 }
 
