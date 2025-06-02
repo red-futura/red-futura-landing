@@ -20,15 +20,7 @@ export default function ExitIntentPopup() {
   const modalRef = useRef<HTMLDivElement>(null)
   const { trackFormSubmit } = useAnalytics()
 
-  // Auto-cerrar el mensaje de éxito después de 5 segundos
-  useEffect(() => {
-    if (submitSuccess) {
-      const timer = setTimeout(() => {
-        setSubmitSuccess(false)
-      }, 5000)
-      return () => clearTimeout(timer)
-    }
-  }, [submitSuccess])
+  // El mensaje de éxito ya no se cierra automáticamente, requiere que el usuario lo cierre manualmente
 
   // Función para cerrar el popup con animación
   const closePopup = () => {

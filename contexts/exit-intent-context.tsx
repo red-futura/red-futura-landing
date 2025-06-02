@@ -34,7 +34,10 @@ export function ExitIntentProvider({ children }: { children: ReactNode }) {
 
   const hideExitIntent = () => setIsExitIntentShown(false)
 
-  // Detectar cuando el usuario está por salir del sitio
+  // Modificar el useEffect que configura la detección de exit intent
+  // Añadir una bandera para desactivar temporalmente la funcionalidad
+
+  // Reemplazar el useEffect principal que configura los event listeners con:
   useEffect(() => {
     if (typeof window === "undefined") return
 
@@ -52,6 +55,14 @@ export function ExitIntentProvider({ children }: { children: ReactNode }) {
       return
     }
 
+    console.log("Exit intent detection disabled by request")
+
+    // DESACTIVADO: No configuramos los event listeners ni temporizadores
+    // Cuando quieras reactivarlo, simplemente elimina este return
+    return
+
+    // El código siguiente está comentado para referencia pero no se ejecutará
+    /*
     console.log("Setting up exit intent detection")
 
     // Función para detectar cuando el mouse sale de la ventana
@@ -122,6 +133,7 @@ export function ExitIntentProvider({ children }: { children: ReactNode }) {
       document.removeEventListener("click", handleActivity)
       document.removeEventListener("scroll", handleActivity)
     }
+    */
   }, [hasTriggered, userInteractedWithCTA])
 
   // Efecto para guardar en sessionStorage cuando el usuario interactúa con un CTA
