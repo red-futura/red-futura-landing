@@ -13,7 +13,18 @@ const ContactModalContext = createContext<ContactModalContextType | undefined>(u
 export function ContactModalProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false)
 
-  const openModal = () => setIsOpen(true)
+  const openModal = () => {
+    setIsOpen(true)
+    // Marcar que el usuario interactuó con un CTA cuando abre el modal
+    if (typeof window !== "undefined") {
+      const exitIntentContext = document.querySelector("[data-exit-intent-context]")
+      if (exitIntentContext) {
+        // Usar un evento personalizado para comunicar con el contexto de exit intent
+        window.dispatchEvent(new CustomEvent("userInteractedWithCTA"))
+      }
+    }
+  }
+
   const closeModal = () => setIsOpen(false)
 
   return (

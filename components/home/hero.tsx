@@ -99,14 +99,10 @@ export default function Hero() {
     }
   }, [])
 
-  // Versiones más cortas de los textos para pantallas muy pequeñas
-  const titleText = isVerySmallScreen
-    ? "Potenciá tu negocio con la red de compras líder"
-    : "Potenciá tu negocio con la red de compras de mayor crecimiento en Argentina"
-
-  const subtitleText = isVerySmallScreen
-    ? "Red Futura conecta a más de 140 comercios con los principales proveedores!"
-    : "Red Futura conecta a más de 140 comercios con los principales proveedores de muebles, electronica, y artículos para el hogar!"
+  // Texto único para todas las pantallas
+  const titleText = "Red de Compras especializada en electrónica, muebles y artículos para el hogar"
+  const subtitleText =
+    "Mas de 110 comercios ya son parte, facilitando su acceso a proveedores, tanto nacionales como internacionales"
 
   return (
     <section id="top" className="relative bg-redfutura-blue h-[90vh] min-h-[600px] max-h-[900px] overflow-hidden">
@@ -134,10 +130,12 @@ export default function Hero() {
       <div className="content-container relative z-20 h-full flex flex-col justify-center">
         <div className="flex flex-col md:flex-row items-start justify-between">
           <div className={`max-w-2xl ${isSmallScreen ? "mb-4 max-w-[95%]" : ""}`}>
-            {/* Título principal con animación de slide up - REDUCIDO EN SMALL SCREEN */}
+            {/* Título principal con animación de slide up - AJUSTADO PARA MÁXIMO 3 LÍNEAS */}
             <h1
-              className={`hero-title mb-4 md:mb-6 leading-tight ${
-                isSmallScreen ? "text-2xl leading-7 tracking-tight" : ""
+              className={`hero-title mb-4 md:mb-6 ${
+                isSmallScreen
+                  ? "text-base xs:text-lg leading-tight tracking-tight"
+                  : "text-2xl md:text-3xl lg:text-4xl leading-tight"
               } transition-all duration-400 ease-out transform ${
                 showTitle ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
               }`}
@@ -146,10 +144,10 @@ export default function Hero() {
               {titleText}
             </h1>
 
-            {/* Subtítulo con animación de slide up - AUMENTADO EN SMALL SCREEN */}
+            {/* Subtítulo con animación de slide up - AJUSTADO PARA MÁXIMO 3 LÍNEAS */}
             <p
               className={`hero-subtitle ${
-                isSmallScreen ? "text-base mb-4 font-medium leading-5" : ""
+                isSmallScreen ? "text-xs leading-tight font-medium mb-4" : "text-sm md:text-base leading-snug"
               } transition-all duration-400 ease-out transform ${
                 showSubtitle ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
               }`}

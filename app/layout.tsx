@@ -1,20 +1,6 @@
 import type React from "react"
-import "./globals.css"
-import "./animations.css"
 import type { Metadata } from "next"
-import { Inter } from "next/font/google"
-import Header from "@/components/shared/header"
-import Footer from "@/components/shared/footer"
-import { ContactModalProvider } from "@/contexts/contact-modal-context"
-import { ExitIntentProvider } from "@/contexts/exit-intent-context"
-import ContactModal from "@/components/shared/contact-modal"
-import ExitIntentPopup from "@/components/shared/exit-intent-popup"
-import SchemaMarkup from "@/components/shared/schema-markup"
-import { AnimationProvider } from "@/contexts/animation-context"
-import GoogleAnalytics from "@/components/shared/google-analytics"
-import { Suspense } from "react"
-
-const inter = Inter({ subsets: ["latin"] })
+import ClientLayout from "./clientLayout"
 
 export const metadata: Metadata = {
   title: "Red Futura - Red de Compras para Comercios de Artículos para el Hogar",
@@ -26,25 +12,8 @@ export const metadata: Metadata = {
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <html lang="es">
-      <head>
-        <GoogleAnalytics />
-      </head>
-      <body className={inter.className}>
-        <AnimationProvider>
-          <ContactModalProvider>
-            <ExitIntentProvider>
-              <SchemaMarkup />
-              <Header />
-              <Suspense fallback={<div>Cargando...</div>}>{children}</Suspense>
-              <Footer />
-              <ContactModal />
-              <ExitIntentPopup />
-            </ExitIntentProvider>
-          </ContactModalProvider>
-        </AnimationProvider>
-      </body>
-    </html>
-  )
+  return <ClientLayout children={children} />
 }
+
+
+import './globals.css'

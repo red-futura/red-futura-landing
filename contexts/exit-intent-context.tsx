@@ -7,6 +7,7 @@ interface ExitIntentContextType {
   showExitIntent: () => void
   hideExitIntent: () => void
   setExitIntentShown: (value: boolean) => void
+  setUserInteractedWithCTA: (value: boolean) => void
 }
 
 const ExitIntentContext = createContext<ExitIntentContextType | undefined>(undefined)
@@ -14,9 +15,11 @@ const ExitIntentContext = createContext<ExitIntentContextType | undefined>(undef
 export function ExitIntentProvider({ children }: { children: ReactNode }) {
   const [isExitIntentShown, setIsExitIntentShown] = useState(false)
   const [hasTriggered, setHasTriggered] = useState(false)
+  const [userInteractedWithCTA, setUserInteractedWithCTA] = useState(false)
 
   const showExitIntent = () => {
-    if (!hasTriggered) {
+    // No mostrar el popup si el usuario ya interactuó con un CTA
+    if (!hasTriggered && !userInteractedWithCTA) {
       console.log("Showing exit intent popup")
       setIsExitIntentShown(true)
       setHasTriggered(true)
@@ -24,6 +27,8 @@ export function ExitIntentProvider({ children }: { children: ReactNode }) {
       if (typeof window !== "undefined") {
         sessionStorage.setItem("exitIntentShown", "true")
       }
+    } else if (userInteractedWithCTA) {
+      console.log("Exit intent suppressed - user already interacted with CTA")
     }
   }
 
@@ -33,10 +38,17 @@ export function ExitIntentProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (typeof window === "undefined") return
 
-    // Verificar si ya se mostró en esta sesión
+    // Verificar si ya se mostró en esta sesión o si el usuario ya interactuó con un CTA
     const hasShown = sessionStorage.getItem("exitIntentShown") === "true"
+    const hasInteracted = sessionStorage.getItem("userInteractedWithCTA") === "true"
+
     if (hasShown) {
       setHasTriggered(true)
+      return
+    }
+
+    if (hasInteracted) {
+      setUserInteractedWithCTA(true)
       return
     }
 
@@ -93,7 +105,7 @@ export function ExitIntentProvider({ children }: { children: ReactNode }) {
 
     // For testing: trigger after 60 seconds regardless
     const fallbackTimer = setTimeout(() => {
-      if (!hasTriggered) {
+      if (!hasTriggered && !userInteractedWithCTA) {
         console.log("Fallback timer triggered after 60 seconds")
         showExitIntent()
       }
@@ -110,11 +122,24 @@ export function ExitIntentProvider({ children }: { children: ReactNode }) {
       document.removeEventListener("click", handleActivity)
       document.removeEventListener("scroll", handleActivity)
     }
-  }, [hasTriggered])
+  }, [hasTriggered, userInteractedWithCTA])
+
+  // Efecto para guardar en sessionStorage cuando el usuario interactúa con un CTA
+  useEffect(() => {
+    if (userInteractedWithCTA && typeof window !== "undefined") {
+      sessionStorage.setItem("userInteractedWithCTA", "true")
+    }
+  }, [userInteractedWithCTA])
 
   return (
     <ExitIntentContext.Provider
-      value={{ isExitIntentShown, showExitIntent, hideExitIntent, setExitIntentShown: setIsExitIntentShown }}
+      value={{
+        isExitIntentShown,
+        showExitIntent,
+        hideExitIntent,
+        setExitIntentShown: setIsExitIntentShown,
+        setUserInteractedWithCTA,
+      }}
     >
       {children}
     </ExitIntentContext.Provider>
