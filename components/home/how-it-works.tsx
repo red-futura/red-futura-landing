@@ -3,9 +3,11 @@
 import { UserPlus, Search, ShieldCheck, Phone } from "lucide-react"
 import { useContactModal } from "@/contexts/contact-modal-context"
 import { useEffect, useState, useRef } from "react"
+import { useAnalytics } from "@/hooks/use-analytics"
 
 export default function HowItWorks() {
   const { openModal } = useContactModal()
+  const { trackCTAClick } = useAnalytics()
   const sectionRef = useRef(null)
   const [isVisible, setIsVisible] = useState(false)
   const [showTitle, setShowTitle] = useState(false)
@@ -90,6 +92,11 @@ export default function HowItWorks() {
         ))}
       </span>
     )
+  }
+
+  const handleCTAClick = () => {
+    trackCTAClick("home_section", "home_page")
+    openModal()
   }
 
   return (
@@ -222,7 +229,7 @@ export default function HowItWorks() {
             }`}
           >
             <button
-              onClick={openModal}
+              onClick={handleCTAClick}
               className="bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium py-3 px-8 rounded-md shadow-sm hover:shadow-lg transition-shadow duration-300"
             >
               Quiero mejorar mis márgenes

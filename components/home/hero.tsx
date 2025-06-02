@@ -5,6 +5,7 @@ import { useContactModal } from "@/contexts/contact-modal-context"
 import ValueCard from "@/components/shared/value-card"
 import { Ship, DollarSign, Globe, Users } from "lucide-react"
 import { useRef, useEffect, useState } from "react"
+import { useAnalytics } from "@/hooks/use-analytics"
 
 export default function Hero() {
   const { openModal } = useContactModal()
@@ -20,8 +21,11 @@ export default function Hero() {
   const [showCard3, setShowCard3] = useState(false)
   const [showCard4, setShowCard4] = useState(false)
 
+  const { trackCTAClick } = useAnalytics()
+
   const handleContactClick = (e) => {
     e.preventDefault()
+    trackCTAClick("hero_main", "hero_section")
     openModal()
   }
 

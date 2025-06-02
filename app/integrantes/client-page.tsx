@@ -2,6 +2,7 @@
 
 import { useEffect, lazy, Suspense } from "react"
 import { useContactModal } from "@/contexts/contact-modal-context"
+import TrackedCTAButton from "@/components/shared/tracked-cta-button"
 
 // Importar LocationMap con lazy loading
 const LocationMap = lazy(() => import("@/components/integrantes/location-map"))
@@ -41,11 +42,6 @@ export default function ClientPage() {
     window.scrollTo(0, 0)
   }, [])
 
-  const handleContactClick = (e) => {
-    e.preventDefault()
-    openModal()
-  }
-
   return (
     <>
       <div className="relative">
@@ -65,13 +61,13 @@ export default function ClientPage() {
                 Sumate y potenciá tu negocio junto a colegas de todo el país!
               </p>
               <div className="text-center">
-                <a
-                  href="#"
-                  onClick={handleContactClick}
+                <TrackedCTAButton
+                  ctaType="mini_hero"
+                  location="integrantes_page"
                   className="bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium py-3 sm:py-3 px-8 sm:px-8 rounded-md shadow-sm hover:shadow-lg transition-all duration-300 inline-block text-lg sm:text-base"
                 >
                   Quiero potenciar mi negocio
-                </a>
+                </TrackedCTAButton>
               </div>
             </div>
           </div>

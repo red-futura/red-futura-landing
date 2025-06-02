@@ -256,7 +256,7 @@ export const ProductsService = {
               name: p.nombre,
               brand: p.proveedor,
               description: p.descripcion,
-              image: p.imagen || "/assorted-products-display.png",
+              image: p.imagen || "/placeholder.svg?height=200&width=200&text=Producto",
             })),
           })
         }
@@ -272,9 +272,11 @@ export const ProductsService = {
       }
 
       // Fallback to static data if CSV is empty
+      console.log("Usando datos estáticos de productos como fallback")
       return productCategories
     } catch (error) {
       console.error("Error getting product categories:", error)
+      console.log("Usando datos estáticos de productos como fallback")
       return productCategories
     }
   },
@@ -311,18 +313,18 @@ export const ProductsCSVService = {
     }
 
     try {
-      console.log("Obteniendo productos desde:", PRODUCTS_CSV_URL)
+      console.log("Intentando obtener productos desde CSV...")
       const products = await fetchProductsFromCSV(PRODUCTS_CSV_URL)
-      console.log(`Obtenidos ${products.length} productos`)
+      console.log(`Obtenidos ${products.length} productos desde CSV`)
 
       // Guardar en caché para futuros usos
       productsCache = products
 
       return products
     } catch (error) {
-      console.error("Error al obtener productos:", error)
-      // Si hay un error, devolver un array vacío
-      console.warn("No se pudieron cargar los productos desde el CSV")
+      console.error("Error al obtener productos desde CSV:", error)
+      console.log("Retornando array vacío, se usarán datos estáticos")
+      // Si hay un error, devolver un array vacío para que se usen los datos estáticos
       return []
     }
   },
@@ -366,196 +368,237 @@ export const ProductsCSVService = {
  */
 async function fetchProductsFromCSV(url: string): Promise<ProductCSV[]> {
   try {
-    // Obtener el CSV
+    console.log("Iniciando fetch del CSV desde:", url)
+
+    // Crear un AbortController para timeout
+    const controller = new AbortController()
+    const timeoutId = setTimeout(() => controller.abort(), 10000) // 10 segundos timeout
+
+    // Obtener el CSV con timeout y manejo de errores mejorado
     const response = await fetch(url, {
-      cache: "no-store", // Evitar caché
+      signal: controller.signal,
+      method: "GET",
       headers: {
-        "Content-Type": "text/csv",
+        Accept: "text/csv,text/plain,*/*",
         "Cache-Control": "no-cache",
+        Pragma: "no-cache",
       },
+    }).catch((fetchError) => {
+      clearTimeout(timeoutId)
+      console.error("Error en fetch:", fetchError)
+      throw new Error(`Error de red al obtener CSV: ${fetchError.message}`)
     })
 
-    if (!response.ok) {
-      console.error("Error en la respuesta:", response.status, response.statusText)
-      throw new Error(`Error al obtener el CSV: ${response.status}`)
+    clearTimeout(timeoutId)
+
+    if (!response) {
+      throw new Error("No se recibió respuesta del servidor")
     }
 
-    const csvText = await response.text()
-    console.log("CSV obtenido, longitud:", csvText.length)
+    if (!response.ok) {
+      console.error("Respuesta no exitosa:", {
+        status: response.status,
+        statusText: response.statusText,
+        url: response.url,
+      })
+      throw new Error(`Error HTTP ${response.status}: ${response.statusText}`)
+    }
 
-    // Log the first 200 characters to see what we're dealing with
-    console.log("Primeros 200 caracteres del CSV:", csvText.substring(0, 200))
+    console.log("Respuesta exitosa, obteniendo texto...")
+    const csvText = await response.text().catch((textError) => {
+      console.error("Error al obtener texto de la respuesta:", textError)
+      throw new Error(`Error al leer contenido CSV: ${textError.message}`)
+    })
+
+    console.log("CSV obtenido exitosamente, longitud:", csvText.length)
 
     // Verificar si el CSV está vacío o no es válido
     if (!csvText || csvText.trim().length === 0) {
-      console.error("El CSV está vacío")
-      return [] // Return empty array instead of throwing error
+      console.warn("El CSV está vacío o no contiene datos")
+      return []
     }
 
+    // Log de los primeros caracteres para debug
+    console.log("Primeros 200 caracteres del CSV:", csvText.substring(0, 200))
+
     // Procesar el CSV con PapaParse
-    return new Promise((resolve) => {
-      Papa.parse(csvText, {
-        header: true,
-        skipEmptyLines: true,
-        complete: (results) => {
-          try {
-            if (!results.data || results.data.length === 0) {
-              console.log("No se encontraron datos en el CSV")
-              resolve([]) // Return empty array
-              return
-            }
+    return new Promise((resolve, reject) => {
+      try {
+        Papa.parse(csvText, {
+          header: true,
+          skipEmptyLines: true,
+          transformHeader: (header) => header.trim(), // Limpiar espacios en headers
+          complete: (results) => {
+            try {
+              console.log("Papa.parse completado:", {
+                dataLength: results.data?.length || 0,
+                errors: results.errors?.length || 0,
+                meta: results.meta,
+              })
 
-            // Detectar los nombres de las columnas
-            const firstRow = results.data[0]
-            const columnNames = Object.keys(firstRow)
-
-            console.log("Nombres de columnas detectados:", columnNames)
-
-            // Buscar las columnas necesarias con más flexibilidad
-            const categoriaCol = findColumn(columnNames, [
-              "Categoria",
-              "categoria",
-              "Category",
-              "category",
-              "Categoría",
-              "categoría",
-              "Tipo",
-              "tipo",
-              "Type",
-              "type",
-            ])
-
-            const proveedorCol = findColumn(columnNames, [
-              "Proveedor",
-              "proveedor",
-              "Provider",
-              "provider",
-              "Marca",
-              "marca",
-              "Brand",
-              "brand",
-              "Fabricante",
-              "fabricante",
-            ])
-
-            const nombreCol = findColumn(columnNames, [
-              "Nombre",
-              "nombre",
-              "Name",
-              "name",
-              "Producto",
-              "producto",
-              "Título",
-              "título",
-              "Title",
-              "title",
-            ])
-
-            const descripcionCol = findColumn(columnNames, [
-              "Descripcion",
-              "descripcion",
-              "Description",
-              "description",
-              "Descripción",
-              "descripción",
-              "Detalle",
-              "detalle",
-              "Detail",
-              "detail",
-            ])
-
-            const imagenCol = findColumn(columnNames, [
-              "Imagen",
-              "imagen",
-              "Image",
-              "image",
-              "URL",
-              "url",
-              "Foto",
-              "foto",
-              "Photo",
-              "photo",
-              "Img",
-              "img",
-            ])
-
-            console.log("Columnas encontradas:", {
-              categoriaCol,
-              proveedorCol,
-              nombreCol,
-              descripcionCol,
-              imagenCol,
-            })
-
-            // Verificar que se encontraron las columnas mínimas necesarias
-            if (!categoriaCol && !nombreCol) {
-              console.error("No se encontraron las columnas mínimas necesarias")
-              resolve([]) // Return empty array
-              return
-            }
-
-            // Transformar y filtrar los datos
-            const products: ProductCSV[] = []
-
-            for (let i = 0; i < results.data.length; i++) {
-              const row = results.data[i]
-
-              // Verificar que la fila tenga datos
-              if (!row || typeof row !== "object") {
-                console.log(`Fila ${i} inválida:`, row)
-                continue
+              if (results.errors && results.errors.length > 0) {
+                console.warn("Errores en Papa.parse:", results.errors)
               }
 
-              // Obtener los valores de las columnas
-              // Si no se encontró la columna, usar valores predeterminados
-              const categoria = categoriaCol ? row[categoriaCol] : "Sin categoría"
-              const proveedor = proveedorCol ? row[proveedorCol] : ""
-              const nombre = nombreCol ? row[nombreCol] : `Producto ${i + 1}`
-              const descripcion = descripcionCol ? row[descripcionCol] : ""
-              const imagen = imagenCol ? row[imagenCol] : ""
+              if (!results.data || results.data.length === 0) {
+                console.log("No se encontraron datos válidos en el CSV")
+                resolve([])
+                return
+              }
 
-              // Verificar que los datos mínimos sean válidos
-              if ((categoria || nombre) && (categoria !== "" || nombre !== "")) {
-                // Procesar la URL de la imagen si existe
-                let processedImage = imagen
-                if (imagen && imagen.includes("drive.google.com")) {
-                  processedImage = convertGoogleDriveUrl(imagen)
+              // Detectar los nombres de las columnas
+              const firstRow = results.data[0] as any
+              const columnNames = Object.keys(firstRow)
+
+              console.log("Columnas detectadas:", columnNames)
+
+              // Buscar las columnas necesarias con más flexibilidad
+              const categoriaCol = findColumn(columnNames, [
+                "Categoria",
+                "categoria",
+                "Category",
+                "category",
+                "Categoría",
+                "categoría",
+                "Tipo",
+                "tipo",
+                "Type",
+                "type",
+              ])
+
+              const proveedorCol = findColumn(columnNames, [
+                "Proveedor",
+                "proveedor",
+                "Provider",
+                "provider",
+                "Marca",
+                "marca",
+                "Brand",
+                "brand",
+                "Fabricante",
+                "fabricante",
+              ])
+
+              const nombreCol = findColumn(columnNames, [
+                "Nombre",
+                "nombre",
+                "Name",
+                "name",
+                "Producto",
+                "producto",
+                "Título",
+                "título",
+                "Title",
+                "title",
+              ])
+
+              const descripcionCol = findColumn(columnNames, [
+                "Descripcion",
+                "descripcion",
+                "Description",
+                "description",
+                "Descripción",
+                "descripción",
+                "Detalle",
+                "detalle",
+                "Detail",
+                "detail",
+              ])
+
+              const imagenCol = findColumn(columnNames, [
+                "Imagen",
+                "imagen",
+                "Image",
+                "image",
+                "URL",
+                "url",
+                "Foto",
+                "foto",
+                "Photo",
+                "photo",
+                "Img",
+                "img",
+              ])
+
+              console.log("Mapeo de columnas:", {
+                categoriaCol,
+                proveedorCol,
+                nombreCol,
+                descripcionCol,
+                imagenCol,
+              })
+
+              // Verificar que se encontraron las columnas mínimas necesarias
+              if (!categoriaCol && !nombreCol) {
+                console.warn("No se encontraron columnas mínimas necesarias")
+                resolve([])
+                return
+              }
+
+              // Transformar y filtrar los datos
+              const products: ProductCSV[] = []
+
+              for (let i = 0; i < results.data.length; i++) {
+                const row = results.data[i] as any
+
+                // Verificar que la fila tenga datos
+                if (!row || typeof row !== "object") {
+                  continue
                 }
 
-                products.push({
-                  id: i + 1,
-                  categoria: String(categoria || "Sin categoría"),
-                  proveedor: proveedor ? String(proveedor) : "",
-                  nombre: String(nombre || `Producto ${i + 1}`),
-                  descripcion: descripcion ? String(descripcion) : "",
-                  imagen: processedImage || "",
-                })
-              } else {
-                console.log(`Fila ${i} filtrada por datos inválidos:`, {
-                  categoria,
-                  nombre,
-                  isCategoriaValid: !!categoria,
-                  isNombreValid: !!nombre,
-                })
-              }
-            }
+                // Obtener los valores de las columnas
+                const categoria = categoriaCol ? String(row[categoriaCol] || "").trim() : "Sin categoría"
+                const proveedor = proveedorCol ? String(row[proveedorCol] || "").trim() : ""
+                const nombre = nombreCol ? String(row[nombreCol] || "").trim() : `Producto ${i + 1}`
+                const descripcion = descripcionCol ? String(row[descripcionCol] || "").trim() : ""
+                const imagen = imagenCol ? String(row[imagenCol] || "").trim() : ""
 
-            console.log(`Procesadas ${results.data.length} filas, obtenidos ${products.length} productos válidos`)
-            resolve(products)
-          } catch (error) {
-            console.error("Error al procesar CSV:", error)
-            resolve([]) // Return empty array
-          }
-        },
-        error: (error) => {
-          console.error("Error en Papa.parse:", error)
-          resolve([]) // Return empty array
-        },
-      })
+                // Verificar que los datos mínimos sean válidos
+                if (categoria && categoria !== "Sin categoría" && nombre && nombre !== `Producto ${i + 1}`) {
+                  // Procesar la URL de la imagen si existe
+                  let processedImage = imagen
+                  if (imagen && imagen.includes("drive.google.com")) {
+                    try {
+                      processedImage = convertGoogleDriveUrl(imagen)
+                    } catch (imageError) {
+                      console.warn(`Error procesando imagen en fila ${i}:`, imageError)
+                      processedImage = ""
+                    }
+                  }
+
+                  products.push({
+                    id: i + 1,
+                    categoria,
+                    proveedor,
+                    nombre,
+                    descripcion,
+                    imagen: processedImage,
+                  })
+                }
+              }
+
+              console.log(
+                `Procesamiento completado: ${products.length} productos válidos de ${results.data.length} filas`,
+              )
+              resolve(products)
+            } catch (processingError) {
+              console.error("Error procesando datos CSV:", processingError)
+              resolve([])
+            }
+          },
+          error: (parseError) => {
+            console.error("Error en Papa.parse:", parseError)
+            resolve([])
+          },
+        })
+      } catch (parseSetupError) {
+        console.error("Error configurando Papa.parse:", parseSetupError)
+        resolve([])
+      }
     })
   } catch (error) {
-    console.error("Error en fetchProductsFromCSV:", error)
-    return [] // Return empty array
+    console.error("Error general en fetchProductsFromCSV:", error)
+    throw error
   }
 }
 
@@ -593,28 +636,28 @@ const productCategories: ProductCategory[] = [
         name: "iPhone 15 Pro 256GB",
         brand: "Apple",
         description: "Pantalla Super Retina XDR, chip A17 Pro, cámara triple",
-        image: "/productos/iphone-15-pro-titanium.png",
+        image: "/placeholder.svg?height=200&width=200&text=iPhone",
       },
       {
         id: 2,
         name: "Samsung Galaxy S23 Ultra",
         brand: "Samsung",
         description: "Pantalla Dynamic AMOLED 2X, 256GB, cámara 200MP",
-        image: "/productos/phantom-black-s23-ultra.png",
+        image: "/placeholder.svg?height=200&width=200&text=Samsung",
       },
       {
         id: 3,
         name: "Xiaomi 13T Pro",
         brand: "Xiaomi",
         description: "Pantalla AMOLED 144Hz, Dimensity 9200+, 512GB",
-        image: "/productos/xiaomi-13t-pro-angled-view.png",
+        image: "/placeholder.svg?height=200&width=200&text=Xiaomi",
       },
       {
         id: 4,
         name: "Motorola Edge 40 Pro",
         brand: "Motorola",
         description: "Pantalla pOLED 165Hz, Snapdragon 8 Gen 2, 256GB",
-        image: "/productos/motorola-edge-40-pro-hands-on.png",
+        image: "/placeholder.svg?height=200&width=200&text=Motorola",
       },
     ],
   },
@@ -628,28 +671,28 @@ const productCategories: ProductCategory[] = [
         name: 'Smart TV 55" 4K UHD',
         brand: "Samsung",
         description: "Procesador Crystal 4K, HDR, sistema Tizen",
-        image: "/productos/modern-living-room-tv.png",
+        image: "/placeholder.svg?height=200&width=200&text=Smart+TV",
       },
       {
         id: 2,
         name: 'LED TV 43" Full HD',
         brand: "LG",
         description: "WebOS, Magic Remote, sonido Virtual Surround",
-        image: "/productos/modern-living-room-led-tv.png",
+        image: "/placeholder.svg?height=200&width=200&text=LED+TV",
       },
       {
         id: 3,
         name: 'OLED TV 65" 8K',
         brand: "Sony",
         description: "Procesador X1 Ultimate, Dolby Vision, Dolby Atmos",
-        image: "/productos/modern-living-room-oled-tv.png",
+        image: "/placeholder.svg?height=200&width=200&text=OLED+TV",
       },
       {
         id: 4,
         name: 'Smart TV 50" Android TV',
         brand: "Philips",
         description: "Ambilight en 3 lados, HDR10+, Google Assistant",
-        image: "/productos/android-tv-interface.png",
+        image: "/placeholder.svg?height=200&width=200&text=Android+TV",
       },
     ],
   },
@@ -663,28 +706,28 @@ const productCategories: ProductCategory[] = [
         name: "MacBook Air M2",
         brand: "Apple",
         description: "Chip M2, 8GB RAM, 256GB SSD, 13.6 pulgadas",
-        image: "/productos/sleek-m2-on-desk.png",
+        image: "/placeholder.svg?height=200&width=200&text=MacBook",
       },
       {
         id: 2,
         name: "Lenovo ThinkPad X1 Carbon",
         brand: "Lenovo",
         description: "Intel Core i7, 16GB RAM, 512GB SSD, 14 pulgadas",
-        image: "/productos/thinkpad-carbon-fiber.png",
+        image: "/placeholder.svg?height=200&width=200&text=ThinkPad",
       },
       {
         id: 3,
         name: 'iPad Pro 12.9"',
         brand: "Apple",
         description: "Chip M2, 256GB, Wi-Fi + Cellular, Liquid Retina XDR",
-        image: "/productos/ipad-pro-on-desk.png",
+        image: "/placeholder.svg?height=200&width=200&text=iPad",
       },
       {
         id: 4,
         name: "Samsung Galaxy Tab S9 Ultra",
         brand: "Samsung",
         description: "Snapdragon 8 Gen 2, 12GB RAM, 256GB, 14.6 pulgadas",
-        image: "/productos/galaxy-tab-s9-ultra-on-desk.png",
+        image: "/placeholder.svg?height=200&width=200&text=Galaxy+Tab",
       },
     ],
   },
@@ -698,28 +741,28 @@ const productCategories: ProductCategory[] = [
         name: "Parlante Bluetooth Portátil",
         brand: "JBL",
         description: "12 horas de batería, resistente al agua IPX7",
-        image: "/productos/portable-speaker-outdoor.png",
+        image: "/placeholder.svg?height=200&width=200&text=Parlante",
       },
       {
         id: 2,
         name: "Auriculares Inalámbricos",
         brand: "Sony",
         description: "Cancelación de ruido activa, 30h de batería",
-        image: "/productos/focused-commuter.png",
+        image: "/placeholder.svg?height=200&width=200&text=Auriculares",
       },
       {
         id: 3,
         name: "Home Theater 5.1 Canales",
         brand: "Samsung",
         description: "1000W de potencia, Bluetooth, HDMI ARC",
-        image: "/productos/cozy-movie-night.png",
+        image: "/placeholder.svg?height=200&width=200&text=Home+Theater",
       },
       {
         id: 4,
         name: "Barra de Sonido con Subwoofer",
         brand: "Bose",
         description: "Dolby Digital, conexión óptica y HDMI",
-        image: "/productos/sleek-soundbar-subwoofer.png",
+        image: "/placeholder.svg?height=200&width=200&text=Soundbar",
       },
     ],
   },
@@ -733,28 +776,28 @@ const productCategories: ProductCategory[] = [
         name: "Cafetera Eléctrica",
         brand: "Liliana",
         description: "12 tazas, filtro permanente, función mantener caliente",
-        image: "/productos/modern-coffee-maker.png",
+        image: "/placeholder.svg?height=200&width=200&text=Cafetera",
       },
       {
         id: 2,
         name: "Tostadora 2 Ranuras",
         brand: "Peabody",
         description: "7 niveles de tostado, bandeja para migas, 850W",
-        image: "/productos/sleek-toaster.png",
+        image: "/placeholder.svg?height=200&width=200&text=Tostadora",
       },
       {
         id: 3,
         name: "Licuadora de Mano",
         brand: "Atma",
         description: "600W, 5 velocidades, cuchillas de acero inoxidable",
-        image: "/productos/modern-hand-blender.png",
+        image: "/placeholder.svg?height=200&width=200&text=Licuadora",
       },
       {
         id: 4,
         name: "Freidora de Aire",
         brand: "Ultracomb",
         description: "3.5L, panel digital, 1500W, temporizador",
-        image: "/productos/modern-air-fryer.png",
+        image: "/placeholder.svg?height=200&width=200&text=Freidora",
       },
     ],
   },
@@ -768,28 +811,28 @@ const productCategories: ProductCategory[] = [
         name: "Heladera No Frost 400L",
         brand: "Samsung",
         description: "Tecnología No Frost, ahorro energético A++",
-        image: "/productos/sleek-stainless-fridge.png",
+        image: "/placeholder.svg?height=200&width=200&text=Heladera",
       },
       {
         id: 2,
         name: "Lavarropas Automático 8kg",
         brand: "LG",
         description: "Múltiples programas de lavado, centrifugado 1200 rpm",
-        image: "/productos/front-load-washer.png",
+        image: "/placeholder.svg?height=200&width=200&text=Lavarropas",
       },
       {
         id: 3,
         name: "Cocina a Gas 5 Hornallas",
         brand: "Whirlpool",
         description: "Encendido electrónico, horno con grill",
-        image: "/productos/stainless-steel-gas-range.png",
+        image: "/placeholder.svg?height=200&width=200&text=Cocina",
       },
       {
         id: 4,
         name: "Lavavajillas 12 Cubiertos",
         brand: "Bosch",
         description: "Sistema EcoSilence, 5 programas de lavado",
-        image: "/productos/modern-kitchen-dishwasher.png",
+        image: "/placeholder.svg?height=200&width=200&text=Lavavajillas",
       },
     ],
   },
@@ -803,28 +846,28 @@ const productCategories: ProductCategory[] = [
         name: "Aire Acondicionado Split 3200F",
         brand: "BGH",
         description: "Frío/Calor, tecnología Inverter, bajo consumo",
-        image: "/productos/modern-split-ac-unit.png",
+        image: "/placeholder.svg?height=200&width=200&text=Aire+Split",
       },
       {
         id: 2,
         name: "Ventilador de Pie 5 Velocidades",
         brand: "Liliana",
         description: "Oscilante, altura regulable, temporizador",
-        image: "/productos/modern-living-room-fan.png",
+        image: "/placeholder.svg?height=200&width=200&text=Ventilador",
       },
       {
         id: 3,
         name: "Calefactor Eléctrico 2000W",
         brand: "Atma",
         description: "2 niveles de potencia, termostato regulable",
-        image: "/productos/cozy-electric-heater.png",
+        image: "/placeholder.svg?height=200&width=200&text=Calefactor",
       },
       {
         id: 4,
         name: "Aire Acondicionado Portátil",
         brand: "Philco",
         description: "3500 frigorías, control remoto, bajo ruido",
-        image: "/productos/portable-ac-living-room.png",
+        image: "/placeholder.svg?height=200&width=200&text=Aire+Portátil",
       },
     ],
   },
@@ -838,28 +881,28 @@ const productCategories: ProductCategory[] = [
         name: "Secador de Pelo Profesional",
         brand: "Remington",
         description: "2200W, tecnología iónica, 3 temperaturas",
-        image: "/productos/modern-hair-styling.png",
+        image: "/placeholder.svg?height=200&width=200&text=Secador",
       },
       {
         id: 2,
         name: "Plancha de Pelo Digital",
         brand: "Gama",
         description: "Placas de cerámica, temperatura ajustable hasta 230°C",
-        image: "/productos/sleek-styling-tool.png",
+        image: "/placeholder.svg?height=200&width=200&text=Plancha",
       },
       {
         id: 3,
         name: "Afeitadora Eléctrica",
         brand: "Philips",
         description: "Uso en seco y húmedo, 60 minutos de autonomía",
-        image: "/productos/cordless-electric-shaver.png",
+        image: "/placeholder.svg?height=200&width=200&text=Afeitadora",
       },
       {
         id: 4,
         name: "Depiladora IPL",
         brand: "Braun",
         description: "Tecnología de luz pulsada, 5 niveles de intensidad",
-        image: "/productos/woman-using-ipl-device.png",
+        image: "/placeholder.svg?height=200&width=200&text=Depiladora",
       },
     ],
   },
@@ -873,28 +916,28 @@ const productCategories: ProductCategory[] = [
         name: "Sofá 3 Cuerpos Reclinable",
         brand: "Divanlito",
         description: "Tapizado en ecocuero, sistema reclinable manual",
-        image: "/productos/cozy-reclining-living-room.png",
+        image: "/placeholder.svg?height=200&width=200&text=Sofá",
       },
       {
         id: 2,
         name: "Mesa Comedor Extensible",
         brand: "Platinum",
         description: "Madera de pino, extensible para 6-8 personas",
-        image: "/productos/modern-extendable-dinner.png",
+        image: "/placeholder.svg?height=200&width=200&text=Mesa",
       },
       {
         id: 3,
         name: "Placard 3 Puertas",
         brand: "Platinum",
         description: "Melamina, con estantes y cajonera",
-        image: "/productos/modern-wardrobe-bedroom.png",
+        image: "/placeholder.svg?height=200&width=200&text=Placard",
       },
       {
         id: 4,
         name: "Escritorio con Cajonera",
         brand: "Mica",
         description: "Melamina, 120x60cm, 3 cajones",
-        image: "/productos/modern-home-office-desk.png",
+        image: "/placeholder.svg?height=200&width=200&text=Escritorio",
       },
     ],
   },
@@ -908,28 +951,28 @@ const productCategories: ProductCategory[] = [
         name: "Colchón de Espuma Alta Densidad",
         brand: "Piero",
         description: "2 plazas, 30kg/m³, altura 24cm",
-        image: "/productos/plush-foam-comfort.png",
+        image: "/placeholder.svg?height=200&width=200&text=Colchón",
       },
       {
         id: 2,
         name: "Sommier y Colchón 2 Plazas",
         brand: "Suavestar",
         description: "Resortes pocket, pillow top, tela jackard",
-        image: "/productos/platform-bed-storage.png",
+        image: "/placeholder.svg?height=200&width=200&text=Sommier",
       },
       {
         id: 3,
         name: "Colchón Springwall",
         brand: "Springwall",
         description: "King size, resortes individuales, euro top",
-        image: "/productos/luxury-mattress-bedroom.png",
+        image: "/placeholder.svg?height=200&width=200&text=Springwall",
       },
       {
         id: 4,
         name: "Almohada Viscoelástica",
         brand: "Cannon",
         description: "Memory foam, antiácaros, funda lavable",
-        image: "/productos/memory-foam-pillow.png",
+        image: "/placeholder.svg?height=200&width=200&text=Almohada",
       },
     ],
   },
@@ -943,28 +986,28 @@ const productCategories: ProductCategory[] = [
         name: "Taladro Percutor 13mm",
         brand: "Bosch",
         description: "800W, velocidad variable, incluye maletín",
-        image: "/productos/cordless-drill-workbench.png",
+        image: "/placeholder.svg?height=200&width=200&text=Taladro",
       },
       {
         id: 2,
         name: 'Amoladora Angular 4.5"',
         brand: "DeWalt",
         description: "850W, 11000 rpm, empuñadura antivibraciones",
-        image: "/productos/metal-fabrication-spark.png",
+        image: "/placeholder.svg?height=200&width=200&text=Amoladora",
       },
       {
         id: 3,
         name: "Caja de Herramientas 90 Piezas",
         brand: "Stanley",
         description: "Incluye llaves, destornilladores y alicates",
-        image: "/productos/organized-tool-collection.png",
+        image: "/placeholder.svg?height=200&width=200&text=Herramientas",
       },
       {
         id: 4,
         name: "Hidrolavadora 1800W",
         brand: "Karcher",
         description: "130 bar, caudal 420 l/h, incluye accesorios",
-        image: "/productos/cleaning-the-patio.png",
+        image: "/placeholder.svg?height=200&width=200&text=Hidrolavadora",
       },
     ],
   },
@@ -978,28 +1021,28 @@ const productCategories: ProductCategory[] = [
         name: "Bicicleta Urbana Rodado 28",
         brand: "Olmo",
         description: "Cuadro de aluminio, 7 velocidades Shimano",
-        image: "/productos/urban-commute.png",
+        image: "/placeholder.svg?height=200&width=200&text=Bicicleta",
       },
       {
         id: 2,
         name: 'Mountain Bike 29"',
         brand: "Vairo",
         description: "Suspensión delantera, frenos a disco hidráulicos",
-        image: "/productos/mountain-biker-forest.png",
+        image: "/placeholder.svg?height=200&width=200&text=Mountain+Bike",
       },
       {
         id: 3,
         name: "Bicicleta Eléctrica Plegable",
         brand: "Specialized",
         description: "Autonomía 50km, motor 250W, batería de litio",
-        image: "/productos/urban-commute-foldable-bike.png",
+        image: "/placeholder.svg?height=200&width=200&text=Bici+Eléctrica",
       },
       {
         id: 4,
         name: "Moto 125cc",
         brand: "Honda",
         description: "Económica, ideal para ciudad, bajo consumo",
-        image: "/productos/urban-commuter.png",
+        image: "/placeholder.svg?height=200&width=200&text=Moto",
       },
     ],
   },

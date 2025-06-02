@@ -5,6 +5,7 @@ import { ProductsService, type ProductCategory } from "@/services/products-servi
 import { useContactModal } from "@/contexts/contact-modal-context"
 import ProductCategories from "@/components/productos/product-categories"
 import ProductSection from "@/components/productos/product-section"
+import TrackedCTAButton from "@/components/shared/tracked-cta-button"
 
 export default function ClientPage() {
   const [productCategories, setProductCategories] = useState<ProductCategory[]>([])
@@ -52,12 +53,6 @@ export default function ClientPage() {
     loadProducts()
   }, [])
 
-  // Manejar clic en el botón de contacto
-  const handleContactClick = (e) => {
-    e.preventDefault()
-    openModal()
-  }
-
   return (
     <main>
       {/* Mini Hero */}
@@ -72,17 +67,20 @@ export default function ClientPage() {
             {/* Añadimos padding-top adicional en móvil para bajar el contenido un 10% */}
             <div className="pt-4 sm:pt-0">
               <h1 className="text-3xl sm:text-4xl font-bold text-center mb-3 sm:mb-4 text-white">Nuestros Productos</h1>
-              <p className="text-base sm:text-lg text-white text-center max-w-3xl mx-auto mb-4 sm:mb-6 opacity-90">
-                Compará precios y encontrá el mejor proveedor
-              </p>
+              {/* Reemplazo del texto del párrafo */}
+              <div className="text-center max-w-3xl mx-auto mb-4 sm:mb-6">
+                <p className="text-base sm:text-lg text-white text-center max-w-3xl mx-auto mb-4 sm:mb-6 opacity-90">
+                  Busca productos, compará precios y encontrá el mejor proveedor!
+                </p>
+              </div>
               <div className="text-center">
-                <a
-                  href="#"
-                  onClick={handleContactClick}
+                <TrackedCTAButton
+                  ctaType="mini_hero"
+                  location="productos_page"
                   className="bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium py-3 sm:py-3 px-8 sm:px-8 rounded-md shadow-sm hover:shadow-lg transition-all duration-300 inline-block text-lg sm:text-base"
                 >
                   Quiero mejorar mis márgenes
-                </a>
+                </TrackedCTAButton>
               </div>
             </div>
           </div>

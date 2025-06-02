@@ -11,6 +11,8 @@ import ContactModal from "@/components/shared/contact-modal"
 import ExitIntentPopup from "@/components/shared/exit-intent-popup"
 import SchemaMarkup from "@/components/shared/schema-markup"
 import { AnimationProvider } from "@/contexts/animation-context"
+import GoogleAnalytics from "@/components/shared/google-analytics"
+import { Suspense } from "react"
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -26,13 +28,16 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es">
+      <head>
+        <GoogleAnalytics />
+      </head>
       <body className={inter.className}>
         <AnimationProvider>
           <ContactModalProvider>
             <ExitIntentProvider>
               <SchemaMarkup />
               <Header />
-              {children}
+              <Suspense>{children}</Suspense>
               <Footer />
               <ContactModal />
               <ExitIntentPopup />

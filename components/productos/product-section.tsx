@@ -6,6 +6,7 @@ import { useState, useRef, useEffect } from "react"
 import Image from "next/image"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { useContactModal } from "@/contexts/contact-modal-context"
+import { useAnalytics } from "@/hooks/use-analytics"
 
 // Definición de tipos
 interface Product {
@@ -35,6 +36,7 @@ export default function ProductSection({ title, description, products = [], sect
   const [currentIndex, setCurrentIndex] = useState(0) // Índice del primer elemento visible
   const [screenSize, setScreenSize] = useState("large")
   const { openModal } = useContactModal()
+  const { trackCTAClick } = useAnalytics()
 
   // Determinar cuántas tarjetas son visibles según el ancho de la pantalla
   useEffect(() => {
@@ -110,6 +112,7 @@ export default function ProductSection({ title, description, products = [], sect
   // Manejar clic en el botón de contacto
   const handleContactClick = (e: React.MouseEvent) => {
     e.preventDefault()
+    trackCTAClick("product_consultar", "productos_section")
     openModal()
   }
 

@@ -2,6 +2,7 @@
 
 import { useEffect, lazy, Suspense } from "react"
 import { useContactModal } from "@/contexts/contact-modal-context"
+import TrackedCTAButton from "@/components/shared/tracked-cta-button"
 
 // Importar Providers con lazy loading
 const Providers = lazy(() => import("@/components/proveedores/providers"))
@@ -35,11 +36,6 @@ export default function ClientPage() {
     window.scrollTo(0, 0)
   }, [])
 
-  const handleContactClick = (e) => {
-    e.preventDefault()
-    openModal()
-  }
-
   return (
     <>
       {/* Esta sección debe cargar muy rápido */}
@@ -60,13 +56,13 @@ export default function ClientPage() {
                 Trabajamos con las marcas líderes de Argentina para ofrecerte lo mejor.
               </p>
               <div className="text-center">
-                <a
-                  href="#"
-                  onClick={handleContactClick}
+                <TrackedCTAButton
+                  ctaType="mini_hero"
+                  location="proveedores_page"
                   className="bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium py-3 sm:py-3 px-8 sm:px-8 rounded-md shadow-sm hover:shadow-lg transition-all duration-300 inline-block text-lg sm:text-base"
                 >
                   Quiero comprar directo
-                </a>
+                </TrackedCTAButton>
               </div>
             </div>
           </div>
