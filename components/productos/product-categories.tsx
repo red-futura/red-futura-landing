@@ -29,7 +29,7 @@ const productCategories = [
   {
     id: "electrodomesticos-pequenos",
     title: "Electrodomésticos",
-    shortTitle: "Electro", // Título corto para pantallas pequeñas
+    shortTitle: "Electro",
     icon: "/icons/electrodomesticos.webp",
   },
   {
@@ -50,6 +50,7 @@ const productCategories = [
   {
     id: "climatizacion",
     title: "Climatización",
+    shortTitle: "Clima",
     icon: "/icons/aire.webp",
   },
   {
@@ -70,6 +71,7 @@ const productCategories = [
   {
     id: "herramientas",
     title: "Herramientas",
+    shortTitle: "Herram.",
     icon: "/icons/taladro.webp",
   },
   {
@@ -81,19 +83,9 @@ const productCategories = [
 
 export default function ProductCategories() {
   const [mounted, setMounted] = useState(false)
-  const [isSmallScreen, setIsSmallScreen] = useState(false)
 
   useEffect(() => {
     setMounted(true)
-
-    const checkScreenSize = () => {
-      setIsSmallScreen(window.innerWidth < 640) // sm breakpoint
-    }
-
-    checkScreenSize()
-    window.addEventListener("resize", checkScreenSize)
-
-    return () => window.removeEventListener("resize", checkScreenSize)
   }, [])
 
   // No renderizar hasta que el componente esté montado en el cliente
@@ -111,21 +103,55 @@ export default function ProductCategories() {
     scrollToSection(categoryId)
   }
 
-  const getDisplayTitle = (category: any) => {
-    return isSmallScreen && category.shortTitle ? category.shortTitle : category.title
+  const getDisplayText = (category: any, screenSize: "mobile" | "tablet" | "desktop") => {
+    // Nivel 3 (móvil): siempre texto corto si existe
+    if (screenSize === "mobile") {
+      return category.shortTitle || category.title
+    }
+    // Nivel 2 (tablet): texto corto para categorías largas
+    if (screenSize === "tablet") {
+      return category.shortTitle || category.title
+    }
+    // Nivel 1 (desktop): texto completo
+    return category.title
   }
 
   return (
     <div className="py-8">
       <div className="content-container">
-        <div className="grid grid-cols-5 sm:grid-cols-6 md:grid-cols-7 gap-3 md:gap-4">
+        {/* Nivel 1: Desktop - 2 renglones, texto largo, tamaño normal */}
+        <div className="hidden xl:grid grid-cols-7 gap-4">
           {productCategories.map((category) => (
             <button
               key={category.id}
               onClick={() => handleCategoryClick(category.id)}
-              className="group flex flex-col items-center p-2 md:p-3 bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 border border-gray-100 hover:border-redfutura-blue/20"
+              className="group flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 border border-gray-100 hover:border-redfutura-blue/20"
             >
-              <div className="w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 mb-2 flex items-center justify-center">
+              <div className="w-14 h-14 mb-3 flex items-center justify-center">
+                <Image
+                  src={category.icon || "/placeholder.svg"}
+                  alt={category.title}
+                  width={56}
+                  height={56}
+                  className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300"
+                />
+              </div>
+              <span className="text-xs font-medium text-redfutura-blue text-center leading-tight group-hover:text-redfutura-red transition-colors">
+                {getDisplayText(category, "desktop")}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        {/* Nivel 2: Tablet - 3 renglones, texto corto, tamaño medio */}
+        <div className="hidden md:grid xl:hidden grid-cols-5 gap-3">
+          {productCategories.map((category) => (
+            <button
+              key={category.id}
+              onClick={() => handleCategoryClick(category.id)}
+              className="group flex flex-col items-center p-3 bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 border border-gray-100 hover:border-redfutura-blue/20"
+            >
+              <div className="w-12 h-12 mb-2 flex items-center justify-center">
                 <Image
                   src={category.icon || "/placeholder.svg"}
                   alt={category.title}
@@ -134,8 +160,32 @@ export default function ProductCategories() {
                   className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300"
                 />
               </div>
-              <span className="text-[10px] sm:text-xs font-medium text-redfutura-blue text-center leading-tight group-hover:text-redfutura-red transition-colors">
-                {getDisplayTitle(category)}
+              <span className="text-xs font-medium text-redfutura-blue text-center leading-tight group-hover:text-redfutura-red transition-colors">
+                {getDisplayText(category, "tablet")}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        {/* Nivel 3: Móvil - 3 renglones, iconos chicos, texto y letra más pequeños */}
+        <div className="grid md:hidden grid-cols-3 gap-2">
+          {productCategories.map((category) => (
+            <button
+              key={category.id}
+              onClick={() => handleCategoryClick(category.id)}
+              className="group flex flex-col items-center p-2 bg-white rounded-lg shadow-sm hover:shadow-md transition-all duration-300 border border-gray-100 hover:border-redfutura-blue/20"
+            >
+              <div className="w-8 h-8 mb-1 flex items-center justify-center">
+                <Image
+                  src={category.icon || "/placeholder.svg"}
+                  alt={category.title}
+                  width={32}
+                  height={32}
+                  className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300"
+                />
+              </div>
+              <span className="text-[10px] font-medium text-redfutura-blue text-center leading-tight group-hover:text-redfutura-red transition-colors">
+                {getDisplayText(category, "mobile")}
               </span>
             </button>
           ))}
