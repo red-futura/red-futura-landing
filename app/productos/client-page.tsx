@@ -76,11 +76,11 @@ export default function ClientPage() {
           >
             <div className="content-container mini-hero-content">
               <div className="pt-4 sm:pt-0">
-                <h1 className="text-3xl sm:text-4xl font-bold text-center mb-2 sm:mb-4 text-white">
+                <h1 className="text-3xl sm:text-4xl font-bold text-center mb-4 sm:mb-4 text-white">
                   Nuestros Productos
                 </h1>
-                <div className="text-center max-w-3xl mx-auto mb-3 sm:mb-6">
-                  <p className="text-base sm:text-lg text-white text-center max-w-3xl mx-auto mb-3 sm:mb-6 opacity-90">
+                <div className="text-center max-w-3xl mx-auto mb-6 sm:mb-6">
+                  <p className="text-base sm:text-lg text-white text-center max-w-3xl mx-auto mb-6 sm:mb-6 opacity-90">
                     Busca productos, compará precios y encontrá el mejor proveedor!
                   </p>
                 </div>
@@ -131,10 +131,10 @@ export default function ClientPage() {
           <div className="content-container mini-hero-content">
             {/* Añadimos padding-top adicional en móvil para bajar el contenido un 10% */}
             <div className="pt-4 sm:pt-0">
-              <h1 className="text-3xl sm:text-4xl font-bold text-center mb-2 sm:mb-4 text-white">Nuestros Productos</h1>
+              <h1 className="text-3xl sm:text-4xl font-bold text-center mb-4 sm:mb-4 text-white">Nuestros Productos</h1>
               {/* Reemplazo del texto del párrafo */}
-              <div className="text-center max-w-3xl mx-auto mb-3 sm:mb-6">
-                <p className="text-base sm:text-lg text-white text-center max-w-3xl mx-auto mb-3 sm:mb-6 opacity-90">
+              <div className="text-center max-w-3xl mx-auto mb-6 sm:mb-6">
+                <p className="text-base sm:text-lg text-white text-center max-w-3xl mx-auto mb-6 sm:mb-6 opacity-90">
                   Busca productos, compará precios y encontrá el mejor proveedor!
                 </p>
               </div>

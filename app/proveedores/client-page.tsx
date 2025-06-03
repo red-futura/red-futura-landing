@@ -49,10 +49,10 @@ export default function ClientPage() {
           <div className="content-container mini-hero-content">
             {/* Añadimos padding-top adicional en móvil para bajar el contenido un 10% */}
             <div className="pt-4 sm:pt-0">
-              <h1 className="text-3xl sm:text-4xl font-bold text-center mb-2 sm:mb-4 text-white">
+              <h1 className="text-3xl sm:text-4xl font-bold text-center mb-4 sm:mb-4 text-white">
                 Nuestros Proveedores
               </h1>
-              <p className="text-base sm:text-lg text-white text-center max-w-3xl mx-auto mb-3 sm:mb-6 opacity-90">
+              <p className="text-base sm:text-lg text-white text-center max-w-3xl mx-auto mb-6 sm:mb-6 opacity-90">
                 Trabajamos con las marcas líderes de Argentina para ofrecerte lo mejor.
               </p>
               <div className="text-center">
