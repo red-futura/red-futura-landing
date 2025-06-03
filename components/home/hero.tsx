@@ -16,6 +16,7 @@ export default function Hero() {
   const [showTitle, setShowTitle] = useState(false)
   const [showSubtitle, setShowSubtitle] = useState(false)
   const [showCTA, setShowCTA] = useState(false)
+  const [showCards, setShowCards] = useState(false)
   const [showCard1, setShowCard1] = useState(false)
   const [showCard2, setShowCard2] = useState(false)
   const [showCard3, setShowCard3] = useState(false)
@@ -66,38 +67,52 @@ export default function Hero() {
       setShowSubtitle(true)
     }, 400)
 
-    // 3. CTA (después del subtítulo)
+    // 3. CTA + disclaimer (después del subtítulo)
     const ctaTimer = setTimeout(() => {
       setShowCTA(true)
-    }, 600)
+    }, 650)
 
-    // 4. Cartelitos en secuencia (después del CTA) - 30% más espaciados entre sí
-    const card1Timer = setTimeout(() => {
-      setShowCard1(true)
-    }, 800) // Mantenemos el inicio del primer cartelito
+    if (isSmallScreen) {
+      // 4. Para small screen: todos los cartelitos juntos después del CTA
+      const cardsTimer = setTimeout(() => {
+        setShowCards(true)
+      }, 900)
 
-    const card2Timer = setTimeout(() => {
-      setShowCard2(true)
-    }, 930) // Aumentado de 900ms a 930ms (130ms después del primero)
+      return () => {
+        clearTimeout(titleTimer)
+        clearTimeout(subtitleTimer)
+        clearTimeout(ctaTimer)
+        clearTimeout(cardsTimer)
+      }
+    } else {
+      // 4. Para desktop: cartelitos en secuencia individual
+      const card1Timer = setTimeout(() => {
+        setShowCard1(true)
+      }, 800)
 
-    const card3Timer = setTimeout(() => {
-      setShowCard3(true)
-    }, 1060) // Aumentado de 1000ms a 1060ms (130ms después del segundo)
+      const card2Timer = setTimeout(() => {
+        setShowCard2(true)
+      }, 930)
 
-    const card4Timer = setTimeout(() => {
-      setShowCard4(true)
-    }, 1190) // Aumentado de 1100ms a 1190ms (130ms después del tercero)
+      const card3Timer = setTimeout(() => {
+        setShowCard3(true)
+      }, 1060)
 
-    return () => {
-      clearTimeout(titleTimer)
-      clearTimeout(subtitleTimer)
-      clearTimeout(ctaTimer)
-      clearTimeout(card1Timer)
-      clearTimeout(card2Timer)
-      clearTimeout(card3Timer)
-      clearTimeout(card4Timer)
+      const card4Timer = setTimeout(() => {
+        setShowCard4(true)
+      }, 1190)
+
+      return () => {
+        clearTimeout(titleTimer)
+        clearTimeout(subtitleTimer)
+        clearTimeout(ctaTimer)
+        clearTimeout(card1Timer)
+        clearTimeout(card2Timer)
+        clearTimeout(card3Timer)
+        clearTimeout(card4Timer)
+      }
     }
-  }, [])
+  }, [isSmallScreen])
 
   // Texto único para todas las pantallas - ACTUALIZADO
   const titleText = "Somos una Red de Compras de electrónica, muebles y artículos para el hogar"
@@ -128,15 +143,12 @@ export default function Hero() {
       ></div>
 
       <div className="content-container relative z-20 h-full flex flex-col justify-center">
-        <div className="flex flex-col md:flex-row items-start justify-between">
-          <div className={`max-w-2xl ${isSmallScreen ? "mb-4 max-w-[95%]" : ""}`}>
-            {/* Título principal con animación de slide up - AGRANDADO PARA SMALL SCREEN */}
+        {/* VERSIÓN DESKTOP */}
+        <div className={`${isSmallScreen ? "hidden" : "flex flex-col md:flex-row items-start justify-between"}`}>
+          <div className="max-w-2xl">
+            {/* Título principal con animación de slide up - AGRANDADO PARA BIG SCREEN */}
             <h1
-              className={`hero-title mb-4 md:mb-6 ${
-                isSmallScreen
-                  ? "text-xl xs:text-2xl leading-tight tracking-tight"
-                  : "text-2xl md:text-3xl lg:text-4xl leading-tight"
-              } transition-all duration-400 ease-out transform ${
+              className={`hero-title mb-6 text-3xl md:text-4xl lg:text-5xl leading-tight transition-all duration-400 ease-out transform ${
                 showTitle ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
               }`}
               style={{ willChange: "transform, opacity" }}
@@ -144,11 +156,9 @@ export default function Hero() {
               {titleText}
             </h1>
 
-            {/* Subtítulo con animación de slide up - AGRANDADO PARA SMALL SCREEN */}
+            {/* Subtítulo con animación de slide up - AGRANDADO PARA BIG SCREEN */}
             <p
-              className={`hero-subtitle ${
-                isSmallScreen ? "text-sm leading-tight font-medium mb-4" : "text-sm md:text-base leading-snug"
-              } transition-all duration-400 ease-out transform ${
+              className={`hero-subtitle text-base md:text-lg lg:text-xl leading-snug mb-8 transition-all duration-400 ease-out transform ${
                 showSubtitle ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
               }`}
               style={{ willChange: "transform, opacity" }}
@@ -156,7 +166,7 @@ export default function Hero() {
               {subtitleText}
             </p>
 
-            {/* Botón CTA con animación de slide up - AUMENTADO EN SMALL SCREEN */}
+            {/* Botón CTA con animación de slide up */}
             <div
               className={`mt-4 md:mt-8 flex flex-col items-start transition-all duration-400 ease-out transform ${
                 showCTA ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
@@ -168,18 +178,14 @@ export default function Hero() {
                   ref={ctaRef}
                   href="#"
                   onClick={handleContactClick}
-                  className={`w-full bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium !rounded-md shadow-sm hover:shadow-lg transition-all duration-300 text-center ${
-                    isSmallScreen ? "py-3 px-6 text-base" : "py-3 px-8"
-                  }`}
+                  className="w-full bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium !rounded-md shadow-sm hover:shadow-lg transition-all duration-300 text-center py-3 px-8 text-lg"
                 >
                   Te explicamos como
                 </a>
 
-                {/* Texto debajo del CTA con exactamente el mismo ancho */}
-                <div className="w-full mt-2">
-                  <p
-                    className={`text-white opacity-80 ${isSmallScreen ? "text-sm" : "text-xs"} leading-tight text-center`}
-                  >
+                {/* Texto debajo del CTA */}
+                <div className="w-full mt-3">
+                  <p className="text-white opacity-80 text-sm leading-tight text-center">
                     {line1}
                     <br />
                     {line2}
@@ -189,8 +195,8 @@ export default function Hero() {
             </div>
           </div>
 
-          {/* Cartelitos de valor con animación secuencial desde el costado */}
-          <div className="w-full flex flex-col items-end mt-8 md:mt-0 md:ml-8 md:w-auto md:self-start">
+          {/* Cartelitos de valor con animación secuencial */}
+          <div className="flex flex-col items-end mt-8 md:mt-0 md:ml-8 md:w-auto md:self-start">
             {/* Primer cartelito - Importación Directa */}
             <div
               className={`transform transition-all duration-300 ease-out ${
@@ -201,8 +207,8 @@ export default function Hero() {
               <ValueCard
                 title="Importación Directa"
                 subtitle="+Margen!"
-                icon={<Ship className={`text-redfutura-red ${isSmallScreen ? "h-5 w-5" : "h-8 w-8"}`} />}
-                smallScreen={isSmallScreen}
+                icon={<Ship className="text-redfutura-red h-8 w-8" />}
+                smallScreen={false}
               />
             </div>
 
@@ -216,8 +222,8 @@ export default function Hero() {
               <ValueCard
                 title="Compras Grupales"
                 subtitle="+Margen"
-                icon={<Users className={`text-green-500 ${isSmallScreen ? "h-5 w-5" : "h-8 w-8"}`} />}
-                smallScreen={isSmallScreen}
+                icon={<Users className="text-green-500 h-8 w-8" />}
+                smallScreen={false}
               />
             </div>
 
@@ -231,8 +237,8 @@ export default function Hero() {
               <ValueCard
                 title="Aperturas de cuenta"
                 subtitle="+Financiacion"
-                icon={<DollarSign className={`text-yellow-500 ${isSmallScreen ? "h-5 w-5" : "h-8 w-8"}`} />}
-                smallScreen={isSmallScreen}
+                icon={<DollarSign className="text-yellow-500 h-8 w-8" />}
+                smallScreen={false}
               />
             </div>
 
@@ -246,9 +252,110 @@ export default function Hero() {
               <ValueCard
                 title="Gestion de redes"
                 subtitle="+Clientes"
-                icon={<Globe className={`text-blue-400 ${isSmallScreen ? "h-5 w-5" : "h-8 w-8"}`} />}
-                smallScreen={isSmallScreen}
+                icon={<Globe className="text-blue-400 h-8 w-8" />}
+                smallScreen={false}
               />
+            </div>
+          </div>
+        </div>
+
+        {/* VERSIÓN MOBILE - REDISEÑADA CON ICONOS DEBAJO */}
+        <div className={`${isSmallScreen ? "flex flex-col items-center mt-[-80px]" : "hidden"}`}>
+          {/* Título principal con animación de slide up */}
+          <h1
+            className={`hero-title text-center text-2xl leading-tight tracking-tight mb-4 transition-all duration-400 ease-out transform ${
+              showTitle ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
+            }`}
+            style={{ willChange: "transform, opacity" }}
+          >
+            {titleText}
+          </h1>
+
+          {/* Subtítulo con animación de slide up */}
+          <p
+            className={`hero-subtitle text-center text-sm leading-tight font-medium mb-8 transition-all duration-400 ease-out transform ${
+              showSubtitle ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
+            }`}
+            style={{ willChange: "transform, opacity" }}
+          >
+            {subtitleText}
+          </p>
+
+          {/* Botón CTA + disclaimer con animación de slide up - JUNTOS */}
+          <div
+            className={`w-full px-6 mb-8 transition-all duration-400 ease-out transform ${
+              showCTA ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
+            }`}
+            style={{ willChange: "transform, opacity" }}
+          >
+            <a
+              ref={ctaRef}
+              href="#"
+              onClick={handleContactClick}
+              className="w-full block bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium !rounded-md shadow-md hover:shadow-lg transition-all duration-300 text-center py-4 px-6 text-lg mb-3"
+            >
+              Te explicamos como
+            </a>
+
+            {/* Texto "agenda una llamada" - PARTE DEL MISMO BLOQUE */}
+            <p className="text-white opacity-80 text-xs leading-tight text-center">
+              {line1}
+              <br />
+              {line2}
+            </p>
+          </div>
+
+          {/* 4 iconos en fila - APARECEN DESPUÉS */}
+          <div
+            className={`w-full px-4 transition-all duration-400 ease-out transform ${
+              showCards ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
+            }`}
+            style={{ willChange: "transform, opacity" }}
+          >
+            <div className="grid grid-cols-4 gap-2">
+              {/* Importación Directa */}
+              <div className="flex flex-col items-center">
+                <ValueCard
+                  title="Importación Directa"
+                  subtitle=""
+                  icon={<Ship className="text-redfutura-red h-6 w-6" />}
+                  smallScreen={true}
+                  compact={true}
+                />
+              </div>
+
+              {/* Compras Grupales */}
+              <div className="flex flex-col items-center">
+                <ValueCard
+                  title="Compras Grupales"
+                  subtitle=""
+                  icon={<Users className="text-green-500 h-6 w-6" />}
+                  smallScreen={true}
+                  compact={true}
+                />
+              </div>
+
+              {/* Aperturas de cuenta */}
+              <div className="flex flex-col items-center">
+                <ValueCard
+                  title="Aperturas de cuenta"
+                  subtitle=""
+                  icon={<DollarSign className="text-yellow-500 h-6 w-6" />}
+                  smallScreen={true}
+                  compact={true}
+                />
+              </div>
+
+              {/* Gestión de redes */}
+              <div className="flex flex-col items-center">
+                <ValueCard
+                  title="Gestion de redes"
+                  subtitle=""
+                  icon={<Globe className="text-blue-400 h-6 w-6" />}
+                  smallScreen={true}
+                  compact={true}
+                />
+              </div>
             </div>
           </div>
         </div>

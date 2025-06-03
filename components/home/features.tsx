@@ -92,10 +92,14 @@ export default function Features() {
         {/* Título y subtítulo aparecen primero */}
         <div className="overflow-hidden mb-12">
           <h2 className="section-title overflow-hidden">
-            <AnimatedText text="Compra al Mejor Precio en bazar, muebles y hogar" isVisible={showTitle} delay={0} />
+            <AnimatedText text="Compra al Mejor Precio en hogar" isVisible={showTitle} delay={0} />
           </h2>
           <p className="subtitle-section overflow-hidden">
-            <AnimatedText text="Obtené acceso a listas de precio en tiempo real" isVisible={showTitle} delay={500} />
+            <AnimatedText
+              text="Compara precios y obtené acceso a listas de precio en tiempo real"
+              isVisible={showTitle}
+              delay={500}
+            />
           </p>
         </div>
 

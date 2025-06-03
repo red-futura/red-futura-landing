@@ -99,7 +99,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
 
   const validatePhone = (phone: string) => {
     // Permitir solo números, +, espacios, guiones y paréntesis
-    const phoneRegex = /^[\d\s\-+$$$$]+$/
+    const phoneRegex = /^[\d\s\-+()]+$/
     return phoneRegex.test(phone) && phone.length >= 8
   }
 
@@ -237,7 +237,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                 className="object-cover"
                 containerClassName="h-full w-full"
                 priority={true}
-                sizes="64px" // Tamaño real del contenedor (16*4=64px)
+                sizes="64px"
                 quality={85}
               />
             </div>
@@ -252,8 +252,9 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
         <div className="bg-white p-5 sm:p-6 md:p-8 lg:p-10 w-full md:w-1/2">
           {/* Texto informativo solo visible en móviles */}
           <div className="block md:hidden mb-3 text-center">
-            <h2 className="text-lg font-bold mb-1">Te queremos ayudar a crecer tu negocio</h2>
-            <p className="text-gray-600 text-sm">Dejanos tus datos y nos comunicamos a la brevedad con vos</p>
+            <p className="text-gray-600 text-sm font-bold px-6">
+              Dejanos tus datos y a la brevedad nos comunicamos con vos
+            </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4 md:space-y-5">
@@ -349,12 +350,13 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
               <label htmlFor="callDate" className="block text-xs sm:text-sm font-medium text-gray-700 mb-0.5 sm:mb-1">
                 ¿Cuándo te queda bien?
               </label>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-4">
+              <div className="grid grid-cols-2 gap-2 sm:gap-4">
                 <div>
                   <input
                     type="date"
                     id="callDate"
                     name="callDate"
+                    placeholder="Selecciona fecha"
                     className={`w-full px-3 py-2 sm:px-4 sm:py-2.5 rounded-md border transition-all h-[38px] sm:h-[45px] bg-white text-xs sm:text-sm ${
                       validationErrors.callDate
                         ? "border-red-500 focus:ring-red-500 focus:border-red-500"
@@ -375,7 +377,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                     onChange={handleChange}
                   >
                     <option value="" disabled>
-                      Hora
+                      Selecciona hora
                     </option>
                     {timeOptions.map((option) => (
                       <option key={option.value} value={option.value}>
@@ -429,7 +431,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
               </button>
             </div>
 
-            <p className="text-[10px] sm:text-xs text-gray-500 text-center mt-1 sm:mt-4">
+            <p className="text-[10px] sm:text-xs text-gray-500 text-center mt-1 sm:mt-4 px-6">
               Al enviar este formulario, aceptas recibir comunicaciones de Red Futura.
             </p>
           </form>
