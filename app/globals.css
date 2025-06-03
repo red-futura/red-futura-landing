@@ -46,11 +46,11 @@
 
   /* ===== 3. COMPONENTES (secciones de la home y otras páginas) ===== */
   .section-title {
-    @apply text-3xl md:text-4xl font-bold text-redfutura-blue-dark text-center mb-4 leading-tight;
+    @apply text-3xl md:text-4xl font-bold text-redfutura-blue-dark text-center mb-3 md:mb-4 leading-tight;
   }
 
   .section-subtitle {
-    @apply text-base md:text-lg text-redfutura-blue-dark/80 text-center mb-12 max-w-3xl mx-auto;
+    @apply text-base md:text-lg text-redfutura-blue-dark/80 text-center mb-8 md:mb-12 max-w-3xl mx-auto;
   }
 
   /* ===== 4. TÍTULOS DE TARJETAS/CARDS ===== */
@@ -95,9 +95,14 @@
     @apply w-full max-w-content mx-auto px-content-mobile sm:px-content-tablet lg:px-content-desktop box-border;
   }
 
-  /* Secciones */
+  /* Secciones - ESPACIADO CONSISTENTE */
   .home-section {
-    @apply py-section-y-sm md:py-section-y;
+    @apply py-12 md:py-16;
+  }
+
+  /* Contenedor de título y subtítulo - ESPACIADO CONSISTENTE */
+  .section-header {
+    @apply mb-8 md:mb-12;
   }
 
   /* Tarjetas */
@@ -144,9 +149,9 @@
     }
   }
 
-  /* Espaciado entre elementos */
+  /* Espaciado entre elementos - CONSISTENTE */
   .content-gap {
-    @apply gap-8;
+    @apply gap-6 md:gap-8;
   }
 
   /* Espaciado para el footer */

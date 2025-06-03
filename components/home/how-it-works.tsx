@@ -17,7 +17,6 @@ export default function HowItWorks() {
   const [showStep4, setShowStep4] = useState(false)
   const [showCTA, setShowCTA] = useState(false)
 
-  // Modificar la secuencia de animación para hacerla más fluida
   useEffect(() => {
     // Función para verificar si la sección está visible
     const checkVisibility = () => {
@@ -73,7 +72,7 @@ export default function HowItWorks() {
     }
   }, [isVisible])
 
-  // Modificar la función AnimatedText para hacerla más sutil
+  // Función para animar texto por palabras
   const AnimatedText = ({ text, isVisible, delay = 0, className = "" }) => {
     const words = text.split(" ")
 
@@ -85,11 +84,11 @@ export default function HowItWorks() {
               className="inline-block transform"
               style={{
                 transitionProperty: "opacity, transform",
-                transitionDuration: "400ms", // Reducido de 600ms a 400ms
+                transitionDuration: "400ms",
                 transitionTimingFunction: "cubic-bezier(0.33, 0.1, 0.25, 1)",
-                transitionDelay: `${delay + wordIndex * 15}ms`, // Reducido de 20ms a 15ms
+                transitionDelay: `${delay + wordIndex * 15}ms`,
                 opacity: isVisible ? 1 : 0,
-                transform: isVisible ? "translateY(0)" : "translateY(4px)", // Reducido de 6px a 4px
+                transform: isVisible ? "translateY(0)" : "translateY(4px)",
               }}
             >
               {word}
@@ -108,11 +107,12 @@ export default function HowItWorks() {
   return (
     <section className="home-section" ref={sectionRef}>
       <div className="content-container">
-        <div className="text-center mb-8 overflow-hidden">
-          <h2 className="title-section overflow-hidden">
+        {/* Título y subtítulo con espaciado consistente */}
+        <div className="section-header text-center overflow-hidden">
+          <h2 className="section-title overflow-hidden">
             <AnimatedText text="Cómo funciona Red Futura" isVisible={showTitle} delay={0} />
           </h2>
-          <p className="subtitle-section overflow-hidden">
+          <p className="section-subtitle overflow-hidden">
             <AnimatedText
               text="Unirse a nuestra red es simple y los beneficios son inmediatos"
               isVisible={showTitle}
@@ -122,7 +122,7 @@ export default function HowItWorks() {
         </div>
 
         <div className="relative max-w-5xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 content-gap">
             {/* Paso 1 - Aparece primero */}
             <div
               className={`flex flex-col items-center text-center group transform transition-all duration-400 ease-out ${
@@ -230,7 +230,7 @@ export default function HowItWorks() {
 
           {/* CTA Button - Aparece después de los pasos */}
           <div
-            className={`mt-8 text-center transform transition-all duration-400 ease-out ${
+            className={`mt-8 md:mt-12 text-center transform transition-all duration-400 ease-out ${
               showCTA ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4px"
             }`}
           >

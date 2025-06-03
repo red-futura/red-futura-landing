@@ -111,8 +111,8 @@ export default function Testimonials() {
 
           setTimeout(() => {
             setShowControls(true)
-          }, 300)
-        }, 500)
+          }, 200)
+        }, 400)
       }
     }
 
@@ -157,17 +157,17 @@ export default function Testimonials() {
     if (isAnimating) return
     setIsAnimating(true)
     setCurrentIndex((prevIndex) => (prevIndex + 1) % testimonials.length)
-    setTimeout(() => setIsAnimating(false), 700)
+    setTimeout(() => setIsAnimating(false), 400)
   }
 
   const prevSlide = () => {
     if (isAnimating) return
     setIsAnimating(true)
     setCurrentIndex((prevIndex) => (prevIndex - 1 + testimonials.length) % testimonials.length)
-    setTimeout(() => setIsAnimating(false), 700)
+    setTimeout(() => setIsAnimating(false), 400)
   }
 
-  // Función para animar texto por palabras en lugar de por letras
+  // Función para animar texto por palabras
   const AnimatedText = ({ text, isVisible, delay = 0, className = "" }) => {
     const words = text.split(" ")
 
@@ -179,11 +179,11 @@ export default function Testimonials() {
               className="inline-block transform"
               style={{
                 transitionProperty: "opacity, transform",
-                transitionDuration: "600ms", // Reducido de 800ms a 600ms
-                transitionTimingFunction: "cubic-bezier(0.33, 0.1, 0.25, 1)", // Curva más suave
-                transitionDelay: `${delay + wordIndex * 20}ms`, // Reducido de 30ms a 20ms
+                transitionDuration: "400ms",
+                transitionTimingFunction: "cubic-bezier(0.33, 0.1, 0.25, 1)",
+                transitionDelay: `${delay + wordIndex * 15}ms`,
                 opacity: isVisible ? 1 : 0,
-                transform: isVisible ? "translateY(0)" : "translateY(6px)", // Reducido de 10px a 6px
+                transform: isVisible ? "translateY(0)" : "translateY(4px)",
               }}
             >
               {word}
@@ -202,31 +202,31 @@ export default function Testimonials() {
   return (
     <section className="home-section" ref={sectionRef}>
       <div className="content-container">
-        {/* Título y subtítulo aparecen primero */}
-        <div className="text-center mb-12 overflow-hidden">
-          <h2 className="title-section overflow-hidden">
+        {/* Título y subtítulo con espaciado consistente */}
+        <div className="section-header overflow-hidden">
+          <h2 className="section-title overflow-hidden">
             <AnimatedText text="Lo que dicen nuestros asociados" isVisible={showTitle} delay={0} />
           </h2>
-          <p className="subtitle-section overflow-hidden">
+          <p className="section-subtitle overflow-hidden">
             <AnimatedText
               text="Más de 140 comercios ya confían en Red Futura para crecer sus negocios"
               isVisible={showTitle}
-              delay={500}
+              delay={300}
             />
           </p>
         </div>
 
         <div className="relative">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 content-gap">
             {/* Todos los testimonios aparecen al mismo tiempo */}
             {visibleTestimonials.map((testimonial, index) => (
               <div
                 key={testimonial.id}
                 className="card-with-bg p-6 h-full flex flex-col shadow-none hover:shadow-md transition-shadow duration-300 overflow-hidden"
                 style={{
-                  transform: showTestimonials ? "translateY(0)" : "translateY(6px)", // Reducido de 10px a 6px
+                  transform: showTestimonials ? "translateY(0)" : "translateY(4px)",
                   opacity: showTestimonials ? 1 : 0,
-                  transition: "transform 0.6s ease-out, opacity 0.6s ease-out", // Reducido de 0.8s a 0.6s
+                  transition: "transform 0.4s ease-out, opacity 0.4s ease-out",
                   transitionDelay: "0ms",
                 }}
               >
@@ -246,15 +246,15 @@ export default function Testimonials() {
                   </div>
                   <div>
                     <h3 className="font-semibold text-redfutura-blue-dark text-base overflow-hidden">
-                      <AnimatedText text={testimonial.name} isVisible={showTestimonials} delay={200} />
+                      <AnimatedText text={testimonial.name} isVisible={showTestimonials} delay={100} />
                     </h3>
                     <p className="text-sm text-redfutura-blue-dark h-5 overflow-hidden">
-                      <AnimatedText text={testimonial.position} isVisible={showTestimonials} delay={300} />
+                      <AnimatedText text={testimonial.position} isVisible={showTestimonials} delay={150} />
                     </p>
                   </div>
                 </div>
                 <p className="text-redfutura-blue-dark italic flex-grow overflow-hidden">
-                  <AnimatedText text={testimonial.content} isVisible={showTestimonials} delay={400} />
+                  <AnimatedText text={testimonial.content} isVisible={showTestimonials} delay={200} />
                 </p>
                 <div className="mt-4 flex">
                   {[...Array(5)].map((_, i) => (
@@ -267,8 +267,8 @@ export default function Testimonials() {
                       style={{
                         opacity: showTestimonials ? 1 : 0,
                         transform: showTestimonials ? "scale(1)" : "scale(0.5)",
-                        transition: "opacity 0.8s ease-out, transform 0.8s ease-out",
-                        transitionDelay: `${500 + i * 50}ms`,
+                        transition: "opacity 0.6s ease-out, transform 0.6s ease-out",
+                        transitionDelay: `${300 + i * 30}ms`,
                       }}
                     >
                       <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-.118L2.98 8.72c-.783-.57-.38-1.81.588-.181h3.461a1 1 0 00.951-.69l1.07-3.292z" />
@@ -280,7 +280,7 @@ export default function Testimonials() {
           </div>
 
           {/* Navigation buttons y controles aparecen después de los testimonios */}
-          <div className={`transition-opacity duration-600 ease-out ${showControls ? "opacity-100" : "opacity-0"}`}>
+          <div className={`transition-opacity duration-400 ease-out ${showControls ? "opacity-100" : "opacity-0"}`}>
             <button
               onClick={prevSlide}
               className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 lg:-translate-x-8 bg-white rounded-full p-2 shadow-sm hover:shadow-md focus:outline-none transition-shadow duration-300"
@@ -300,7 +300,7 @@ export default function Testimonials() {
             </button>
 
             {/* Indicators */}
-            <div className="flex justify-center mt-10 space-x-2">
+            <div className="flex justify-center mt-8 md:mt-10 space-x-2">
               {testimonials.map((_, index) => (
                 <button
                   key={index}
@@ -308,7 +308,7 @@ export default function Testimonials() {
                     if (!isAnimating && showControls) {
                       setIsAnimating(true)
                       setCurrentIndex(index)
-                      setTimeout(() => setIsAnimating(false), 600) // Reducido de 700ms a 600ms
+                      setTimeout(() => setIsAnimating(false), 400)
                     }
                   }}
                   className={`h-2 rounded-full transition-all duration-250 ${
@@ -317,9 +317,9 @@ export default function Testimonials() {
                   aria-label={`Ir al testimonio ${index + 1}`}
                   style={{
                     opacity: showControls ? 1 : 0,
-                    transform: showControls ? "translateY(0)" : "translateY(6px)", // Reducido de 10px a 6px
-                    transition: "opacity 0.6s ease-out, transform 0.6s ease-out", // Reducido de 0.8s a 0.6s
-                    transitionDelay: `${index * 40}ms`, // Reducido de 50ms a 40ms
+                    transform: showControls ? "translateY(0)" : "translateY(4px)",
+                    transition: "opacity 0.4s ease-out, transform 0.4s ease-out",
+                    transitionDelay: `${index * 30}ms`,
                   }}
                 />
               ))}
@@ -329,8 +329,8 @@ export default function Testimonials() {
 
         {/* CTA aparece al final */}
         <div
-          className={`mt-12 text-center transform transition-all duration-600 ease-out ${
-            showControls ? "opacity-100 translate-y-0" : "opacity-0 translate-y-12"
+          className={`mt-8 md:mt-12 text-center transform transition-all duration-400 ease-out ${
+            showControls ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
           }`}
         >
           <button

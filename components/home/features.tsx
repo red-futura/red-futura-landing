@@ -60,11 +60,11 @@ export default function Features() {
               className="inline-block transform"
               style={{
                 transitionProperty: "opacity, transform",
-                transitionDuration: "400ms", // Reducido de 600ms a 400ms
+                transitionDuration: "400ms",
                 transitionTimingFunction: "cubic-bezier(0.33, 0.1, 0.25, 1)",
-                transitionDelay: `${delay + wordIndex * 15}ms`, // Reducido de 20ms a 15ms
+                transitionDelay: `${delay + wordIndex * 15}ms`,
                 opacity: isVisible ? 1 : 0,
-                transform: isVisible ? "translateY(0)" : "translateY(4px)", // Reducido de 6px a 4px
+                transform: isVisible ? "translateY(0)" : "translateY(4px)",
               }}
             >
               {word}
@@ -93,12 +93,12 @@ export default function Features() {
   return (
     <section className="home-section" ref={sectionRef}>
       <div className="content-container">
-        {/* Título y subtítulo aparecen primero */}
-        <div className="overflow-hidden mb-8">
+        {/* Título y subtítulo con espaciado consistente */}
+        <div className="section-header overflow-hidden">
           <h2 className="section-title overflow-hidden">
             <AnimatedText text="Compra al Mejor Precio en hogar" isVisible={showTitle} delay={0} />
           </h2>
-          <p className="subtitle-section overflow-hidden">
+          <p className="section-subtitle overflow-hidden">
             <AnimatedText
               text="Compara precios y obtené acceso a listas de precio en tiempo real"
               isVisible={showTitle}
@@ -107,15 +107,15 @@ export default function Features() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 content-gap">
           {/* Todas las tarjetas aparecen deslizándose desde abajo hacia arriba */}
           <div
             className="card-with-bg p-6 flex flex-col h-full shadow-none hover:shadow-md overflow-hidden"
             style={{
               opacity: showCards ? 1 : 0,
-              transform: showCards ? "translateY(0)" : "translateY(4px)", // Reducido de 6px a 4px
+              transform: showCards ? "translateY(0)" : "translateY(4px)",
               transitionProperty: "opacity, transform",
-              transitionDuration: "400ms", // Reducido de 600ms a 400ms
+              transitionDuration: "400ms",
               transitionTimingFunction: "cubic-bezier(0.33, 0.1, 0.25, 1)",
               transitionDelay: "0ms",
             }}

@@ -46,7 +46,7 @@ const faqData: FAQItem[] = [
   },
 ]
 
-// Modificar la función AnimatedText para hacerla más sutil
+// Función para animar texto por palabras
 const AnimatedText = ({ text, isVisible, delay = 0, className = "" }) => {
   const words = text.split(" ")
 
@@ -58,11 +58,11 @@ const AnimatedText = ({ text, isVisible, delay = 0, className = "" }) => {
             className="inline-block transform"
             style={{
               transitionProperty: "opacity, transform",
-              transitionDuration: "600ms", // Reducido de 800ms a 600ms
-              transitionTimingFunction: "cubic-bezier(0.33, 0.1, 0.25, 1)", // Curva más suave
-              transitionDelay: `${delay + wordIndex * 20}ms`, // Reducido de 30ms a 20ms
+              transitionDuration: "400ms",
+              transitionTimingFunction: "cubic-bezier(0.33, 0.1, 0.25, 1)",
+              transitionDelay: `${delay + wordIndex * 15}ms`,
               opacity: isVisible ? 1 : 0,
-              transform: isVisible ? "translateY(0)" : "translateY(6px)", // Reducido de 10px a 6px
+              transform: isVisible ? "translateY(0)" : "translateY(4px)",
             }}
           >
             {word}
@@ -98,7 +98,7 @@ export default function FAQ() {
 
         setTimeout(() => {
           setShowFAQs(true)
-        }, 500) // Mismo tiempo que el header
+        }, 400) // Tiempo consistente
       }
     }
 
@@ -125,9 +125,9 @@ export default function FAQ() {
   return (
     <section className="home-section bg-gray-50" ref={sectionRef}>
       <div className="content-container">
-        {/* Título con el mismo color que los subtítulos de las tarjetas */}
-        <div className="overflow-hidden mb-16">
-          <h2 className="title-section text-center overflow-hidden">
+        {/* Título con espaciado consistente */}
+        <div className="section-header overflow-hidden">
+          <h2 className="section-title text-center overflow-hidden">
             <AnimatedText text="Preguntas frecuentes" isVisible={showTitle} delay={0} />
           </h2>
         </div>
@@ -137,9 +137,9 @@ export default function FAQ() {
           <div
             className="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100"
             style={{
-              transform: showFAQs ? "translateY(0)" : "translateY(6px)", // Reducido de 10px a 6px
+              transform: showFAQs ? "translateY(0)" : "translateY(4px)",
               opacity: showFAQs ? 1 : 0,
-              transition: "transform 0.6s ease-out, opacity 0.6s ease-out", // Reducido de 0.8s y 0.7s a 0.6s
+              transition: "transform 0.4s ease-out, opacity 0.4s ease-out",
             }}
           >
             {faqData.map((item, index) => (
@@ -147,10 +147,10 @@ export default function FAQ() {
                 key={item.id}
                 className={`border-b border-gray-100 last:border-b-0 ${openItem === item.id ? "bg-gray-50" : ""}`}
                 style={{
-                  transitionDelay: `${index * 80}ms`, // Reducido de 100ms a 80ms
+                  transitionDelay: `${index * 60}ms`,
                   opacity: showFAQs ? 1 : 0,
-                  transform: showFAQs ? "translateY(0)" : "translateY(4px)", // Reducido de 5px a 4px
-                  transition: "opacity 0.6s ease-out, transform 0.6s ease-out", // Reducido de 0.7s a 0.6s
+                  transform: showFAQs ? "translateY(0)" : "translateY(3px)",
+                  transition: "opacity 0.4s ease-out, transform 0.4s ease-out",
                 }}
               >
                 <button
@@ -159,7 +159,7 @@ export default function FAQ() {
                   aria-expanded={openItem === item.id}
                 >
                   <h3 className="text-xl text-redfutura-blue font-medium pr-4 overflow-hidden">
-                    <AnimatedText text={item.question} isVisible={showFAQs} delay={index * 100 + 100} />
+                    <AnimatedText text={item.question} isVisible={showFAQs} delay={index * 80 + 50} />
                   </h3>
                   <div
                     className={`flex-shrink-0 bg-redfutura-red text-white rounded-full p-1 transition-transform duration-300 ${
@@ -181,12 +181,12 @@ export default function FAQ() {
             ))}
           </div>
           <div
-            className="mt-10 flex justify-center"
+            className="mt-8 md:mt-10 flex justify-center"
             style={{
               opacity: showFAQs ? 1 : 0,
-              transform: showFAQs ? "translateY(0)" : "translateY(6px)",
-              transition: "opacity 0.6s ease-out, transform 0.6s ease-out",
-              transitionDelay: "300ms",
+              transform: showFAQs ? "translateY(0)" : "translateY(4px)",
+              transition: "opacity 0.4s ease-out, transform 0.4s ease-out",
+              transitionDelay: "200ms",
             }}
           >
             <button

@@ -26,7 +26,7 @@ export default function About() {
 
         setTimeout(() => {
           setShowCards(true)
-        }, 500) // Mismo tiempo que el header
+        }, 400) // Tiempo consistente
       }
     }
 
@@ -41,7 +41,7 @@ export default function About() {
     }
   }, [isVisible])
 
-  // Función para animar texto por palabras en lugar de por letras
+  // Función para animar texto por palabras
   const AnimatedText = ({ text, isVisible, delay = 0, className = "" }) => {
     const words = text.split(" ")
 
@@ -53,11 +53,11 @@ export default function About() {
               className="inline-block transform"
               style={{
                 transitionProperty: "opacity, transform",
-                transitionDuration: "600ms", // Reducido de 800ms a 600ms
-                transitionTimingFunction: "cubic-bezier(0.33, 0.1, 0.25, 1)", // Curva más suave
-                transitionDelay: `${delay + wordIndex * 20}ms`, // Reducido de 30ms a 20ms
+                transitionDuration: "400ms",
+                transitionTimingFunction: "cubic-bezier(0.33, 0.1, 0.25, 1)",
+                transitionDelay: `${delay + wordIndex * 15}ms`,
                 opacity: isVisible ? 1 : 0,
-                transform: isVisible ? "translateY(0)" : "translateY(6px)", // Reducido de 10px a 6px
+                transform: isVisible ? "translateY(0)" : "translateY(4px)",
               }}
             >
               {word}
@@ -71,16 +71,16 @@ export default function About() {
   return (
     <section className="home-section" ref={sectionRef}>
       <div className="content-container">
-        {/* Título con el azul oscuro del logo - deslizándose desde abajo hacia arriba */}
-        <div className="overflow-hidden mb-12">
-          <h2 className="title-section overflow-hidden">
+        {/* Título y subtítulo con espaciado consistente */}
+        <div className="section-header overflow-hidden">
+          <h2 className="section-title overflow-hidden">
             <AnimatedText text="Conoce Red Futura" isVisible={showTitle} delay={0} />
           </h2>
-          <p className="subtitle-section overflow-hidden">
+          <p className="section-subtitle overflow-hidden">
             <AnimatedText
               text="Somos la Red de Compras de mayor crecimiento en los últimos años"
               isVisible={showTitle}
-              delay={500}
+              delay={300}
             />
           </p>
         </div>
@@ -88,11 +88,11 @@ export default function About() {
         <div className="grid grid-cols-1 md:grid-cols-2 content-gap">
           {/* Quiénes Somos - deslizándose desde la izquierda */}
           <div
-            className="card-with-bg p-8 flex flex-col h-full shadow-none hover:shadow-md transition-shadow duration-300 overflow-hidden"
+            className="card-with-bg p-6 md:p-8 flex flex-col h-full shadow-none hover:shadow-md transition-shadow duration-300 overflow-hidden"
             style={{
-              transform: showCards ? "translateX(0)" : "translateX(-6px)", // Reducido de -10px a -6px
+              transform: showCards ? "translateX(0)" : "translateX(-4px)",
               opacity: showCards ? 1 : 0,
-              transition: "transform 0.6s ease-out, opacity 0.6s ease-out", // Reducido de 0.8s y 0.7s a 0.6s
+              transition: "transform 0.4s ease-out, opacity 0.4s ease-out",
             }}
           >
             <div className="flex items-center mb-6">
@@ -100,7 +100,7 @@ export default function About() {
                 <Building2 className="h-8 w-8 text-white" />
               </div>
               <h3 className="title-card overflow-hidden">
-                <AnimatedText text="Quiénes Somos" isVisible={showCards} delay={100} />
+                <AnimatedText text="Quiénes Somos" isVisible={showCards} delay={50} />
               </h3>
             </div>
             <div className="flex-grow">
@@ -108,21 +108,21 @@ export default function About() {
                 <AnimatedText
                   text="Red Futura nació en enero de 2019 con la misión de facilitar el proceso de compra para pequeñas y medianas empresas dedicadas a la venta de artículos para el hogar, muebles y tecnología."
                   isVisible={showCards}
-                  delay={200}
+                  delay={100}
                 />
               </p>
               <p className="text-redfutura-blue-dark mb-4 overflow-hidden">
                 <AnimatedText
                   text="Hoy estamos conformados por más de 140 integrantes distribuidos en +20 provincias, todos ellos comercios atendidos por sus propios dueños, lo que les otorga un valor agregado único."
                   isVisible={showCards}
-                  delay={400}
+                  delay={200}
                 />
               </p>
               <p className="text-redfutura-blue-dark mb-4 overflow-hidden">
                 <AnimatedText
                   text="Nuestra red cuenta con profesionales en economía, contaduría y administración de empresas, ofreciendo un asesoramiento directo y personalizado en todas las áreas que hacen a tu negocio."
                   isVisible={showCards}
-                  delay={600}
+                  delay={300}
                 />
               </p>
             </div>
@@ -147,11 +147,11 @@ export default function About() {
 
           {/* Nuestra Misión - deslizándose desde la derecha */}
           <div
-            className="card-with-bg p-8 flex flex-col h-full shadow-none hover:shadow-md transition-shadow duration-300 overflow-hidden"
+            className="card-with-bg p-6 md:p-8 flex flex-col h-full shadow-none hover:shadow-md transition-shadow duration-300 overflow-hidden"
             style={{
-              transform: showCards ? "translateX(0)" : "translateX(6px)", // Reducido de 10px a 6px
+              transform: showCards ? "translateX(0)" : "translateX(4px)",
               opacity: showCards ? 1 : 0,
-              transition: "transform 0.6s ease-out, opacity 0.6s ease-out", // Reducido de 0.8s y 0.7s a 0.6s
+              transition: "transform 0.4s ease-out, opacity 0.4s ease-out",
             }}
           >
             <div className="flex items-center mb-6">
@@ -159,7 +159,7 @@ export default function About() {
                 <Target className="h-8 w-8 text-white" />
               </div>
               <h3 className="title-card overflow-hidden">
-                <AnimatedText text="Nuestra Misión" isVisible={showCards} delay={100} />
+                <AnimatedText text="Nuestra Misión" isVisible={showCards} delay={50} />
               </h3>
             </div>
             <div className="flex-grow">
@@ -167,21 +167,21 @@ export default function About() {
                 <AnimatedText
                   text="En Red Futura, nuestro objetivo es ofrecer a nuestros miembros las mejores oportunidades comerciales, con acceso a ofertas exclusivas que normalmente no son accesibles para todos."
                   isVisible={showCards}
-                  delay={200}
+                  delay={100}
                 />
               </p>
               <p className="text-redfutura-blue-dark mb-4 overflow-hidden">
                 <AnimatedText
                   text="Facilitamos la compra directa con fabricantes nacionales e internacionales, evitando intermediarios. Brindamos apoyo en la búsqueda de nuevos negocios y oportunidades de compra."
                   isVisible={showCards}
-                  delay={400}
+                  delay={200}
                 />
               </p>
               <p className="text-redfutura-blue-dark mb-4 overflow-hidden">
                 <AnimatedText
                   text="Esta unión nos permite concentrar fuerzas, reducir costos y mejorar la rentabilidad de los comercios que forman parte de Red Futura, permitiéndoles competir en primera!"
                   isVisible={showCards}
-                  delay={600}
+                  delay={300}
                 />
               </p>
             </div>
