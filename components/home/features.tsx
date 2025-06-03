@@ -26,10 +26,14 @@ export default function Features() {
         // Primero mostrar el título
         setShowTitle(true)
 
-        // Después mostrar las tarjetas
+        // Después mostrar las tarjetas - más rápido si se scrollea rápido
+        const scrollSpeed = Math.abs(window.scrollY - (window.lastScrollY || 0))
+        const delay = scrollSpeed > 50 ? 200 : 400
+        window.lastScrollY = window.scrollY
+
         setTimeout(() => {
           setShowCards(true)
-        }, 500) // Mismo tiempo que el header
+        }, delay)
       }
     }
 
@@ -56,11 +60,11 @@ export default function Features() {
               className="inline-block transform"
               style={{
                 transitionProperty: "opacity, transform",
-                transitionDuration: "600ms", // Reducido de 800ms a 600ms
-                transitionTimingFunction: "cubic-bezier(0.33, 0.1, 0.25, 1)", // Curva más suave
-                transitionDelay: `${delay + wordIndex * 20}ms`, // Reducido de 30ms a 20ms
+                transitionDuration: "400ms", // Reducido de 600ms a 400ms
+                transitionTimingFunction: "cubic-bezier(0.33, 0.1, 0.25, 1)",
+                transitionDelay: `${delay + wordIndex * 15}ms`, // Reducido de 20ms a 15ms
                 opacity: isVisible ? 1 : 0,
-                transform: isVisible ? "translateY(0)" : "translateY(6px)", // Reducido de 10px a 6px
+                transform: isVisible ? "translateY(0)" : "translateY(4px)", // Reducido de 6px a 4px
               }}
             >
               {word}
@@ -90,7 +94,7 @@ export default function Features() {
     <section className="home-section" ref={sectionRef}>
       <div className="content-container">
         {/* Título y subtítulo aparecen primero */}
-        <div className="overflow-hidden mb-12">
+        <div className="overflow-hidden mb-8">
           <h2 className="section-title overflow-hidden">
             <AnimatedText text="Compra al Mejor Precio en hogar" isVisible={showTitle} delay={0} />
           </h2>
@@ -98,40 +102,40 @@ export default function Features() {
             <AnimatedText
               text="Compara precios y obtené acceso a listas de precio en tiempo real"
               isVisible={showTitle}
-              delay={500}
+              delay={300}
             />
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 content-gap">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Todas las tarjetas aparecen deslizándose desde abajo hacia arriba */}
           <div
-            className="card-with-bg p-8 flex flex-col h-full shadow-none hover:shadow-md overflow-hidden"
+            className="card-with-bg p-6 flex flex-col h-full shadow-none hover:shadow-md overflow-hidden"
             style={{
               opacity: showCards ? 1 : 0,
-              transform: showCards ? "translateY(0)" : "translateY(6px)", // Reducido de 10px a 6px
+              transform: showCards ? "translateY(0)" : "translateY(4px)", // Reducido de 6px a 4px
               transitionProperty: "opacity, transform",
-              transitionDuration: "600ms", // Reducido de 800ms a 600ms
-              transitionTimingFunction: "cubic-bezier(0.33, 0.1, 0.25, 1)", // Curva más suave
+              transitionDuration: "400ms", // Reducido de 600ms a 400ms
+              transitionTimingFunction: "cubic-bezier(0.33, 0.1, 0.25, 1)",
               transitionDelay: "0ms",
             }}
           >
-            <div className="flex justify-center mb-6">
-              <div className="bg-redfutura-blue-dark rounded-full p-3 transition-colors duration-300 hover:bg-redfutura-blue">
-                <Users className="h-10 w-10 text-white" />
+            <div className="flex justify-center mb-4">
+              <div className="bg-redfutura-blue-dark rounded-full p-2 transition-colors duration-300 hover:bg-redfutura-blue">
+                <Users className="h-6 w-6 sm:h-10 sm:w-10 text-white" />
               </div>
             </div>
-            <h3 className="card-title text-center mb-6 h-auto flex items-center justify-center overflow-hidden">
-              <AnimatedText text="Junta fuerzas con más de 140 socios integrantes" isVisible={showCards} delay={100} />
+            <h3 className="card-title text-center mb-4 h-auto flex items-center justify-center overflow-hidden">
+              <AnimatedText text="Junta fuerzas con más de 140 socios integrantes" isVisible={showCards} delay={50} />
             </h3>
-            <p className="card-subtitle text-redfutura-blue-dark text-center mb-6 flex-grow overflow-hidden">
+            <p className="card-subtitle text-redfutura-blue-dark text-center mb-4 flex-grow overflow-hidden">
               <AnimatedText
                 text="Obtené un mayor poder de negociación y mejora tus márgenes con compras grupales e importaciones directas!"
                 isVisible={showCards}
-                delay={300}
+                delay={150}
               />
             </p>
-            <div className="text-center mt-auto pt-4">
+            <div className="text-center mt-auto pt-3">
               <button
                 onClick={handleCompraGrupoClick}
                 className="text-redfutura-red hover:text-redfutura-red-dark transition-colors duration-150 text-sm font-semibold flex items-center justify-center mx-auto border-b border-transparent hover:border-redfutura-red group"
@@ -152,36 +156,36 @@ export default function Features() {
 
           {/* Beneficio 2 */}
           <div
-            className="card-with-bg p-8 flex flex-col h-full shadow-none hover:shadow-md overflow-hidden"
+            className="card-with-bg p-6 flex flex-col h-full shadow-none hover:shadow-md overflow-hidden"
             style={{
               opacity: showCards ? 1 : 0,
-              transform: showCards ? "translateY(0)" : "translateY(6px)", // Reducido de 10px a 6px
+              transform: showCards ? "translateY(0)" : "translateY(4px)",
               transitionProperty: "opacity, transform",
-              transitionDuration: "600ms", // Reducido de 800ms a 600ms
-              transitionTimingFunction: "cubic-bezier(0.33, 0.1, 0.25, 1)", // Curva más suave
-              transitionDelay: "100ms", // Reducido de 150ms a 100ms
+              transitionDuration: "400ms",
+              transitionTimingFunction: "cubic-bezier(0.33, 0.1, 0.25, 1)",
+              transitionDelay: "50ms",
             }}
           >
-            <div className="flex justify-center mb-6">
-              <div className="bg-redfutura-blue-dark rounded-full p-3 transition-colors duration-300 hover:bg-redfutura-blue">
-                <ShoppingBag className="h-10 w-10 text-white" />
+            <div className="flex justify-center mb-4">
+              <div className="bg-redfutura-blue-dark rounded-full p-2 transition-colors duration-300 hover:bg-redfutura-blue">
+                <ShoppingBag className="h-6 w-6 sm:h-10 sm:w-10 text-white" />
               </div>
             </div>
-            <h3 className="card-title text-center mb-6 h-auto flex items-center justify-center overflow-hidden">
+            <h3 className="card-title text-center mb-4 h-auto flex items-center justify-center overflow-hidden">
               <AnimatedText
                 text="Acceso a los principales proveedores de Argentina"
                 isVisible={showCards}
-                delay={200}
+                delay={100}
               />
             </h3>
-            <p className="card-subtitle text-redfutura-blue-dark text-center mb-6 flex-grow overflow-hidden">
+            <p className="card-subtitle text-redfutura-blue-dark text-center mb-4 flex-grow overflow-hidden">
               <AnimatedText
                 text="Gestionamos la apertura de cuentas por vos y te ayudamos a resolver las gestiones comerciales."
                 isVisible={showCards}
-                delay={400}
+                delay={200}
               />
             </p>
-            <div className="text-center mt-auto pt-4">
+            <div className="text-center mt-auto pt-3">
               <button
                 onClick={handleCompraGarantiaClick}
                 className="text-redfutura-red hover:text-redfutura-red-dark transition-colors duration-150 text-sm font-semibold flex items-center justify-center mx-auto border-b border-transparent hover:border-redfutura-red group"
@@ -202,32 +206,32 @@ export default function Features() {
 
           {/* Beneficio 3 */}
           <div
-            className="card-with-bg p-8 flex flex-col h-full shadow-none hover:shadow-md overflow-hidden"
+            className="card-with-bg p-6 flex flex-col h-full shadow-none hover:shadow-md overflow-hidden"
             style={{
               opacity: showCards ? 1 : 0,
-              transform: showCards ? "translateY(0)" : "translateY(6px)", // Reducido de 10px a 6px
+              transform: showCards ? "translateY(0)" : "translateY(4px)",
               transitionProperty: "opacity, transform",
-              transitionDuration: "600ms", // Reducido de 800ms a 600ms
-              transitionTimingFunction: "cubic-bezier(0.33, 0.1, 0.25, 1)", // Curva más suave
-              transitionDelay: "200ms", // Reducido de 300ms a 200ms
+              transitionDuration: "400ms",
+              transitionTimingFunction: "cubic-bezier(0.33, 0.1, 0.25, 1)",
+              transitionDelay: "100ms",
             }}
           >
-            <div className="flex justify-center mb-6">
-              <div className="bg-redfutura-blue-dark rounded-full p-3 transition-colors duration-300 hover:bg-redfutura-blue">
-                <HeadphonesIcon className="h-10 w-10 text-white" />
+            <div className="flex justify-center mb-4">
+              <div className="bg-redfutura-blue-dark rounded-full p-2 transition-colors duration-300 hover:bg-redfutura-blue">
+                <HeadphonesIcon className="h-6 w-6 sm:h-10 sm:w-10 text-white" />
               </div>
             </div>
-            <h3 className="card-title text-center mb-6 h-auto flex items-center justify-center overflow-hidden">
-              <AnimatedText text="Te brindamos asesoramiento personalizado" isVisible={showCards} delay={300} />
+            <h3 className="card-title text-center mb-4 h-auto flex items-center justify-center overflow-hidden">
+              <AnimatedText text="Te brindamos asesoramiento personalizado" isVisible={showCards} delay={150} />
             </h3>
-            <p className="card-subtitle text-redfutura-blue-dark text-center mb-6 flex-grow overflow-hidden">
+            <p className="card-subtitle text-redfutura-blue-dark text-center mb-4 flex-grow overflow-hidden">
               <AnimatedText
                 text="Contamos con profesionales en economía, contaduría y marketing, y el respaldo de una red con 30 años de experiencia!"
                 isVisible={showCards}
-                delay={500}
+                delay={250}
               />
             </p>
-            <div className="text-center mt-auto pt-4">
+            <div className="text-center mt-auto pt-3">
               <button
                 onClick={handleAsesoramientoClick}
                 className="text-redfutura-red hover:text-redfutura-red-dark transition-colors duration-150 text-sm font-semibold flex items-center justify-center mx-auto border-b border-transparent hover:border-redfutura-red group"
