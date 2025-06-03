@@ -3,11 +3,11 @@ import type { Metadata } from "next"
 import ClientLayout from "./clientLayout"
 
 export const metadata: Metadata = {
-  title: "Red Futura - Red de Compras para Comercios de Artículos para el Hogar",
+  title: "Red Futura | Grupo de Compras | Argentina",
   description:
-    "Red Futura es una red de compras que une a más de 140 comercios de artículos para el hogar en Argentina, ofreciendo mejores precios y condiciones comerciales.",
+    "Red Futura es un grupo de compras de comercio de electrónica, muebles y artículos para el hogar que une a más de 140 comercios en Argentina, ofreciendo mejores precios y condiciones comerciales.",
   keywords:
-    "red de compras, artículos para el hogar, electrodomésticos, muebles, tecnología, mayorista, proveedores, Argentina",
+    "red de compras, grupo de compras, artículos para el hogar, electrodomésticos, muebles, tecnología, mayorista, proveedores, Argentina",
     generator: 'v0.dev'
 }
 

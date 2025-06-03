@@ -1,17 +1,22 @@
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "Proveedores",
-  description: "Trabajamos con las marcas líderes de Argentina para ofrecerte el mejor precio y calidad.",
+  title: "Proveedores | Red Futura | Grupo de Compras | Argentina",
+  description:
+    "Conoce a los proveedores que forman parte de Red Futura, el grupo de compras líder en electrónica, muebles y artículos para el hogar en Argentina.",
   openGraph: {
-    title: "Proveedores de Red Futura",
-    description: "Accede a los principales proveedores de Argentina con condiciones preferenciales.",
-    images: [
-      {
-        url: "/abstract-geometric-logo.png",
-        width: 1200,
-        height: 630,
-      },
-    ],
+    title: "Proveedores | Red Futura | Grupo de Compras | Argentina",
+    description:
+      "Conoce a los proveedores que forman parte de Red Futura, el grupo de compras líder en electrónica, muebles y artículos para el hogar en Argentina.",
+    url: "https://www.red-futura.com/proveedores",
+    siteName: "Red Futura",
+    locale: "es_AR",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Proveedores | Red Futura | Grupo de Compras | Argentina",
+    description:
+      "Conoce a los proveedores que forman parte de Red Futura, el grupo de compras líder en electrónica, muebles y artículos para el hogar en Argentina.",
   },
 }

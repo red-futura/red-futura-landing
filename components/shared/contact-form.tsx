@@ -24,12 +24,16 @@ const timeOptions = [
   { value: "10:00", label: "10:00 AM" },
   { value: "11:00", label: "11:00 AM" },
   { value: "12:00", label: "12:00 PM" },
-  { value: "13:00", label: "13:00 PM" },
-  { value: "14:00", label: "14:00 PM" },
-  { value: "15:00", label: "15:00 PM" },
-  { value: "16:00", label: "16:00 PM" },
-  { value: "17:00", label: "17:00 PM" },
+  { value: "13:00", label: "1:00 PM" },
+  { value: "14:00", label: "2:00 PM" },
+  { value: "15:00", label: "3:00 PM" },
+  { value: "16:00", label: "4:00 PM" },
+  { value: "17:00", label: "5:00 PM" },
 ]
+
+// URL del Google Apps Script
+const GOOGLE_SCRIPT_URL =
+  "https://script.google.com/macros/s/AKfycbx-IAR8co79BMf3g95ina_SKoyclau9tW1sSPSza8DOaijtnZlALseZCrRCTqtT7vbX/exec"
 
 // Obtener la fecha actual en formato YYYY-MM-DD para el atributo min del input de fecha
 const today = new Date().toISOString().split("T")[0]
@@ -42,6 +46,7 @@ const maxDateStr = maxDate.toISOString().split("T")[0]
 export default function ContactForm({ onSuccess }: ContactFormProps) {
   const [formData, setFormData] = useState({
     name: "",
+    company: "",
     phone: "",
     email: "",
     localType: "",
@@ -137,14 +142,35 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
       setValidationErrors({})
 
       try {
-        // Simulamos un delay para mostrar el estado de carga
-        await new Promise((resolve) => setTimeout(resolve, 1000))
+        // Preparar los datos para enviar al Google Script
+        const formattedDate = formData.callDate ? new Date(formData.callDate).toLocaleDateString("es-AR") : ""
+        const callDateTime = formData.callTime ? `${formattedDate} ${formData.callTime}` : formattedDate
+
+        const dataToSend = new FormData()
+        dataToSend.append("name", formData.name)
+        dataToSend.append("company", formData.company || "No especificada")
+        dataToSend.append("phone", formData.phone)
+        dataToSend.append("email", formData.email)
+        dataToSend.append("localType", formData.localType)
+        dataToSend.append("callDateTime", callDateTime)
+        dataToSend.append("source", "Website Form")
+        dataToSend.append("timestamp", new Date().toISOString())
+
+        // Enviar datos al Google Script
+        const response = await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors", // Importante para evitar errores CORS con Google Script
+          body: dataToSend,
+        })
 
         console.log("Datos del formulario enviados:", formData)
         trackFormSubmit("contact_form_main")
         setSubmitSuccess(true)
+
+        // Resetear el formulario
         setFormData({
           name: "",
+          company: "",
           phone: "",
           email: "",
           localType: "",
@@ -160,6 +186,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           }, 2000)
         }
       } catch (error) {
+        console.error("Error al enviar el formulario:", error)
         setSubmitError("Hubo un error al enviar el formulario. Por favor, inténtalo de nuevo.")
       } finally {
         setIsSubmitting(false)
@@ -278,6 +305,22 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
               />
             </div>
 
+            {/* Empresa */}
+            <div className="group">
+              <label htmlFor="company" className="block text-xs sm:text-sm font-medium text-gray-700 mb-0.5 sm:mb-1">
+                Empresa
+              </label>
+              <input
+                type="text"
+                id="company"
+                name="company"
+                placeholder="Nombre de tu empresa (opcional)"
+                className="w-full px-3 py-2 sm:px-4 sm:py-2.5 rounded-md border border-gray-300 focus:ring-redfutura-blue focus:border-transparent focus:outline-none focus:ring-2 transition-all text-xs sm:text-sm"
+                value={formData.company}
+                onChange={handleChange}
+              />
+            </div>
+
             {/* Teléfono */}
             <div className="group">
               <label htmlFor="phone" className="block text-xs sm:text-sm font-medium text-gray-700 mb-0.5 sm:mb-1">
@@ -348,16 +391,16 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
             {/* Fecha y Hora para llamado */}
             <div className="group">
               <label htmlFor="callDate" className="block text-xs sm:text-sm font-medium text-gray-700 mb-0.5 sm:mb-1">
-                ¿Cuándo te queda bien?
+                ¿Cuándo te queda bien para un llamado?
               </label>
-              <div className="grid grid-cols-2 gap-2 sm:gap-4">
-                <div>
+              <div className="grid grid-cols-2 gap-2 sm:gap-3 md:gap-4">
+                <div className="min-w-0">
                   <input
                     type="date"
                     id="callDate"
                     name="callDate"
-                    placeholder="Selecciona fecha"
-                    className={`w-full px-3 py-2 sm:px-4 sm:py-2.5 rounded-md border transition-all h-[38px] sm:h-[45px] bg-white text-xs sm:text-sm ${
+                    placeholder="Fecha"
+                    className={`w-full px-2 py-2 sm:px-3 sm:py-2.5 rounded-md border transition-all h-[38px] sm:h-[45px] bg-white text-xs sm:text-sm ${
                       validationErrors.callDate
                         ? "border-red-500 focus:ring-red-500 focus:border-red-500"
                         : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
@@ -368,16 +411,16 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                     max={maxDateStr}
                   />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <select
                     id="callTime"
                     name="callTime"
-                    className="w-full px-3 py-2 sm:px-4 sm:py-2.5 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-redfutura-blue focus:border-transparent transition-all bg-white h-[38px] sm:h-[45px] text-xs sm:text-sm"
+                    className="w-full px-2 py-2 sm:px-3 sm:py-2.5 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-redfutura-blue focus:border-transparent transition-all bg-white h-[38px] sm:h-[45px] text-xs sm:text-sm"
                     value={formData.callTime}
                     onChange={handleChange}
                   >
                     <option value="" disabled>
-                      Selecciona hora
+                      Hora
                     </option>
                     {timeOptions.map((option) => (
                       <option key={option.value} value={option.value}>

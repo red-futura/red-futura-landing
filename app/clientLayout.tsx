@@ -1,63 +1,60 @@
 "use client"
 
-import React from "react"
-import "./globals.css"
-import "./animations.css"
-import Header from "@/components/shared/header"
-import Footer from "@/components/shared/footer"
+import type React from "react"
+
+import { useEffect, useState } from "react"
+import { Inter } from "next/font/google"
+import { usePathname } from "next/navigation"
+import { AnimationProvider } from "@/contexts/animation-context"
 import { ContactModalProvider } from "@/contexts/contact-modal-context"
 import { ExitIntentProvider } from "@/contexts/exit-intent-context"
-import ContactModal from "@/components/shared/contact-modal"
+import Header from "@/components/shared/header"
+import Footer from "@/components/shared/footer"
 import ExitIntentPopup from "@/components/shared/exit-intent-popup"
-import SchemaMarkup from "@/components/shared/schema-markup"
-import { AnimationProvider } from "@/contexts/animation-context"
+import ContactModal from "@/components/shared/contact-modal"
 import GoogleAnalytics from "@/components/shared/google-analytics"
-import { Suspense } from "react"
-import { Inter } from "next/font/google"
+import SchemaMarkup from "@/components/shared/schema-markup"
+import "./globals.css"
+import "./animations.css"
 
 const inter = Inter({ subsets: ["latin"] })
 
-// Componente para manejar la comunicación entre contextos
-function ExitIntentHandler() {
-  React.useEffect(() => {
-    const handleUserInteraction = () => {
-      // Buscar el contexto de exit intent y marcar la interacción
-      const event = new CustomEvent("markUserInteraction")
-      window.dispatchEvent(event)
-    }
+export default function ClientLayout({ children }: { children: React.ReactNode }) {
+  const [mounted, setMounted] = useState(false)
+  const pathname = usePathname()
 
-    window.addEventListener("userInteractedWithCTA", handleUserInteraction)
-
-    return () => {
-      window.removeEventListener("userInteractedWithCTA", handleUserInteraction)
-    }
+  useEffect(() => {
+    setMounted(true)
   }, [])
 
-  return null
-}
+  if (!mounted) {
+    return null
+  }
 
-export default function ClientLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es">
       <head>
-        <GoogleAnalytics />
+        <link rel="icon" href="/favicon.png" sizes="any" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="robots" content="index, follow" />
+        <link rel="canonical" href={`https://www.red-futura.com${pathname}`} />
+        <SchemaMarkup />
       </head>
-      <body className={inter.className}>
+      <body className={`${inter.className} antialiased`}>
         <AnimationProvider>
-          <ExitIntentProvider>
-            <div data-exit-intent-context>
-              <ContactModalProvider>
-                <SchemaMarkup />
+          <ContactModalProvider>
+            <ExitIntentProvider>
+              <div className="flex flex-col min-h-screen">
                 <Header />
-                <Suspense fallback={<div>Cargando...</div>}>{children}</Suspense>
+                <main className="flex-grow">{children}</main>
                 <Footer />
-                <ContactModal />
-                <ExitIntentPopup />
-                <ExitIntentHandler />
-              </ContactModalProvider>
-            </div>
-          </ExitIntentProvider>
+              </div>
+              <ExitIntentPopup />
+              <ContactModal />
+            </ExitIntentProvider>
+          </ContactModalProvider>
         </AnimationProvider>
+        <GoogleAnalytics />
       </body>
     </html>
   )

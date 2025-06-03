@@ -1,17 +1,22 @@
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "Integrantes",
-  description: "Conoce a los más de 250 puntos de venta que forman parte de Red Futura en toda Argentina.",
+  title: "Integrantes | Red Futura | Grupo de Compras | Argentina",
+  description:
+    "Descubre los más de 140 comercios que integran Red Futura, el grupo de compras líder en electrónica, muebles y artículos para el hogar en Argentina.",
   openGraph: {
-    title: "Integrantes de Red Futura",
-    description: "Más de 250 puntos de venta en cada rincón del país.",
-    images: [
-      {
-        url: "/argentina-map-pins.png",
-        width: 1200,
-        height: 630,
-      },
-    ],
+    title: "Integrantes | Red Futura | Grupo de Compras | Argentina",
+    description:
+      "Descubre los más de 140 comercios que integran Red Futura, el grupo de compras líder en electrónica, muebles y artículos para el hogar en Argentina.",
+    url: "https://www.red-futura.com/integrantes",
+    siteName: "Red Futura",
+    locale: "es_AR",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Integrantes | Red Futura | Grupo de Compras | Argentina",
+    description:
+      "Descubre los más de 140 comercios que integran Red Futura, el grupo de compras líder en electrónica, muebles y artículos para el hogar en Argentina.",
   },
 }
