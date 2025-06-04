@@ -262,16 +262,12 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* VERSIÓN MOBILE - REDISEÑADA CON ICONOS DEBAJO - ALTURA REDUCIDA */}
-        <div
-          className={`${
-            isSmallScreen ? "flex flex-col items-center justify-between text-center h-full py-10" : "hidden"
-          }`}
-        >
-          <div className="flex flex-col items-center">
-            {/* Título principal con animación de slide up */}
+        {/* VERSIÓN MOBILE - 3 SECCIONES CENTRADAS CON ESPACIADO IGUAL */}
+        <div className={`${isSmallScreen ? "flex flex-col items-center justify-center text-center h-full" : "hidden"}`}>
+          {/* SECCIÓN 1: Título y Subtítulo */}
+          <div className="flex flex-col items-center mb-8">
             <h1
-              className={`hero-title text-center text-2xl leading-tight tracking-tight mb-6 transition-all duration-400 ease-out transform ${
+              className={`hero-title text-center text-2xl leading-tight tracking-tight mb-6 px-4 transition-all duration-400 ease-out transform ${
                 showTitle ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
               }`}
               style={{ willChange: "transform, opacity" }}
@@ -279,42 +275,40 @@ export default function Hero() {
               {titleText}
             </h1>
 
-            {/* Subtítulo con animación de slide up */}
             <p
-              className={`hero-subtitle text-center text-sm leading-tight font-medium mb-10 transition-all duration-400 ease-out transform ${
+              className={`hero-subtitle text-center text-sm leading-tight font-medium px-4 transition-all duration-400 ease-out transform ${
                 showSubtitle ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
               }`}
               style={{ willChange: "transform, opacity" }}
             >
               {subtitleText}
             </p>
-
-            {/* Botón CTA + disclaimer con animación de slide up - JUNTOS */}
-            <div
-              className={`w-full px-6 mb-10 transition-all duration-400 ease-out transform ${
-                showCTA ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
-              }`}
-              style={{ willChange: "transform, opacity" }}
-            >
-              <a
-                ref={ctaRef}
-                href="#"
-                onClick={handleContactClick}
-                className="w-full block bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium !rounded-md shadow-md hover:shadow-lg transition-all duration-300 text-center py-4 px-6 text-lg mb-3"
-              >
-                Te explicamos como
-              </a>
-
-              {/* Texto "agenda una llamada" - PARTE DEL MISMO BLOQUE */}
-              <p className="text-white opacity-80 text-xs leading-tight text-center">
-                {line1}
-                <br />
-                {line2}
-              </p>
-            </div>
           </div>
 
-          {/* 4 iconos en fila - APARECEN DESPUÉS */}
+          {/* SECCIÓN 2: CTA y Disclaimer */}
+          <div
+            className={`w-full px-6 mb-8 transition-all duration-400 ease-out transform ${
+              showCTA ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
+            }`}
+            style={{ willChange: "transform, opacity" }}
+          >
+            <a
+              ref={ctaRef}
+              href="#"
+              onClick={handleContactClick}
+              className="w-full block bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium !rounded-md shadow-md hover:shadow-lg transition-all duration-300 text-center py-4 px-6 text-lg mb-3"
+            >
+              Te explicamos como
+            </a>
+
+            <p className="text-white opacity-80 text-xs leading-tight text-center">
+              {line1}
+              <br />
+              {line2}
+            </p>
+          </div>
+
+          {/* SECCIÓN 3: Cartelitos */}
           <div
             className={`w-full px-4 transition-all duration-400 ease-out transform ${
               showCards ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
@@ -322,7 +316,6 @@ export default function Hero() {
             style={{ willChange: "transform, opacity" }}
           >
             <div className="grid grid-cols-4 gap-2">
-              {/* Importación Directa */}
               <div className="flex flex-col items-center">
                 <ValueCard
                   title="Importación Directa"
@@ -333,7 +326,6 @@ export default function Hero() {
                 />
               </div>
 
-              {/* Compras Grupales */}
               <div className="flex flex-col items-center">
                 <ValueCard
                   title="Compras Grupales"
@@ -344,7 +336,6 @@ export default function Hero() {
                 />
               </div>
 
-              {/* Aperturas de cuenta */}
               <div className="flex flex-col items-center">
                 <ValueCard
                   title="Aperturas de cuenta"
@@ -355,7 +346,6 @@ export default function Hero() {
                 />
               </div>
 
-              {/* Gestión de redes */}
               <div className="flex flex-col items-center">
                 <ValueCard
                   title="Gestion de redes"
