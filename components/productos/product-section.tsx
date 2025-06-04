@@ -134,7 +134,7 @@ export default function ProductSection({ title, description, products = [], sect
       <div className="w-full relative">
         <button
           onClick={scrollLeft}
-          className={`absolute left-4 top-1/2 -translate-y-1/2 z-10 bg-white !rounded-full p-2 shadow-md hover:bg-gray-50 transition-all ${
+          className={`absolute left-1 top-1/2 -translate-y-1/2 z-10 bg-white !rounded-full p-2 shadow-md hover:bg-gray-50 transition-all ${
             canScrollLeft ? "opacity-100" : "opacity-50 cursor-not-allowed"
           }`}
           disabled={!canScrollLeft}
@@ -145,7 +145,7 @@ export default function ProductSection({ title, description, products = [], sect
 
         <button
           onClick={scrollRight}
-          className={`absolute right-4 top-1/2 -translate-y-1/2 z-10 bg-white !rounded-full p-2 shadow-md hover:bg-gray-50 transition-all ${
+          className={`absolute right-1 top-1/2 -translate-y-1/2 z-10 bg-white !rounded-full p-2 shadow-md hover:bg-gray-50 transition-all ${
             canScrollRight ? "opacity-100" : "opacity-50 cursor-not-allowed"
           }`}
           disabled={!canScrollRight}
@@ -190,11 +190,7 @@ export default function ProductSection({ title, description, products = [], sect
                           {product.name}
                         </h3>
 
-                        {product.description && (
-                          <p className="text-gray-600 text-xs sm:text-sm mb-3 line-clamp-2 flex-grow">
-                            {product.description}
-                          </p>
-                        )}
+                        {/* Descripción eliminada */}
 
                         <div className="mt-auto">
                           <button
