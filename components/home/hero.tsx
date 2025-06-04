@@ -263,10 +263,12 @@ export default function Hero() {
         </div>
 
         {/* VERSIÓN MOBILE - REDISEÑADA CON ICONOS DEBAJO - ALTURA REDUCIDA */}
-        <div className={`${isSmallScreen ? "flex flex-col items-center mt-[-40px]" : "hidden"}`}>
+        <div
+          className={`${isSmallScreen ? "flex flex-col items-center justify-center text-center mt-[-40px] px-4" : "hidden"}`}
+        >
           {/* Título principal con animación de slide up */}
           <h1
-            className={`hero-title text-center text-2xl leading-tight tracking-tight mb-4 transition-all duration-400 ease-out transform ${
+            className={`hero-title text-center text-2xl leading-tight tracking-tight mb-6 transition-all duration-400 ease-out transform ${
               showTitle ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
             }`}
             style={{ willChange: "transform, opacity" }}
@@ -276,7 +278,7 @@ export default function Hero() {
 
           {/* Subtítulo con animación de slide up */}
           <p
-            className={`hero-subtitle text-center text-sm leading-tight font-medium mb-8 transition-all duration-400 ease-out transform ${
+            className={`hero-subtitle text-center text-sm leading-tight font-medium mb-10 transition-all duration-400 ease-out transform ${
               showSubtitle ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
             }`}
             style={{ willChange: "transform, opacity" }}
@@ -286,7 +288,7 @@ export default function Hero() {
 
           {/* Botón CTA + disclaimer con animación de slide up - JUNTOS */}
           <div
-            className={`w-full px-6 mb-8 transition-all duration-400 ease-out transform ${
+            className={`w-full px-6 mb-12 transition-all duration-400 ease-out transform ${
               showCTA ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
             }`}
             style={{ willChange: "transform, opacity" }}
