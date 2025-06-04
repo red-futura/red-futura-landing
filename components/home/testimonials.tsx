@@ -103,16 +103,21 @@ export default function Testimonials() {
       if (isInView && !isVisible) {
         setIsVisible(true)
 
-        // Secuencia de arriba hacia abajo
-        setShowTitle(true)
-
-        setTimeout(() => {
-          setShowTestimonials(true)
-
+        // Solo animar en pantallas grandes
+        if (window.innerWidth >= 640) {
+          setShowTitle(true)
           setTimeout(() => {
-            setShowControls(true)
-          }, 200)
-        }, 400)
+            setShowTestimonials(true)
+            setTimeout(() => {
+              setShowControls(true)
+            }, 200)
+          }, 400)
+        } else {
+          // Para pantallas pequeñas, mostrar todo sin animaciones
+          setShowTitle(true)
+          setShowTestimonials(true)
+          setShowControls(true)
+        }
       }
     }
 
@@ -170,6 +175,11 @@ export default function Testimonials() {
   // Función para animar texto por palabras
   const AnimatedText = ({ text, isVisible, delay = 0, className = "" }) => {
     const words = text.split(" ")
+    const isSmallScreen = window.innerWidth < 640
+
+    if (isSmallScreen) {
+      return <span className={className}>{text}</span>
+    }
 
     return (
       <span className={`block overflow-hidden ${className}`}>
@@ -222,13 +232,17 @@ export default function Testimonials() {
             {visibleTestimonials.map((testimonial, index) => (
               <div
                 key={testimonial.id}
-                className="card-with-bg p-6 h-full flex flex-col shadow-none hover:shadow-md transition-shadow duration-300 overflow-hidden"
-                style={{
-                  transform: showTestimonials ? "translateY(0)" : "translateY(4px)",
-                  opacity: showTestimonials ? 1 : 0,
-                  transition: "transform 0.4s ease-out, opacity 0.4s ease-out",
-                  transitionDelay: "0ms",
-                }}
+                className={`card-with-bg p-6 h-full flex flex-col shadow-none hover:shadow-md transition-shadow duration-300 overflow-hidden ${window.innerWidth >= 640 ? "" : "opacity-100"}`}
+                style={
+                  window.innerWidth >= 640
+                    ? {
+                        transform: showTestimonials ? "translateY(0)" : "translateY(4px)",
+                        opacity: showTestimonials ? 1 : 0,
+                        transition: "transform 0.4s ease-out, opacity 0.4s ease-out",
+                        transitionDelay: "0ms",
+                      }
+                    : {}
+                }
               >
                 <div className="flex items-center mb-4">
                   <div className="relative h-14 w-14 rounded-full overflow-hidden mr-4 border-2 border-redfutura-blue-light">
@@ -264,12 +278,16 @@ export default function Testimonials() {
                       xmlns="http://www.w3.org/2000/svg"
                       viewBox="0 0 20 20"
                       fill="currentColor"
-                      style={{
-                        opacity: showTestimonials ? 1 : 0,
-                        transform: showTestimonials ? "scale(1)" : "scale(0.5)",
-                        transition: "opacity 0.6s ease-out, transform 0.6s ease-out",
-                        transitionDelay: `${300 + i * 30}ms`,
-                      }}
+                      style={
+                        window.innerWidth >= 640
+                          ? {
+                              opacity: showTestimonials ? 1 : 0,
+                              transform: showTestimonials ? "scale(1)" : "scale(0.5)",
+                              transition: "opacity 0.6s ease-out, transform 0.6s ease-out",
+                              transitionDelay: `${300 + i * 30}ms`,
+                            }
+                          : {}
+                      }
                     >
                       <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-.118L2.98 8.72c-.783-.57-.38-1.81.588-.181h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                     </svg>
@@ -280,7 +298,9 @@ export default function Testimonials() {
           </div>
 
           {/* Navigation buttons y controles aparecen después de los testimonios */}
-          <div className={`transition-opacity duration-400 ease-out ${showControls ? "opacity-100" : "opacity-0"}`}>
+          <div
+            className={`${window.innerWidth >= 640 ? "transition-opacity duration-400 ease-out" : "opacity-100"} ${showControls ? "opacity-100" : "opacity-0"}`}
+          >
             <button
               onClick={prevSlide}
               className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 lg:-translate-x-8 bg-white rounded-full p-2 shadow-sm hover:shadow-md focus:outline-none transition-shadow duration-300"
@@ -315,12 +335,16 @@ export default function Testimonials() {
                     index === currentIndex ? "w-8 bg-redfutura-blue-dark" : "w-2 bg-gray-300 hover:bg-gray-400"
                   }`}
                   aria-label={`Ir al testimonio ${index + 1}`}
-                  style={{
-                    opacity: showControls ? 1 : 0,
-                    transform: showControls ? "translateY(0)" : "translateY(4px)",
-                    transition: "opacity 0.4s ease-out, transform 0.4s ease-out",
-                    transitionDelay: `${index * 30}ms`,
-                  }}
+                  style={
+                    window.innerWidth >= 640
+                      ? {
+                          opacity: showControls ? 1 : 0,
+                          transform: showControls ? "translateY(0)" : "translateY(4px)",
+                          transition: "opacity 0.4s ease-out, transform 0.4s ease-out",
+                          transitionDelay: `${index * 30}ms`,
+                        }
+                      : {}
+                  }
                 />
               ))}
             </div>
@@ -329,7 +353,7 @@ export default function Testimonials() {
 
         {/* CTA aparece al final */}
         <div
-          className={`mt-8 md:mt-12 text-center transform transition-all duration-400 ease-out ${
+          className={`mt-8 md:mt-12 text-center ${window.innerWidth >= 640 ? "transform transition-all duration-400 ease-out" : "opacity-100"} ${
             showControls ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
           }`}
         >

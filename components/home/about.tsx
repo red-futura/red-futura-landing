@@ -21,12 +21,17 @@ export default function About() {
       if (isInView && !isVisible) {
         setIsVisible(true)
 
-        // Secuencia de arriba hacia abajo
-        setShowTitle(true)
-
-        setTimeout(() => {
+        // Solo animar en pantallas grandes
+        if (window.innerWidth >= 640) {
+          setShowTitle(true)
+          setTimeout(() => {
+            setShowCards(true)
+          }, 400)
+        } else {
+          // Para pantallas pequeñas, mostrar todo sin animaciones
+          setShowTitle(true)
           setShowCards(true)
-        }, 400) // Tiempo consistente
+        }
       }
     }
 
@@ -44,6 +49,11 @@ export default function About() {
   // Función para animar texto por palabras
   const AnimatedText = ({ text, isVisible, delay = 0, className = "" }) => {
     const words = text.split(" ")
+    const isSmallScreen = window.innerWidth < 640
+
+    if (isSmallScreen) {
+      return <span className={className}>{text}</span>
+    }
 
     return (
       <span className={`block overflow-hidden ${className}`}>
@@ -88,12 +98,16 @@ export default function About() {
         <div className="grid grid-cols-1 md:grid-cols-2 content-gap">
           {/* Quiénes Somos - deslizándose desde la izquierda */}
           <div
-            className="card-with-bg p-6 md:p-8 flex flex-col h-full shadow-none hover:shadow-md transition-shadow duration-300 overflow-hidden"
-            style={{
-              transform: showCards ? "translateX(0)" : "translateX(-4px)",
-              opacity: showCards ? 1 : 0,
-              transition: "transform 0.4s ease-out, opacity 0.4s ease-out",
-            }}
+            className={`card-with-bg p-6 md:p-8 flex flex-col h-full shadow-none hover:shadow-md transition-shadow duration-300 overflow-hidden ${window.innerWidth >= 640 ? "" : "opacity-100"}`}
+            style={
+              window.innerWidth >= 640
+                ? {
+                    transform: showCards ? "translateX(0)" : "translateX(-4px)",
+                    opacity: showCards ? 1 : 0,
+                    transition: "transform 0.4s ease-out, opacity 0.4s ease-out",
+                  }
+                : {}
+            }
           >
             <div className="flex items-center mb-6">
               <div className="bg-redfutura-blue-dark rounded-full p-3 mr-4 transition-colors duration-300 hover:bg-redfutura-blue">
@@ -147,12 +161,16 @@ export default function About() {
 
           {/* Nuestra Misión - deslizándose desde la derecha */}
           <div
-            className="card-with-bg p-6 md:p-8 flex flex-col h-full shadow-none hover:shadow-md transition-shadow duration-300 overflow-hidden"
-            style={{
-              transform: showCards ? "translateX(0)" : "translateX(4px)",
-              opacity: showCards ? 1 : 0,
-              transition: "transform 0.4s ease-out, opacity 0.4s ease-out",
-            }}
+            className={`card-with-bg p-6 md:p-8 flex flex-col h-full shadow-none hover:shadow-md transition-shadow duration-300 overflow-hidden ${window.innerWidth >= 640 ? "" : "opacity-100"}`}
+            style={
+              window.innerWidth >= 640
+                ? {
+                    transform: showCards ? "translateX(0)" : "translateX(4px)",
+                    opacity: showCards ? 1 : 0,
+                    transition: "transform 0.4s ease-out, opacity 0.4s ease-out",
+                  }
+                : {}
+            }
           >
             <div className="flex items-center mb-6">
               <div className="bg-redfutura-blue-dark rounded-full p-3 mr-4 transition-colors duration-300 hover:bg-redfutura-blue">

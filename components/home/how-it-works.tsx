@@ -28,36 +28,39 @@ export default function HowItWorks() {
       if (isInView && !isVisible) {
         setIsVisible(true)
 
-        // Detectar velocidad de scroll para ajustar timing
-        const scrollSpeed = Math.abs(window.scrollY - (window.lastScrollY || 0))
-        const baseDelay = scrollSpeed > 50 ? 200 : 300
-        const stepDelay = scrollSpeed > 50 ? 50 : 80
-        window.lastScrollY = window.scrollY
+        // Solo animar en pantallas grandes
+        if (window.innerWidth >= 640) {
+          const scrollSpeed = Math.abs(window.scrollY - (window.lastScrollY || 0))
+          const baseDelay = scrollSpeed > 50 ? 200 : 300
+          const stepDelay = scrollSpeed > 50 ? 50 : 80
+          window.lastScrollY = window.scrollY
 
-        // Secuencia de arriba hacia abajo con pasos escalonados más rápidos
-        setShowTitle(true)
-
-        // Mostrar los pasos en secuencia con tiempos más cortos
-        setTimeout(() => {
-          setShowStep1(true)
+          setShowTitle(true)
 
           setTimeout(() => {
-            setShowStep2(true)
-
+            setShowStep1(true)
             setTimeout(() => {
-              setShowStep3(true)
-
+              setShowStep2(true)
               setTimeout(() => {
-                setShowStep4(true)
-
-                // Finalmente mostrar el CTA
+                setShowStep3(true)
                 setTimeout(() => {
-                  setShowCTA(true)
+                  setShowStep4(true)
+                  setTimeout(() => {
+                    setShowCTA(true)
+                  }, stepDelay)
                 }, stepDelay)
               }, stepDelay)
             }, stepDelay)
-          }, stepDelay)
-        }, baseDelay)
+          }, baseDelay)
+        } else {
+          // Para pantallas pequeñas, mostrar todo sin animaciones
+          setShowTitle(true)
+          setShowStep1(true)
+          setShowStep2(true)
+          setShowStep3(true)
+          setShowStep4(true)
+          setShowCTA(true)
+        }
       }
     }
 
@@ -75,6 +78,11 @@ export default function HowItWorks() {
   // Función para animar texto por palabras
   const AnimatedText = ({ text, isVisible, delay = 0, className = "" }) => {
     const words = text.split(" ")
+    const isSmallScreen = window.innerWidth < 640
+
+    if (isSmallScreen) {
+      return <span className={className}>{text}</span>
+    }
 
     return (
       <span className={`block overflow-hidden ${className}`}>
@@ -125,7 +133,7 @@ export default function HowItWorks() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 content-gap">
             {/* Paso 1 - Aparece primero */}
             <div
-              className={`flex flex-col items-center text-center group transform transition-all duration-400 ease-out ${
+              className={`flex flex-col items-center text-center group ${window.innerWidth >= 640 ? "transform transition-all duration-400 ease-out" : "opacity-100"} ${
                 showStep1 ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4px"
               }`}
             >
@@ -151,7 +159,7 @@ export default function HowItWorks() {
 
             {/* Paso 2 - Aparece segundo */}
             <div
-              className={`flex flex-col items-center text-center group transform transition-all duration-400 ease-out ${
+              className={`flex flex-col items-center text-center group ${window.innerWidth >= 640 ? "transform transition-all duration-400 ease-out" : "opacity-100"} ${
                 showStep2 ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4px"
               }`}
             >
@@ -177,7 +185,7 @@ export default function HowItWorks() {
 
             {/* Paso 3 - Aparece tercero */}
             <div
-              className={`flex flex-col items-center text-center group transform transition-all duration-400 ease-out ${
+              className={`flex flex-col items-center text-center group ${window.innerWidth >= 640 ? "transform transition-all duration-400 ease-out" : "opacity-100"} ${
                 showStep3 ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4px"
               }`}
             >
@@ -203,7 +211,7 @@ export default function HowItWorks() {
 
             {/* Paso 4 - Aparece cuarto */}
             <div
-              className={`flex flex-col items-center text-center group transform transition-all duration-400 ease-out ${
+              className={`flex flex-col items-center text-center group ${window.innerWidth >= 640 ? "transform transition-all duration-400 ease-out" : "opacity-100"} ${
                 showStep4 ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4px"
               }`}
             >
@@ -230,7 +238,7 @@ export default function HowItWorks() {
 
           {/* CTA Button - Aparece después de los pasos */}
           <div
-            className={`mt-8 md:mt-12 text-center transform transition-all duration-400 ease-out ${
+            className={`mt-8 md:mt-12 text-center ${window.innerWidth >= 640 ? "transform transition-all duration-400 ease-out" : "opacity-100"} ${
               showCTA ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4px"
             }`}
           >

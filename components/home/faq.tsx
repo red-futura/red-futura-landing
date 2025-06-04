@@ -49,6 +49,11 @@ const faqData: FAQItem[] = [
 // Función para animar texto por palabras
 const AnimatedText = ({ text, isVisible, delay = 0, className = "" }) => {
   const words = text.split(" ")
+  const isSmallScreen = window.innerWidth < 640
+
+  if (isSmallScreen) {
+    return <span className={className}>{text}</span>
+  }
 
   return (
     <span className={`block overflow-hidden ${className}`}>
@@ -93,12 +98,17 @@ export default function FAQ() {
       if (isInView && !isVisible) {
         setIsVisible(true)
 
-        // Secuencia de arriba hacia abajo
-        setShowTitle(true)
-
-        setTimeout(() => {
+        // Solo animar en pantallas grandes
+        if (window.innerWidth >= 640) {
+          setShowTitle(true)
+          setTimeout(() => {
+            setShowFAQs(true)
+          }, 400)
+        } else {
+          // Para pantallas pequeñas, mostrar todo sin animaciones
+          setShowTitle(true)
           setShowFAQs(true)
-        }, 400) // Tiempo consistente
+        }
       }
     }
 
@@ -135,23 +145,31 @@ export default function FAQ() {
         <div className="max-w-3xl mx-auto">
           {/* Contenedor principal deslizándose hacia arriba */}
           <div
-            className="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100"
-            style={{
-              transform: showFAQs ? "translateY(0)" : "translateY(4px)",
-              opacity: showFAQs ? 1 : 0,
-              transition: "transform 0.4s ease-out, opacity 0.4s ease-out",
-            }}
+            className={`bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100 ${window.innerWidth >= 640 ? "" : "opacity-100"}`}
+            style={
+              window.innerWidth >= 640
+                ? {
+                    transform: showFAQs ? "translateY(0)" : "translateY(4px)",
+                    opacity: showFAQs ? 1 : 0,
+                    transition: "transform 0.4s ease-out, opacity 0.4s ease-out",
+                  }
+                : {}
+            }
           >
             {faqData.map((item, index) => (
               <div
                 key={item.id}
-                className={`border-b border-gray-100 last:border-b-0 ${openItem === item.id ? "bg-gray-50" : ""}`}
-                style={{
-                  transitionDelay: `${index * 60}ms`,
-                  opacity: showFAQs ? 1 : 0,
-                  transform: showFAQs ? "translateY(0)" : "translateY(3px)",
-                  transition: "opacity 0.4s ease-out, transform 0.4s ease-out",
-                }}
+                className={`border-b border-gray-100 last:border-b-0 ${openItem === item.id ? "bg-gray-50" : ""} ${window.innerWidth >= 640 ? "" : "opacity-100"}`}
+                style={
+                  window.innerWidth >= 640
+                    ? {
+                        transitionDelay: `${index * 60}ms`,
+                        opacity: showFAQs ? 1 : 0,
+                        transform: showFAQs ? "translateY(0)" : "translateY(3px)",
+                        transition: "opacity 0.4s ease-out, transform 0.4s ease-out",
+                      }
+                    : {}
+                }
               >
                 <button
                   className="w-full text-left py-6 px-8 flex justify-between items-center focus:outline-none transition-colors duration-200 hover:bg-gray-50"
@@ -181,13 +199,17 @@ export default function FAQ() {
             ))}
           </div>
           <div
-            className="mt-8 md:mt-10 flex justify-center"
-            style={{
-              opacity: showFAQs ? 1 : 0,
-              transform: showFAQs ? "translateY(0)" : "translateY(4px)",
-              transition: "opacity 0.4s ease-out, transform 0.4s ease-out",
-              transitionDelay: "200ms",
-            }}
+            className={`mt-8 md:mt-10 flex justify-center ${window.innerWidth >= 640 ? "" : "opacity-100"}`}
+            style={
+              window.innerWidth >= 640
+                ? {
+                    opacity: showFAQs ? 1 : 0,
+                    transform: showFAQs ? "translateY(0)" : "translateY(4px)",
+                    transition: "opacity 0.4s ease-out, transform 0.4s ease-out",
+                    transitionDelay: "200ms",
+                  }
+                : {}
+            }
           >
             <button
               onClick={handleCTAClick}
