@@ -2,26 +2,20 @@
 
 import type React from "react"
 
-import { useAnalytics } from "@/hooks/use-analytics"
 import { useContactModal } from "@/contexts/contact-modal-context"
+import { useAnalytics } from "@/hooks/use-analytics"
+import { ChevronRight } from "lucide-react"
 
 interface TrackedCTAButtonProps {
   children: React.ReactNode
   ctaType: string
   location: string
   className?: string
-  href?: string
 }
 
-export default function TrackedCTAButton({
-  children,
-  ctaType,
-  location,
-  className = "",
-  href = "#",
-}: TrackedCTAButtonProps) {
-  const { trackCTAClick } = useAnalytics()
+export default function TrackedCTAButton({ children, ctaType, location, className = "" }: TrackedCTAButtonProps) {
   const { openModal } = useContactModal()
+  const { trackCTAClick } = useAnalytics()
 
   const handleClick = (e: React.MouseEvent) => {
     e.preventDefault()
@@ -30,8 +24,9 @@ export default function TrackedCTAButton({
   }
 
   return (
-    <a href={href} onClick={handleClick} className={className}>
+    <button onClick={handleClick} className={`${className} flex items-center justify-center gap-2 group`}>
       {children}
-    </a>
+      <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+    </button>
   )
 }

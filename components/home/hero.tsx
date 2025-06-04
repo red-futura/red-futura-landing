@@ -120,7 +120,10 @@ export default function Hero() {
     "Mas de 110 comercios ya son parte, facilitando su acceso a proveedores, tanto nacionales como internacionales"
 
   return (
-    <section id="top" className="relative bg-redfutura-blue h-[90vh] min-h-[600px] max-h-[900px] overflow-hidden">
+    <section
+      id="top"
+      className="relative bg-redfutura-blue h-[85vh] sm:h-[90vh] min-h-[550px] sm:min-h-[600px] max-h-[800px] sm:max-h-[900px] overflow-hidden"
+    >
       {/* Fondo con animación de fade in */}
       <div className="absolute inset-0 z-0">
         <Image
@@ -259,8 +262,8 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* VERSIÓN MOBILE - REDISEÑADA CON ICONOS DEBAJO */}
-        <div className={`${isSmallScreen ? "flex flex-col items-center mt-[-80px]" : "hidden"}`}>
+        {/* VERSIÓN MOBILE - REDISEÑADA CON ICONOS DEBAJO - ALTURA REDUCIDA */}
+        <div className={`${isSmallScreen ? "flex flex-col items-center mt-[-60px]" : "hidden"}`}>
           {/* Título principal con animación de slide up */}
           <h1
             className={`hero-title text-center text-2xl leading-tight tracking-tight mb-4 transition-all duration-400 ease-out transform ${

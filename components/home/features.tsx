@@ -23,17 +23,24 @@ export default function Features() {
       if (isInView && !isVisible) {
         setIsVisible(true)
 
-        // Primero mostrar el título
-        setShowTitle(true)
+        // Solo animar en pantallas grandes
+        if (window.innerWidth >= 640) {
+          // Primero mostrar el título
+          setShowTitle(true)
 
-        // Después mostrar las tarjetas - más rápido si se scrollea rápido
-        const scrollSpeed = Math.abs(window.scrollY - (window.lastScrollY || 0))
-        const delay = scrollSpeed > 50 ? 200 : 400
-        window.lastScrollY = window.scrollY
+          // Después mostrar las tarjetas - más rápido si se scrollea rápido
+          const scrollSpeed = Math.abs(window.scrollY - (window.lastScrollY || 0))
+          const delay = scrollSpeed > 50 ? 200 : 400
+          window.lastScrollY = window.scrollY
 
-        setTimeout(() => {
+          setTimeout(() => {
+            setShowCards(true)
+          }, delay)
+        } else {
+          // Para pantallas pequeñas, mostrar todo inmediatamente
+          setShowTitle(true)
           setShowCards(true)
-        }, delay)
+        }
       }
     }
 

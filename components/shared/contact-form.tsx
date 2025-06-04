@@ -31,6 +31,10 @@ const timeOptions = [
   { value: "17:00", label: "5:00 PM" },
 ]
 
+// URL del Google Apps Script
+const GOOGLE_SCRIPT_URL =
+  "https://script.google.com/macros/s/AKfycbx-IAR8co79BMf3g95ina_SKoyclau9tW1sSPSza8DOaijtnZlALseZCrRCTqtT7vbX/exec"
+
 // Obtener la fecha actual en formato YYYY-MM-DD para el atributo min del input de fecha
 const today = new Date().toISOString().split("T")[0]
 
@@ -138,12 +142,32 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
       setValidationErrors({})
 
       try {
-        // Simulamos un delay para mostrar el estado de carga
-        await new Promise((resolve) => setTimeout(resolve, 1000))
+        // Preparar los datos para enviar al Google Script
+        const formattedDate = formData.callDate ? new Date(formData.callDate).toLocaleDateString("es-AR") : ""
+        const callDateTime = formData.callTime ? `${formattedDate} ${formData.callTime}` : formattedDate
+
+        const dataToSend = new FormData()
+        dataToSend.append("name", formData.name)
+        dataToSend.append("company", formData.company || "No especificada")
+        dataToSend.append("phone", formData.phone)
+        dataToSend.append("email", formData.email)
+        dataToSend.append("localType", formData.localType)
+        dataToSend.append("callDateTime", callDateTime)
+        dataToSend.append("source", "Website Form")
+        dataToSend.append("timestamp", new Date().toISOString())
+
+        // Enviar datos al Google Script
+        const response = await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors", // Importante para evitar errores CORS con Google Script
+          body: dataToSend,
+        })
 
         console.log("Datos del formulario enviados:", formData)
         trackFormSubmit("contact_form_main")
         setSubmitSuccess(true)
+
+        // Resetear el formulario
         setFormData({
           name: "",
           company: "",
@@ -162,6 +186,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           }, 2000)
         }
       } catch (error) {
+        console.error("Error al enviar el formulario:", error)
         setSubmitError("Hubo un error al enviar el formulario. Por favor, inténtalo de nuevo.")
       } finally {
         setIsSubmitting(false)
@@ -259,7 +284,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4 md:space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4 md:space-y-4">
             {/* Nombre y Apellido */}
             <div className="group">
               <label htmlFor="name" className="block text-xs sm:text-sm font-medium text-gray-700 mb-0.5 sm:mb-1">
@@ -276,22 +301,6 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                     : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
                 } focus:outline-none focus:ring-2`}
                 value={formData.name}
-                onChange={handleChange}
-              />
-            </div>
-
-            {/* Empresa */}
-            <div className="group">
-              <label htmlFor="company" className="block text-xs sm:text-sm font-medium text-gray-700 mb-0.5 sm:mb-1">
-                Empresa
-              </label>
-              <input
-                type="text"
-                id="company"
-                name="company"
-                placeholder="Nombre de tu empresa (opcional)"
-                className="w-full px-3 py-2 sm:px-4 sm:py-2.5 rounded-md border border-gray-300 focus:ring-redfutura-blue focus:border-transparent focus:outline-none focus:ring-2 transition-all text-xs sm:text-sm"
-                value={formData.company}
                 onChange={handleChange}
               />
             </div>
@@ -363,10 +372,26 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
               </select>
             </div>
 
-            {/* Fecha y Hora para llamado */}
+            {/* Empresa - MOVIDO DESPUÉS DE TIPO DE LOCAL Y RENOMBRADO */}
+            <div className="group">
+              <label htmlFor="company" className="block text-xs sm:text-sm font-medium text-gray-700 mb-0.5 sm:mb-1">
+                ¿Cómo se llama tu negocio?
+              </label>
+              <input
+                type="text"
+                id="company"
+                name="company"
+                placeholder="Nombre de tu negocio (opcional)"
+                className="w-full px-3 py-2 sm:px-4 sm:py-2.5 rounded-md border border-gray-300 focus:ring-redfutura-blue focus:border-transparent focus:outline-none focus:ring-2 transition-all text-xs sm:text-sm"
+                value={formData.company}
+                onChange={handleChange}
+              />
+            </div>
+
+            {/* Fecha y Hora para llamado - TEXTO CAMBIADO */}
             <div className="group">
               <label htmlFor="callDate" className="block text-xs sm:text-sm font-medium text-gray-700 mb-0.5 sm:mb-1">
-                ¿Cuándo te queda bien para un llamado?
+                ¿Cuándo te queda mejor para un llamado?
               </label>
               <div className="grid grid-cols-2 gap-2 sm:gap-3 md:gap-4">
                 <div className="min-w-0">
@@ -449,8 +474,9 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
               </button>
             </div>
 
+            {/* TEXTO CAMBIADO */}
             <p className="text-[10px] sm:text-xs text-gray-500 text-center mt-1 sm:mt-4 px-6">
-              Al enviar este formulario, aceptas recibir comunicaciones de Red Futura.
+              Acepto recibir comunicaciones de Red Futura.
             </p>
           </form>
         </div>
