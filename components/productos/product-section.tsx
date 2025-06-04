@@ -128,7 +128,6 @@ export default function ProductSection({ title, description, products = [], sect
     <section id={sectionId} className="py-8 border-t border-gray-200 w-full">
       <div className="content-container mb-6">
         <h2 className="text-2xl md:text-3xl font-bold text-redfutura-blue">{title}</h2>
-        <p className="text-gray-600 mt-1">{description}</p>
       </div>
 
       <div className="w-full relative">
@@ -190,7 +189,11 @@ export default function ProductSection({ title, description, products = [], sect
                           {product.name}
                         </h3>
 
-                        {/* Descripción eliminada */}
+                        {product.description && (
+                          <p className="text-gray-600 text-xs sm:text-sm mb-3 line-clamp-2 flex-grow">
+                            {product.description}
+                          </p>
+                        )}
 
                         <div className="mt-auto">
                           <button

@@ -35,7 +35,17 @@ export default function ClientPage() {
 
         if (Array.isArray(categories) && categories.length > 0) {
           console.log(`Loaded ${categories.length} product categories`)
+          console.log("Categories data:", categories)
+          categories.forEach((cat, index) => {
+            console.log(`Category ${index}:`, {
+              id: cat.id,
+              title: cat.title,
+              productsCount: cat.products?.length || 0,
+              firstProduct: cat.products?.[0],
+            })
+          })
           setProductCategories(categories)
+          console.log("State updated with categories:", categories.length)
 
           // Verificar si hay un hash en la URL y desplazarse a esa sección
           if (typeof window !== "undefined" && window.location.hash) {
@@ -54,6 +64,11 @@ export default function ClientPage() {
         }
       } catch (err) {
         console.error("Error al cargar los productos:", err)
+        console.error("Error details:", {
+          message: err.message,
+          stack: err.stack,
+          name: err.name,
+        })
         setProductCategories([])
         setError("No se pudieron cargar los productos. Por favor, intenta de nuevo más tarde.")
       } finally {
