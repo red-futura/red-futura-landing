@@ -264,50 +264,54 @@ export default function Hero() {
 
         {/* VERSIÓN MOBILE - REDISEÑADA CON ICONOS DEBAJO - ALTURA REDUCIDA */}
         <div
-          className={`${isSmallScreen ? "flex flex-col items-center justify-center text-center mt-[-40px] px-4" : "hidden"}`}
+          className={`${
+            isSmallScreen ? "flex flex-col items-center justify-between text-center h-full py-10" : "hidden"
+          }`}
         >
-          {/* Título principal con animación de slide up */}
-          <h1
-            className={`hero-title text-center text-2xl leading-tight tracking-tight mb-6 transition-all duration-400 ease-out transform ${
-              showTitle ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
-            }`}
-            style={{ willChange: "transform, opacity" }}
-          >
-            {titleText}
-          </h1>
-
-          {/* Subtítulo con animación de slide up */}
-          <p
-            className={`hero-subtitle text-center text-sm leading-tight font-medium mb-10 transition-all duration-400 ease-out transform ${
-              showSubtitle ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
-            }`}
-            style={{ willChange: "transform, opacity" }}
-          >
-            {subtitleText}
-          </p>
-
-          {/* Botón CTA + disclaimer con animación de slide up - JUNTOS */}
-          <div
-            className={`w-full px-6 mb-12 transition-all duration-400 ease-out transform ${
-              showCTA ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
-            }`}
-            style={{ willChange: "transform, opacity" }}
-          >
-            <a
-              ref={ctaRef}
-              href="#"
-              onClick={handleContactClick}
-              className="w-full block bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium !rounded-md shadow-md hover:shadow-lg transition-all duration-300 text-center py-4 px-6 text-lg mb-3"
+          <div className="flex flex-col items-center">
+            {/* Título principal con animación de slide up */}
+            <h1
+              className={`hero-title text-center text-2xl leading-tight tracking-tight mb-6 transition-all duration-400 ease-out transform ${
+                showTitle ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
+              }`}
+              style={{ willChange: "transform, opacity" }}
             >
-              Te explicamos como
-            </a>
+              {titleText}
+            </h1>
 
-            {/* Texto "agenda una llamada" - PARTE DEL MISMO BLOQUE */}
-            <p className="text-white opacity-80 text-xs leading-tight text-center">
-              {line1}
-              <br />
-              {line2}
+            {/* Subtítulo con animación de slide up */}
+            <p
+              className={`hero-subtitle text-center text-sm leading-tight font-medium mb-10 transition-all duration-400 ease-out transform ${
+                showSubtitle ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
+              }`}
+              style={{ willChange: "transform, opacity" }}
+            >
+              {subtitleText}
             </p>
+
+            {/* Botón CTA + disclaimer con animación de slide up - JUNTOS */}
+            <div
+              className={`w-full px-6 mb-10 transition-all duration-400 ease-out transform ${
+                showCTA ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
+              }`}
+              style={{ willChange: "transform, opacity" }}
+            >
+              <a
+                ref={ctaRef}
+                href="#"
+                onClick={handleContactClick}
+                className="w-full block bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium !rounded-md shadow-md hover:shadow-lg transition-all duration-300 text-center py-4 px-6 text-lg mb-3"
+              >
+                Te explicamos como
+              </a>
+
+              {/* Texto "agenda una llamada" - PARTE DEL MISMO BLOQUE */}
+              <p className="text-white opacity-80 text-xs leading-tight text-center">
+                {line1}
+                <br />
+                {line2}
+              </p>
+            </div>
           </div>
 
           {/* 4 iconos en fila - APARECEN DESPUÉS */}
