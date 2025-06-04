@@ -146,24 +146,34 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
         const formattedDate = formData.callDate ? new Date(formData.callDate).toLocaleDateString("es-AR") : ""
         const callDateTime = formData.callTime ? `${formattedDate} ${formData.callTime}` : formattedDate
 
-        const dataToSend = new FormData()
-        dataToSend.append("name", formData.name)
-        dataToSend.append("company", formData.company || "No especificada")
-        dataToSend.append("phone", formData.phone)
-        dataToSend.append("email", formData.email)
-        dataToSend.append("localType", formData.localType)
-        dataToSend.append("callDateTime", callDateTime)
-        dataToSend.append("source", "Website Form")
-        dataToSend.append("timestamp", new Date().toISOString())
+        // Fecha y hora actual para el registro
+        const now = new Date()
+        const fechaEnvio = `${now.toLocaleDateString("es-AR")} ${now.toLocaleTimeString("es-AR")}`
+
+        const dataToSend = {
+          nombreApellido: formData.name,
+          telefono: formData.phone,
+          email: formData.email,
+          tenesLocal: formData.localType,
+          empresa: formData.company || "No especificada",
+          horarioLlamado: callDateTime,
+          fechaEnvio: fechaEnvio,
+        }
+
+        // Crear un formulario para enviar los datos como JSON
+        const form = new FormData()
+        form.append("payload", JSON.stringify(dataToSend))
 
         // Enviar datos al Google Script
-        const response = await fetch(GOOGLE_SCRIPT_URL, {
+        await fetch(GOOGLE_SCRIPT_URL, {
           method: "POST",
           mode: "no-cors", // Importante para evitar errores CORS con Google Script
-          body: dataToSend,
+          body: form,
         })
 
-        console.log("Datos del formulario enviados:", formData)
+        // Como estamos usando no-cors, no podemos leer la respuesta
+        // Asumimos que fue exitoso si no hay excepciones
+        console.log("Datos del formulario enviados:", dataToSend)
         trackFormSubmit("contact_form_main")
         setSubmitSuccess(true)
 
