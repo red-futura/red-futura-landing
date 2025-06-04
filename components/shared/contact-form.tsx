@@ -43,6 +43,13 @@ const maxDate = new Date()
 maxDate.setDate(maxDate.getDate() + 7)
 const maxDateStr = maxDate.toISOString().split("T")[0]
 
+// Declare gtag as a global variable
+declare global {
+  interface Window {
+    gtag?: (...args: any[]) => void
+  }
+}
+
 export default function ContactForm({ onSuccess }: ContactFormProps) {
   const [formData, setFormData] = useState({
     name: "",
@@ -146,9 +153,9 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
         const formattedDate = formData.callDate ? new Date(formData.callDate).toLocaleDateString("es-AR") : ""
         const callDateTime = formData.callTime ? `${formattedDate} ${formData.callTime}` : formattedDate
 
-        // Fecha y hora actual para el registro
+        // Fecha y hora actual para el registro (timestamp)
         const now = new Date()
-        const fechaEnvio = `${now.toLocaleDateString("es-AR")} ${now.toLocaleTimeString("es-AR")}`
+        const fechaEnvio = now.toISOString() // Formato ISO para timestamp completo
 
         const dataToSend = {
           nombreApellido: formData.name,
@@ -160,20 +167,30 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           fechaEnvio: fechaEnvio,
         }
 
-        // Crear un formulario para enviar los datos como JSON
-        const form = new FormData()
-        form.append("payload", JSON.stringify(dataToSend))
+        console.log("Enviando datos:", dataToSend)
 
-        // Enviar datos al Google Script
+        // Crear FormData para enviar al Google Script
+        const formDataToSend = new FormData()
+        formDataToSend.append("payload", JSON.stringify(dataToSend))
+
+        // Enviar datos al Google Script usando no-cors mode
         await fetch(GOOGLE_SCRIPT_URL, {
           method: "POST",
-          mode: "no-cors", // Importante para evitar errores CORS con Google Script
-          body: form,
+          mode: "no-cors", // Necesario para Google Apps Script
+          body: formDataToSend,
         })
 
-        // Como estamos usando no-cors, no podemos leer la respuesta
-        // Asumimos que fue exitoso si no hay excepciones
-        console.log("Datos del formulario enviados:", dataToSend)
+        // Con no-cors no podemos leer la respuesta, pero asumimos éxito si no hay error
+        console.log("Formulario enviado exitosamente")
+
+        // Tracking de Google Analytics - Éxito
+        if (typeof window !== "undefined" && typeof window.gtag === "function") {
+          window.gtag("event", "form_submitted_successful", {
+            event_category: "form",
+            event_label: "contact_form_main",
+          })
+        }
+
         trackFormSubmit("contact_form_main")
         setSubmitSuccess(true)
 
@@ -197,9 +214,19 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
         }
       } catch (error) {
         console.error("Error al enviar el formulario:", error)
-        setSubmitError("Hubo un error al enviar el formulario. Por favor, inténtalo de nuevo.")
-      } finally {
-        setIsSubmitting(false)
+
+        // Tracking de Google Analytics - Error
+        if (typeof window !== "undefined" && typeof window.gtag === "function") {
+          window.gtag("event", "form_submitted_error", {
+            event_category: "form",
+            event_label: "contact_form_main",
+            value: error instanceof Error ? error.message : "Unknown error",
+          })
+        }
+
+        setSubmitError(
+          "Hubo un error al enviar el formulario. Por favor, envía un email a simon@red-futura.com o inténtalo de nuevo.",
+        )
       }
     },
     [formData, onSuccess, trackFormSubmit],
