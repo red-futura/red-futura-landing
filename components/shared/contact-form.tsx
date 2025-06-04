@@ -294,7 +294,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                 type="text"
                 id="name"
                 name="name"
-                placeholder="Ingresa tu nombre completo"
+                placeholder="Pedro Argento"
                 className={`w-full px-3 py-2 sm:px-4 sm:py-2.5 rounded-md border transition-all text-xs sm:text-sm ${
                   validationErrors.name
                     ? "border-red-500 focus:ring-red-500 focus:border-red-500"
@@ -381,7 +381,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                 type="text"
                 id="company"
                 name="company"
-                placeholder="Nombre de tu negocio (opcional)"
+                placeholder="JPH Electro Hogar"
                 className="w-full px-3 py-2 sm:px-4 sm:py-2.5 rounded-md border border-gray-300 focus:ring-redfutura-blue focus:border-transparent focus:outline-none focus:ring-2 transition-all text-xs sm:text-sm"
                 value={formData.company}
                 onChange={handleChange}
@@ -469,14 +469,14 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                     Enviando...
                   </div>
                 ) : (
-                  "Quiero crecer mi negocio"
+                  "Enviar"
                 )}
               </button>
             </div>
 
             {/* TEXTO CAMBIADO */}
-            <p className="text-[10px] sm:text-xs text-gray-500 text-center mt-1 sm:mt-4 px-6">
-              Acepto recibir comunicaciones de Red Futura.
+            <p className="text-[9px] sm:text-[10px] text-gray-500 text-center mt-1 sm:mt-4 px-2">
+              Al hacer click acepto recibir comunicaciones
             </p>
           </form>
         </div>

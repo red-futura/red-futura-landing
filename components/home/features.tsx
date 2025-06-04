@@ -25,19 +25,15 @@ export default function Features() {
 
         // Solo animar en pantallas grandes
         if (window.innerWidth >= 640) {
-          // Primero mostrar el título
           setShowTitle(true)
-
-          // Después mostrar las tarjetas - más rápido si se scrollea rápido
           const scrollSpeed = Math.abs(window.scrollY - (window.lastScrollY || 0))
           const delay = scrollSpeed > 50 ? 200 : 400
           window.lastScrollY = window.scrollY
-
           setTimeout(() => {
             setShowCards(true)
           }, delay)
         } else {
-          // Para pantallas pequeñas, mostrar todo inmediatamente
+          // Para pantallas pequeñas, mostrar todo sin animaciones
           setShowTitle(true)
           setShowCards(true)
         }
@@ -58,6 +54,11 @@ export default function Features() {
   // Función para animar texto por palabras en lugar de por letras
   const AnimatedText = ({ text, isVisible, delay = 0, className = "" }) => {
     const words = text.split(" ")
+    const isSmallScreen = window.innerWidth < 640
+
+    if (isSmallScreen) {
+      return <span className={className}>{text}</span>
+    }
 
     return (
       <span className={`block overflow-hidden ${className}`}>
@@ -117,15 +118,19 @@ export default function Features() {
         <div className="grid grid-cols-1 md:grid-cols-3 content-gap">
           {/* Todas las tarjetas aparecen deslizándose desde abajo hacia arriba */}
           <div
-            className="card-with-bg p-6 flex flex-col h-full shadow-none hover:shadow-md overflow-hidden"
-            style={{
-              opacity: showCards ? 1 : 0,
-              transform: showCards ? "translateY(0)" : "translateY(4px)",
-              transitionProperty: "opacity, transform",
-              transitionDuration: "400ms",
-              transitionTimingFunction: "cubic-bezier(0.33, 0.1, 0.25, 1)",
-              transitionDelay: "0ms",
-            }}
+            className={`card-with-bg p-6 flex flex-col h-full shadow-none hover:shadow-md overflow-hidden ${window.innerWidth >= 640 ? "" : "opacity-100"}`}
+            style={
+              window.innerWidth >= 640
+                ? {
+                    opacity: showCards ? 1 : 0,
+                    transform: showCards ? "translateY(0)" : "translateY(4px)",
+                    transitionProperty: "opacity, transform",
+                    transitionDuration: "400ms",
+                    transitionTimingFunction: "cubic-bezier(0.33, 0.1, 0.25, 1)",
+                    transitionDelay: "0ms",
+                  }
+                : {}
+            }
           >
             <div className="flex justify-center mb-4">
               <div className="bg-redfutura-blue-dark rounded-full p-2 transition-colors duration-300 hover:bg-redfutura-blue">
@@ -163,15 +168,19 @@ export default function Features() {
 
           {/* Beneficio 2 */}
           <div
-            className="card-with-bg p-6 flex flex-col h-full shadow-none hover:shadow-md overflow-hidden"
-            style={{
-              opacity: showCards ? 1 : 0,
-              transform: showCards ? "translateY(0)" : "translateY(4px)",
-              transitionProperty: "opacity, transform",
-              transitionDuration: "400ms",
-              transitionTimingFunction: "cubic-bezier(0.33, 0.1, 0.25, 1)",
-              transitionDelay: "50ms",
-            }}
+            className={`card-with-bg p-6 flex flex-col h-full shadow-none hover:shadow-md overflow-hidden ${window.innerWidth >= 640 ? "" : "opacity-100"}`}
+            style={
+              window.innerWidth >= 640
+                ? {
+                    opacity: showCards ? 1 : 0,
+                    transform: showCards ? "translateY(0)" : "translateY(4px)",
+                    transitionProperty: "opacity, transform",
+                    transitionDuration: "400ms",
+                    transitionTimingFunction: "cubic-bezier(0.33, 0.1, 0.25, 1)",
+                    transitionDelay: "50ms",
+                  }
+                : {}
+            }
           >
             <div className="flex justify-center mb-4">
               <div className="bg-redfutura-blue-dark rounded-full p-2 transition-colors duration-300 hover:bg-redfutura-blue">
@@ -213,15 +222,19 @@ export default function Features() {
 
           {/* Beneficio 3 */}
           <div
-            className="card-with-bg p-6 flex flex-col h-full shadow-none hover:shadow-md overflow-hidden"
-            style={{
-              opacity: showCards ? 1 : 0,
-              transform: showCards ? "translateY(0)" : "translateY(4px)",
-              transitionProperty: "opacity, transform",
-              transitionDuration: "400ms",
-              transitionTimingFunction: "cubic-bezier(0.33, 0.1, 0.25, 1)",
-              transitionDelay: "100ms",
-            }}
+            className={`card-with-bg p-6 flex flex-col h-full shadow-none hover:shadow-md overflow-hidden ${window.innerWidth >= 640 ? "" : "opacity-100"}`}
+            style={
+              window.innerWidth >= 640
+                ? {
+                    opacity: showCards ? 1 : 0,
+                    transform: showCards ? "translateY(0)" : "translateY(4px)",
+                    transitionProperty: "opacity, transform",
+                    transitionDuration: "400ms",
+                    transitionTimingFunction: "cubic-bezier(0.33, 0.1, 0.25, 1)",
+                    transitionDelay: "100ms",
+                  }
+                : {}
+            }
           >
             <div className="flex justify-center mb-4">
               <div className="bg-redfutura-blue-dark rounded-full p-2 transition-colors duration-300 hover:bg-redfutura-blue">

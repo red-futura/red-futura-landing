@@ -1,6 +1,7 @@
 "use client"
 
 import type React from "react"
+import { ChevronRight } from "lucide-react"
 
 import { useAnalytics } from "@/hooks/use-analytics"
 import { useContactModal } from "@/contexts/contact-modal-context"
@@ -21,8 +22,9 @@ export default function TrackedHomeCTA({ children, className = "" }: TrackedHome
   }
 
   return (
-    <a href="#" onClick={handleClick} className={className}>
+    <a href="#" onClick={handleClick} className={`${className} flex items-center justify-center gap-2 group`}>
       {children}
+      <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1 sm:hidden" />
     </a>
   )
 }

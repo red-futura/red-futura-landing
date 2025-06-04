@@ -122,7 +122,7 @@ export default function Hero() {
   return (
     <section
       id="top"
-      className="relative bg-redfutura-blue h-[85vh] sm:h-[90vh] min-h-[550px] sm:min-h-[600px] max-h-[800px] sm:max-h-[900px] overflow-hidden"
+      className="relative bg-redfutura-blue h-[80vh] sm:h-[90vh] min-h-[550px] sm:min-h-[600px] max-h-[800px] sm:max-h-[900px] overflow-hidden"
     >
       {/* Fondo con animación de fade in */}
       <div className="absolute inset-0 z-0">
@@ -263,7 +263,7 @@ export default function Hero() {
         </div>
 
         {/* VERSIÓN MOBILE - REDISEÑADA CON ICONOS DEBAJO - ALTURA REDUCIDA */}
-        <div className={`${isSmallScreen ? "flex flex-col items-center mt-[-60px]" : "hidden"}`}>
+        <div className={`${isSmallScreen ? "flex flex-col items-center mt-[-40px]" : "hidden"}`}>
           {/* Título principal con animación de slide up */}
           <h1
             className={`hero-title text-center text-2xl leading-tight tracking-tight mb-4 transition-all duration-400 ease-out transform ${
