@@ -267,7 +267,7 @@ export default function Hero() {
           {/* SECCIÓN 1: Título y Subtítulo */}
           <div className="flex flex-col items-center mb-8">
             <h1
-              className={`hero-title text-center text-2xl leading-tight tracking-tight mb-6 px-4 transition-all duration-400 ease-out transform ${
+              className={`hero-title text-center text-xl leading-tight tracking-tight mb-6 px-4 transition-all duration-400 ease-out transform ${
                 showTitle ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
               }`}
               style={{ willChange: "transform, opacity" }}
