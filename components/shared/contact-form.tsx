@@ -357,7 +357,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                 id="name"
                 name="name"
                 placeholder="Pedro Argento"
-                className={`w-full px-3 py-2.5 sm:py-2.5 rounded-md border transition-all text-xs sm:text-sm ${
+                className={`w-full px-3 py-2.5 sm:py-2.5 rounded-md border transition-all text-base sm:text-sm ${
                   validationErrors.name
                     ? "border-red-500 focus:ring-red-500 focus:border-red-500"
                     : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
@@ -377,7 +377,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                 id="phone"
                 name="phone"
                 placeholder="Ej: +54 9 11 1234-5678"
-                className={`w-full px-3 py-2.5 sm:py-2.5 rounded-md border transition-all text-xs sm:text-sm ${
+                className={`w-full px-3 py-2.5 sm:py-2.5 rounded-md border transition-all text-base sm:text-sm ${
                   validationErrors.phone
                     ? "border-red-500 focus:ring-red-500 focus:border-red-500"
                     : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
@@ -397,7 +397,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                 id="email"
                 name="email"
                 placeholder="tu@email.com"
-                className={`w-full px-3 py-2.5 sm:py-2.5 rounded-md border transition-all text-xs sm:text-sm ${
+                className={`w-full px-3 py-2.5 sm:py-2.5 rounded-md border transition-all text-base sm:text-sm ${
                   validationErrors.email
                     ? "border-red-500 focus:ring-red-500 focus:border-red-500"
                     : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
@@ -415,7 +415,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
               <select
                 id="localType"
                 name="localType"
-                className={`w-full px-3 py-2.5 sm:py-2.5 rounded-md border transition-all bg-white h-[48px] sm:h-[47px] text-xs sm:text-sm ${
+                className={`w-full px-3 py-2.5 sm:py-2.5 rounded-md border transition-all bg-white text-base sm:text-sm ${
                   validationErrors.localType
                     ? "border-red-500 focus:ring-red-500 focus:border-red-500"
                     : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
@@ -444,7 +444,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                 id="company"
                 name="company"
                 placeholder="JPH Electro Hogar"
-                className="w-full px-3 py-2.5 sm:py-2.5 rounded-md border border-gray-300 focus:ring-redfutura-blue focus:border-transparent focus:outline-none focus:ring-2 transition-all text-xs sm:text-sm"
+                className="w-full px-3 py-2.5 sm:py-2.5 rounded-md border border-gray-300 focus:ring-redfutura-blue focus:border-transparent focus:outline-none focus:ring-2 transition-all text-base sm:text-sm"
                 value={formData.company}
                 onChange={handleChange}
               />
@@ -462,7 +462,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                     id="callDate"
                     name="callDate"
                     placeholder="Fecha"
-                    className={`w-full px-2 py-2.5 sm:py-2.5 rounded-md border transition-all h-[48px] sm:h-[47px] bg-white text-xs sm:text-sm ${
+                    className={`w-full px-2 py-2.5 sm:py-2.5 rounded-md border transition-all bg-white text-base sm:text-sm ${
                       validationErrors.callDate
                         ? "border-red-500 focus:ring-red-500 focus:border-red-500"
                         : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
@@ -485,7 +485,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                   <select
                     id="callTime"
                     name="callTime"
-                    className="w-full px-2 py-2.5 sm:py-2.5 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-redfutura-blue focus:border-transparent transition-all bg-white h-[48px] sm:h-[47px] text-xs sm:text-sm"
+                    className="w-full px-2 py-2.5 sm:py-2.5 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-redfutura-blue focus:border-transparent transition-all bg-white text-base sm:text-sm"
                     value={formData.callTime}
                     onChange={handleChange}
                   >
