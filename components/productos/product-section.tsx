@@ -171,12 +171,12 @@ export default function ProductSection({ title, description, products = [], sect
                     className={`flex-shrink-0 ${index > 0 ? "ml-4" : ""} ${getCardWidthClasses()} min-w-[150px]`}
                   >
                     <div className="bg-white !rounded-xl shadow-none hover:shadow-md transition-all duration-300 border border-gray-100 h-full flex flex-col overflow-hidden hover-elevate">
-                      <div className="relative h-32 sm:h-40 flex items-center justify-center p-3 bg-white !rounded-t-xl">
+                      <div className="relative h-40 sm:h-48 flex items-center justify-center p-2 bg-white !rounded-t-xl">
                         <Image
                           src={getSafeImageUrl(product.image) || "/placeholder.svg"}
                           alt={product.name || "Producto"}
-                          width={120}
-                          height={120}
+                          width={160}
+                          height={160}
                           className="object-contain max-h-full max-w-full transition-transform hover:scale-105"
                         />
                       </div>
