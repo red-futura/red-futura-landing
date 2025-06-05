@@ -253,7 +253,7 @@ export default function Hero() {
               style={{ willChange: "transform, opacity" }}
             >
               <ValueCard
-                title="Gestion de redes"
+                title="Marketing digital"
                 subtitle="+Clientes"
                 icon={<Globe className="text-blue-400 h-8 w-8" />}
                 smallScreen={false}
@@ -348,7 +348,7 @@ export default function Hero() {
 
               <div className="flex flex-col items-center">
                 <ValueCard
-                  title="Gestion de redes"
+                  title="Marketing digital"
                   subtitle=""
                   icon={<Globe className="text-blue-400 h-6 w-6" />}
                   smallScreen={true}

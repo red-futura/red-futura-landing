@@ -5,6 +5,7 @@ import type React from "react"
 import { Check, X } from "lucide-react"
 import OptimizedImage from "@/components/shared/optimized-image"
 import { useAnalytics } from "@/hooks/use-analytics"
+import { submitFormToGoogleSheets } from "@/services/form-service"
 
 interface ContactFormProps {
   onSuccess?: () => void
@@ -19,8 +20,9 @@ const localOptions = [
   { id: "otro", label: "Contacto por otro tema" },
 ]
 
-// Opciones para el horario de contacto
+// Opciones para el horario de contacto - ACTUALIZADO: 9:00 a 18:00 en intervalos de 1 hora
 const timeOptions = [
+  { value: "09:00", label: "9:00 AM" },
   { value: "10:00", label: "10:00 AM" },
   { value: "11:00", label: "11:00 AM" },
   { value: "12:00", label: "12:00 PM" },
@@ -29,19 +31,39 @@ const timeOptions = [
   { value: "15:00", label: "3:00 PM" },
   { value: "16:00", label: "4:00 PM" },
   { value: "17:00", label: "5:00 PM" },
+  { value: "18:00", label: "6:00 PM" },
 ]
 
-// URL del Google Apps Script
-const GOOGLE_SCRIPT_URL =
-  "https://script.google.com/macros/s/AKfycbx-IAR8co79BMf3g95ina_SKoyclau9tW1sSPSza8DOaijtnZlALseZCrRCTqtT7vbX/exec"
+// Función para obtener fechas disponibles (próximas 2 semanas, excluyendo fines de semana)
+const getAvailableDates = () => {
+  const dates = []
+  const today = new Date()
+
+  // Generar fechas para las próximas 2 semanas (14 días)
+  for (let i = 0; i < 14; i++) {
+    const date = new Date(today)
+    date.setDate(today.getDate() + i)
+
+    // Excluir sábados (6) y domingos (0)
+    const dayOfWeek = date.getDay()
+    if (dayOfWeek !== 0 && dayOfWeek !== 6) {
+      dates.push(date.toISOString().split("T")[0])
+    }
+  }
+
+  return dates
+}
 
 // Obtener la fecha actual en formato YYYY-MM-DD para el atributo min del input de fecha
 const today = new Date().toISOString().split("T")[0]
 
-// Calcular la fecha máxima (7 días desde hoy)
+// Calcular la fecha máxima (2 semanas desde hoy)
 const maxDate = new Date()
-maxDate.setDate(maxDate.getDate() + 7)
+maxDate.setDate(maxDate.getDate() + 14)
 const maxDateStr = maxDate.toISOString().split("T")[0]
+
+// Obtener las fechas disponibles
+const availableDates = getAvailableDates()
 
 // Declare gtag as a global variable
 declare global {
@@ -60,12 +82,12 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
     businessName: "",
     callDate: "",
     callTime: "",
+    mensaje: "", // NUEVO CAMPO
   })
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitSuccess, setSubmitSuccess] = useState(false)
   const [submitError, setSubmitError] = useState("")
   const [validationErrors, setValidationErrors] = useState<Record<string, boolean>>({})
-
   const { trackFormSubmit } = useAnalytics()
 
   // Auto-cerrar el mensaje de éxito después de 5 segundos
@@ -78,9 +100,22 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
     }
   }, [submitSuccess])
 
+  // Función para verificar si una fecha es válida (no es fin de semana)
+  const isValidDate = (dateString: string) => {
+    const date = new Date(dateString)
+    const dayOfWeek = date.getDay()
+    return dayOfWeek !== 0 && dayOfWeek !== 6 // No es domingo (0) ni sábado (6)
+  }
+
   const handleChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
       const { name, value } = e.target
+
+      // Validación especial para fechas - no permitir fines de semana
+      if (name === "callDate" && value && !isValidDate(value)) {
+        return // No actualizar si es fin de semana
+      }
+
       setFormData((prev) => ({ ...prev, [name]: value }))
 
       // Limpiar el error de validación cuando el usuario empiece a escribir
@@ -149,38 +184,23 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
       setValidationErrors({})
 
       try {
-        // Preparar los datos para enviar al Google Script
+        // Preparar los datos para el servicio
         const formattedDate = formData.callDate ? new Date(formData.callDate).toLocaleDateString("es-AR") : ""
         const callDateTime = formData.callTime ? `${formattedDate} ${formData.callTime}` : formattedDate
 
-        // Fecha y hora actual para el registro (timestamp)
-        const now = new Date()
-        const fechaEnvio = now.toISOString() // Formato ISO para timestamp completo
-
-        const dataToSend = {
+        const dataToSubmit = {
           nombreApellido: formData.name,
           telefono: formData.phone,
           email: formData.email,
           tenesLocal: formData.localType,
-          empresa: formData.company || "No especificada",
+          empresa: formData.company,
           horarioLlamado: callDateTime,
-          fechaEnvio: fechaEnvio,
+          mensaje: formData.mensaje, // NUEVO CAMPO
         }
 
-        console.log("Enviando datos:", dataToSend)
+        // Usar el servicio para enviar los datos
+        await submitFormToGoogleSheets(dataToSubmit)
 
-        // Crear FormData para enviar al Google Script
-        const formDataToSend = new FormData()
-        formDataToSend.append("payload", JSON.stringify(dataToSend))
-
-        // Enviar datos al Google Script usando no-cors mode
-        await fetch(GOOGLE_SCRIPT_URL, {
-          method: "POST",
-          mode: "no-cors", // Necesario para Google Apps Script
-          body: formDataToSend,
-        })
-
-        // Con no-cors no podemos leer la respuesta, pero asumimos éxito si no hay error
         console.log("Formulario enviado exitosamente")
 
         // Tracking de Google Analytics - Éxito
@@ -204,6 +224,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           businessName: "",
           callDate: "",
           callTime: "",
+          mensaje: "", // NUEVO CAMPO
         })
 
         // Si se proporciona una función onSuccess, la llamamos después de un breve retraso
@@ -227,6 +248,8 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
         setSubmitError(
           "Hubo un error al enviar el formulario. Por favor, envía un email a simon@red-futura.com o inténtalo de nuevo.",
         )
+      } finally {
+        setIsSubmitting(false)
       }
     },
     [formData, onSuccess, trackFormSubmit],
@@ -264,12 +287,12 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
     <div className="shadow-lg rounded-xl overflow-hidden">
       <div className="flex flex-col md:flex-row">
         {/* Lado izquierdo - Información (hidden on mobile) */}
-        <div className="hidden md:flex bg-redfutura-blue text-white p-8 md:p-10 md:w-1/2 text-left flex-col justify-center">
-          <h2 className="text-white text-xl md:text-2xl font-bold mb-4">Te queremos ayudar a crecer tu negocio</h2>
+        <div className="hidden md:flex bg-redfutura-blue text-white p-6 md:p-8 md:w-1/2 text-left flex-col justify-center">
+          <h2 className="text-white text-xl md:text-2xl font-bold mb-3">Te queremos ayudar a crecer tu negocio</h2>
 
-          <p className="text-white mb-12">Dejanos tus datos y nos comunicamos a la brevedad con vos</p>
+          <p className="text-white mb-8">Dejanos tus datos y nos comunicamos a la brevedad con vos</p>
 
-          <div className="space-y-6 mb-12">
+          <div className="space-y-4 mb-8">
             <div className="flex items-center">
               <div className="bg-white/20 rounded-full p-1 mr-3">
                 <Check className="h-4 w-4 text-white" />
@@ -292,8 +315,8 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
             </div>
           </div>
 
-          <div className="flex items-center mt-12">
-            <div className="relative h-16 w-16 rounded-full overflow-hidden mr-4 border-2 border-white">
+          <div className="flex items-center mt-6">
+            <div className="relative h-14 w-14 rounded-full overflow-hidden mr-4 border-2 border-white">
               <OptimizedImage
                 src="/contemplative-artist.png"
                 alt="Jorge Pocztaruk"
@@ -301,7 +324,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                 className="object-cover"
                 containerClassName="h-full w-full"
                 priority={true}
-                sizes="64px"
+                sizes="56px"
                 quality={85}
               />
             </div>
@@ -313,7 +336,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
         </div>
 
         {/* Lado derecho - Formulario */}
-        <div className="bg-white p-5 sm:p-6 md:p-8 lg:p-10 w-full md:w-1/2">
+        <div className="bg-white p-5 sm:p-6 md:p-6 lg:p-8 w-full md:w-1/2">
           {/* Texto informativo solo visible en móviles */}
           <div className="block md:hidden mb-3 text-center">
             <p className="text-gray-600 text-sm font-bold px-6">
@@ -321,10 +344,11 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4 md:space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-2 sm:space-y-3">
+            {/* Primera fila: Nombre y Teléfono */}
             {/* Nombre y Apellido */}
             <div className="group">
-              <label htmlFor="name" className="block text-xs sm:text-sm font-medium text-gray-700 mb-0.5 sm:mb-1">
+              <label htmlFor="name" className="block text-xs font-medium text-gray-700 mb-0.5">
                 Nombre y Apellido
               </label>
               <input
@@ -332,7 +356,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                 id="name"
                 name="name"
                 placeholder="Pedro Argento"
-                className={`w-full px-3 py-2 sm:px-4 sm:py-2.5 rounded-md border transition-all text-xs sm:text-sm ${
+                className={`w-full px-3 py-1.5 sm:py-2 rounded-md border transition-all text-xs sm:text-sm ${
                   validationErrors.name
                     ? "border-red-500 focus:ring-red-500 focus:border-red-500"
                     : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
@@ -344,7 +368,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
 
             {/* Teléfono */}
             <div className="group">
-              <label htmlFor="phone" className="block text-xs sm:text-sm font-medium text-gray-700 mb-0.5 sm:mb-1">
+              <label htmlFor="phone" className="block text-xs font-medium text-gray-700 mb-0.5">
                 Teléfono
               </label>
               <input
@@ -352,7 +376,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                 id="phone"
                 name="phone"
                 placeholder="Ej: +54 9 11 1234-5678"
-                className={`w-full px-3 py-2 sm:px-4 sm:py-2.5 rounded-md border transition-all text-xs sm:text-sm ${
+                className={`w-full px-3 py-1.5 sm:py-2 rounded-md border transition-all text-xs sm:text-sm ${
                   validationErrors.phone
                     ? "border-red-500 focus:ring-red-500 focus:border-red-500"
                     : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
@@ -364,7 +388,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
 
             {/* Email */}
             <div className="group">
-              <label htmlFor="email" className="block text-xs sm:text-sm font-medium text-gray-700 mb-0.5 sm:mb-1">
+              <label htmlFor="email" className="block text-xs font-medium text-gray-700 mb-0.5">
                 Email
               </label>
               <input
@@ -372,7 +396,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                 id="email"
                 name="email"
                 placeholder="tu@email.com"
-                className={`w-full px-3 py-2 sm:px-4 sm:py-2.5 rounded-md border transition-all text-xs sm:text-sm ${
+                className={`w-full px-3 py-1.5 sm:py-2 rounded-md border transition-all text-xs sm:text-sm ${
                   validationErrors.email
                     ? "border-red-500 focus:ring-red-500 focus:border-red-500"
                     : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
@@ -384,13 +408,13 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
 
             {/* Tipo de Local */}
             <div className="group">
-              <label htmlFor="localType" className="block text-xs sm:text-sm font-medium text-gray-700 mb-0.5 sm:mb-1">
+              <label htmlFor="localType" className="block text-xs font-medium text-gray-700 mb-0.5">
                 ¿Tenés local?
               </label>
               <select
                 id="localType"
                 name="localType"
-                className={`w-full px-3 py-2 sm:px-4 sm:py-2.5 rounded-md border transition-all bg-white h-[38px] sm:h-[45px] text-xs sm:text-sm ${
+                className={`w-full px-3 py-1.5 sm:py-2 rounded-md border transition-all bg-white h-[32px] sm:h-[38px] text-xs sm:text-sm ${
                   validationErrors.localType
                     ? "border-red-500 focus:ring-red-500 focus:border-red-500"
                     : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
@@ -409,9 +433,9 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
               </select>
             </div>
 
-            {/* Empresa - MOVIDO DESPUÉS DE TIPO DE LOCAL Y RENOMBRADO */}
+            {/* Empresa */}
             <div className="group">
-              <label htmlFor="company" className="block text-xs sm:text-sm font-medium text-gray-700 mb-0.5 sm:mb-1">
+              <label htmlFor="company" className="block text-xs font-medium text-gray-700 mb-0.5">
                 ¿Cómo se llama tu negocio?
               </label>
               <input
@@ -419,25 +443,25 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                 id="company"
                 name="company"
                 placeholder="JPH Electro Hogar"
-                className="w-full px-3 py-2 sm:px-4 sm:py-2.5 rounded-md border border-gray-300 focus:ring-redfutura-blue focus:border-transparent focus:outline-none focus:ring-2 transition-all text-xs sm:text-sm"
+                className="w-full px-3 py-1.5 sm:py-2 rounded-md border border-gray-300 focus:ring-redfutura-blue focus:border-transparent focus:outline-none focus:ring-2 transition-all text-xs sm:text-sm"
                 value={formData.company}
                 onChange={handleChange}
               />
             </div>
 
-            {/* Fecha y Hora para llamado - TEXTO CAMBIADO */}
+            {/* Fecha y Hora para llamado - SOLO ESTE EN 2 COLUMNAS */}
             <div className="group">
-              <label htmlFor="callDate" className="block text-xs sm:text-sm font-medium text-gray-700 mb-0.5 sm:mb-1">
+              <label htmlFor="callDate" className="block text-xs font-medium text-gray-700 mb-0.5">
                 ¿Cuándo te queda mejor para un llamado?
               </label>
-              <div className="grid grid-cols-2 gap-2 sm:gap-3 md:gap-4">
+              <div className="grid grid-cols-2 gap-2 sm:gap-3">
                 <div className="min-w-0">
                   <input
                     type="date"
                     id="callDate"
                     name="callDate"
                     placeholder="Fecha"
-                    className={`w-full px-2 py-2 sm:px-3 sm:py-2.5 rounded-md border transition-all h-[38px] sm:h-[45px] bg-white text-xs sm:text-sm ${
+                    className={`w-full px-2 py-1.5 sm:py-2 rounded-md border transition-all h-[32px] sm:h-[38px] bg-white text-xs sm:text-sm ${
                       validationErrors.callDate
                         ? "border-red-500 focus:ring-red-500 focus:border-red-500"
                         : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
@@ -446,13 +470,21 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                     onChange={handleChange}
                     min={today}
                     max={maxDateStr}
+                    onInput={(e) => {
+                      const target = e.target as HTMLInputElement
+                      if (target.value && !isValidDate(target.value)) {
+                        target.setCustomValidity("Por favor selecciona un día de lunes a viernes")
+                      } else {
+                        target.setCustomValidity("")
+                      }
+                    }}
                   />
                 </div>
                 <div className="min-w-0">
                   <select
                     id="callTime"
                     name="callTime"
-                    className="w-full px-2 py-2 sm:px-3 sm:py-2.5 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-redfutura-blue focus:border-transparent transition-all bg-white h-[38px] sm:h-[45px] text-xs sm:text-sm"
+                    className="w-full px-2 py-1.5 sm:py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-redfutura-blue focus:border-transparent transition-all bg-white h-[32px] sm:h-[38px] text-xs sm:text-sm"
                     value={formData.callTime}
                     onChange={handleChange}
                   >
@@ -469,22 +501,38 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
               </div>
             </div>
 
+            {/* Campo de mensaje */}
+            <div className="group">
+              <label htmlFor="mensaje" className="block text-xs font-medium text-gray-700 mb-0.5">
+                Mensaje (opcional)
+              </label>
+              <textarea
+                id="mensaje"
+                name="mensaje"
+                placeholder="Contanos más detalles sobre tu consulta..."
+                rows={2}
+                className="w-full px-3 py-1.5 sm:py-2 rounded-md border border-gray-300 focus:ring-redfutura-blue focus:border-transparent focus:outline-none focus:ring-2 transition-all text-xs sm:text-sm resize-none"
+                value={formData.mensaje}
+                onChange={handleChange}
+              />
+            </div>
+
             {submitError && (
-              <div className="bg-red-50 border border-red-200 rounded-md p-2 sm:p-4">
-                <p className="text-red-700 text-xs sm:text-sm">{submitError}</p>
+              <div className="bg-red-50 border border-red-200 rounded-md p-2">
+                <p className="text-red-700 text-xs">{submitError}</p>
               </div>
             )}
 
-            <div className="pt-2 sm:pt-4">
+            <div className="pt-2">
               <button
                 type="submit"
-                className="w-full bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium py-2 sm:py-3 px-6 sm:px-8 rounded-md shadow-sm hover:shadow-lg transition-all duration-150 disabled:opacity-70 text-sm"
+                className="w-full bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium py-2 px-6 rounded-md shadow-sm hover:shadow-lg transition-all duration-150 disabled:opacity-70 text-sm"
                 disabled={isSubmitting}
               >
                 {isSubmitting ? (
                   <div className="flex items-center justify-center">
                     <svg
-                      className="animate-spin -ml-1 mr-2 h-3 w-3 sm:h-4 sm:w-4 text-white"
+                      className="animate-spin -ml-1 mr-2 h-3 w-3 text-white"
                       xmlns="http://www.w3.org/2000/svg"
                       fill="none"
                       viewBox="0 0 24 24"
@@ -512,7 +560,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
             </div>
 
             {/* TEXTO CAMBIADO */}
-            <p className="text-[9px] sm:text-[10px] text-gray-500 text-center mt-1 sm:mt-4 px-2">
+            <p className="text-[9px] text-gray-500 text-center mt-1 px-2">
               Al hacer click acepto recibir comunicaciones
             </p>
           </form>
