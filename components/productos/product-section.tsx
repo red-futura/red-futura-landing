@@ -189,11 +189,13 @@ export default function ProductSection({ title, description, products = [], sect
                           {product.name}
                         </h3>
 
-                        {product.description && (
-                          <p className="text-gray-600 text-xs sm:text-sm mb-3 line-clamp-2 flex-grow">
-                            {product.description}
-                          </p>
-                        )}
+                        <div className="min-h-[2.5rem] sm:min-h-[3rem] mb-3">
+                          {product.description ? (
+                            <p className="text-gray-600 text-xs sm:text-sm line-clamp-2">{product.description}</p>
+                          ) : (
+                            <div className="h-full"></div>
+                          )}
+                        </div>
 
                         <div className="mt-auto">
                           <button
