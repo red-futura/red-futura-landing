@@ -185,7 +185,7 @@ export default function ProductSection({ title, description, products = [], sect
                         <span className="text-xs text-gray-500 uppercase tracking-wider font-medium">
                           {product.brand}
                         </span>
-                        <h3 className="font-medium text-redfutura-blue mb-2 text-sm sm:text-base line-clamp-2 h-10 sm:h-12">
+                        <h3 className="font-medium text-redfutura-blue mb-2 text-sm sm:text-base line-clamp-1 overflow-hidden text-ellipsis whitespace-nowrap">
                           {product.name}
                         </h3>
 
@@ -198,7 +198,7 @@ export default function ProductSection({ title, description, products = [], sect
                         <div className="mt-auto">
                           <button
                             onClick={handleContactClick}
-                            className="bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium py-1.5 sm:py-2 px-3 !rounded-md shadow-sm hover:shadow-lg transition-all duration-300 w-full text-center text-xs sm:text-sm"
+                            className="bg-gray-100 hover:bg-gray-200 text-redfutura-blue font-medium py-1.5 px-3 !rounded-md border border-gray-200 transition-all duration-300 w-full text-center text-xs"
                           >
                             Consultar
                           </button>

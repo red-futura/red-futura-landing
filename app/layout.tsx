@@ -1,6 +1,6 @@
 import type React from "react"
 import type { Metadata } from "next"
-import ClientLayout from "./clientLayout"
+import ClientLayout from "./client-layout"
 
 export const metadata: Metadata = {
   title: "Red Futura | Grupo de Compras | Argentina",
@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     "Red Futura es un grupo de compras de comercio de electrónica, muebles y artículos para el hogar que une a más de 140 comercios en Argentina, ofreciendo mejores precios y condiciones comerciales.",
   keywords:
     "red de compras, grupo de compras, artículos para el hogar, electrodomésticos, muebles, tecnología, mayorista, proveedores, Argentina",
-    generator: 'v0.dev'
+  generator: "v0.dev",
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
