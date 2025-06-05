@@ -89,6 +89,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
   const [submitError, setSubmitError] = useState("")
   const [validationErrors, setValidationErrors] = useState<Record<string, boolean>>({})
   const { trackFormSubmit } = useAnalytics()
+  const [isMessageExpanded, setIsMessageExpanded] = useState(false)
 
   // Auto-cerrar el mensaje de éxito después de 5 segundos
   useEffect(() => {
@@ -336,10 +337,10 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
         </div>
 
         {/* Lado derecho - Formulario */}
-        <div className="bg-white p-5 sm:p-6 md:p-6 lg:p-8 w-full md:w-1/2">
+        <div className="bg-redfutura-blue md:bg-white p-5 sm:p-6 md:p-6 lg:p-8 w-full md:w-1/2">
           {/* Texto informativo solo visible en móviles */}
           <div className="block md:hidden mb-3 text-center">
-            <p className="text-gray-600 text-sm font-bold px-6">
+            <p className="text-white md:text-gray-600 text-sm font-bold px-6">
               Dejanos tus datos y a la brevedad nos comunicamos con vos
             </p>
           </div>
@@ -348,7 +349,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
             {/* Primera fila: Nombre y Teléfono */}
             {/* Nombre y Apellido */}
             <div className="group">
-              <label htmlFor="name" className="block text-xs font-medium text-gray-700 mb-0.5">
+              <label htmlFor="name" className="block text-xs font-medium text-white md:text-gray-700 mb-0.5">
                 Nombre y Apellido
               </label>
               <input
@@ -356,7 +357,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                 id="name"
                 name="name"
                 placeholder="Pedro Argento"
-                className={`w-full px-3 py-1.5 sm:py-2 rounded-md border transition-all text-xs sm:text-sm ${
+                className={`w-full px-3 py-2 sm:py-2.5 rounded-md border transition-all text-xs sm:text-sm ${
                   validationErrors.name
                     ? "border-red-500 focus:ring-red-500 focus:border-red-500"
                     : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
@@ -368,7 +369,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
 
             {/* Teléfono */}
             <div className="group">
-              <label htmlFor="phone" className="block text-xs font-medium text-gray-700 mb-0.5">
+              <label htmlFor="phone" className="block text-xs font-medium text-white md:text-gray-700 mb-0.5">
                 Teléfono
               </label>
               <input
@@ -376,7 +377,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                 id="phone"
                 name="phone"
                 placeholder="Ej: +54 9 11 1234-5678"
-                className={`w-full px-3 py-1.5 sm:py-2 rounded-md border transition-all text-xs sm:text-sm ${
+                className={`w-full px-3 py-2 sm:py-2.5 rounded-md border transition-all text-xs sm:text-sm ${
                   validationErrors.phone
                     ? "border-red-500 focus:ring-red-500 focus:border-red-500"
                     : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
@@ -388,7 +389,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
 
             {/* Email */}
             <div className="group">
-              <label htmlFor="email" className="block text-xs font-medium text-gray-700 mb-0.5">
+              <label htmlFor="email" className="block text-xs font-medium text-white md:text-gray-700 mb-0.5">
                 Email
               </label>
               <input
@@ -396,7 +397,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                 id="email"
                 name="email"
                 placeholder="tu@email.com"
-                className={`w-full px-3 py-1.5 sm:py-2 rounded-md border transition-all text-xs sm:text-sm ${
+                className={`w-full px-3 py-2 sm:py-2.5 rounded-md border transition-all text-xs sm:text-sm ${
                   validationErrors.email
                     ? "border-red-500 focus:ring-red-500 focus:border-red-500"
                     : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
@@ -408,13 +409,13 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
 
             {/* Tipo de Local */}
             <div className="group">
-              <label htmlFor="localType" className="block text-xs font-medium text-gray-700 mb-0.5">
+              <label htmlFor="localType" className="block text-xs font-medium text-white md:text-gray-700 mb-0.5">
                 ¿Tenés local?
               </label>
               <select
                 id="localType"
                 name="localType"
-                className={`w-full px-3 py-1.5 sm:py-2 rounded-md border transition-all bg-white h-[32px] sm:h-[38px] text-xs sm:text-sm ${
+                className={`w-full px-3 py-2 sm:py-2.5 rounded-md border transition-all bg-white h-[40px] sm:h-[47px] text-xs sm:text-sm ${
                   validationErrors.localType
                     ? "border-red-500 focus:ring-red-500 focus:border-red-500"
                     : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
@@ -435,7 +436,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
 
             {/* Empresa */}
             <div className="group">
-              <label htmlFor="company" className="block text-xs font-medium text-gray-700 mb-0.5">
+              <label htmlFor="company" className="block text-xs font-medium text-white md:text-gray-700 mb-0.5">
                 ¿Cómo se llama tu negocio?
               </label>
               <input
@@ -443,7 +444,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                 id="company"
                 name="company"
                 placeholder="JPH Electro Hogar"
-                className="w-full px-3 py-1.5 sm:py-2 rounded-md border border-gray-300 focus:ring-redfutura-blue focus:border-transparent focus:outline-none focus:ring-2 transition-all text-xs sm:text-sm"
+                className="w-full px-3 py-2 sm:py-2.5 rounded-md border border-gray-300 focus:ring-redfutura-blue focus:border-transparent focus:outline-none focus:ring-2 transition-all text-xs sm:text-sm"
                 value={formData.company}
                 onChange={handleChange}
               />
@@ -451,7 +452,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
 
             {/* Fecha y Hora para llamado - SOLO ESTE EN 2 COLUMNAS */}
             <div className="group">
-              <label htmlFor="callDate" className="block text-xs font-medium text-gray-700 mb-0.5">
+              <label htmlFor="callDate" className="block text-xs font-medium text-white md:text-gray-700 mb-0.5">
                 ¿Cuándo te queda mejor para un llamado?
               </label>
               <div className="grid grid-cols-2 gap-2 sm:gap-3">
@@ -461,7 +462,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                     id="callDate"
                     name="callDate"
                     placeholder="Fecha"
-                    className={`w-full px-2 py-1.5 sm:py-2 rounded-md border transition-all h-[32px] sm:h-[38px] bg-white text-xs sm:text-sm ${
+                    className={`w-full px-2 py-2 sm:py-2.5 rounded-md border transition-all h-[40px] sm:h-[47px] bg-white text-xs sm:text-sm ${
                       validationErrors.callDate
                         ? "border-red-500 focus:ring-red-500 focus:border-red-500"
                         : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
@@ -484,7 +485,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                   <select
                     id="callTime"
                     name="callTime"
-                    className="w-full px-2 py-1.5 sm:py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-redfutura-blue focus:border-transparent transition-all bg-white h-[32px] sm:h-[38px] text-xs sm:text-sm"
+                    className="w-full px-2 py-2 sm:py-2.5 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-redfutura-blue focus:border-transparent transition-all bg-white h-[40px] sm:h-[47px] text-xs sm:text-sm"
                     value={formData.callTime}
                     onChange={handleChange}
                   >
@@ -501,20 +502,26 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
               </div>
             </div>
 
-            {/* Campo de mensaje */}
+            {/* Campo de mensaje expandible */}
             <div className="group">
-              <label htmlFor="mensaje" className="block text-xs font-medium text-gray-700 mb-0.5">
-                Mensaje (opcional)
-              </label>
-              <textarea
-                id="mensaje"
-                name="mensaje"
-                placeholder="Contanos más detalles sobre tu consulta..."
-                rows={2}
-                className="w-full px-3 py-1.5 sm:py-2 rounded-md border border-gray-300 focus:ring-redfutura-blue focus:border-transparent focus:outline-none focus:ring-2 transition-all text-xs sm:text-sm resize-none"
-                value={formData.mensaje}
-                onChange={handleChange}
-              />
+              <button
+                type="button"
+                onClick={() => setIsMessageExpanded(!isMessageExpanded)}
+                className="w-full text-left block text-xs font-medium text-white md:text-gray-700 mb-0.5 hover:text-gray-300 md:hover:text-gray-900 transition-colors"
+              >
+                {isMessageExpanded ? "▼ Mensaje (opcional)" : "▶ Agregar mensaje (opcional)"}
+              </button>
+              {isMessageExpanded && (
+                <textarea
+                  id="mensaje"
+                  name="mensaje"
+                  placeholder="Contanos más detalles sobre tu consulta..."
+                  rows={2}
+                  className="w-full px-3 py-2 sm:py-2.5 rounded-md border border-gray-300 focus:ring-redfutura-blue focus:border-transparent focus:outline-none focus:ring-2 transition-all text-xs sm:text-sm resize-none"
+                  value={formData.mensaje}
+                  onChange={handleChange}
+                />
+              )}
             </div>
 
             {submitError && (
