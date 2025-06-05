@@ -4,7 +4,7 @@ import type React from "react"
 
 import { useState, useRef, useEffect } from "react"
 import Image from "next/image"
-import { ChevronLeft, ChevronRight } from "lucide-react"
+import { ChevronLeft, ChevronRight, ArrowUp } from "lucide-react"
 import { useContactModal } from "@/contexts/contact-modal-context"
 import { useAnalytics } from "@/hooks/use-analytics"
 
@@ -124,10 +124,24 @@ export default function ProductSection({ title, description, products = [], sect
     }
   }
 
+  const scrollToTop = () => {
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    })
+  }
+
   return (
     <section id={sectionId} className="py-8 border-t border-gray-200 w-full">
-      <div className="content-container mb-6">
+      <div className="content-container mb-6 flex justify-between items-center">
         <h2 className="text-2xl md:text-3xl font-bold text-redfutura-blue">{title}</h2>
+        <button
+          onClick={scrollToTop}
+          className="bg-gray-100 hover:bg-gray-200 text-redfutura-blue p-2 rounded-full transition-all"
+          aria-label="Volver arriba"
+        >
+          <ArrowUp className="h-4 w-4" />
+        </button>
       </div>
 
       <div className="w-full relative">
