@@ -24,8 +24,10 @@ export default function Hero() {
 
   const handleContactClick = (e) => {
     e.preventDefault()
-    eventsService.trackCTAClick("hero_main", "hero_section")
-    eventsService.trackContactModalOpen("hero_main_hero_section")
+    if (typeof window !== "undefined") {
+      eventsService.trackCTAClick("hero_main", "hero_section")
+      eventsService.trackContactModalOpen("hero_main_hero_section")
+    }
     openModal()
   }
 
@@ -35,6 +37,8 @@ export default function Hero() {
 
   // Efecto para detectar tamaño de pantalla y medir el ancho del CTA
   useEffect(() => {
+    if (typeof window === "undefined") return
+
     const handleResize = () => {
       const smallScreen = window.innerWidth < 640
       const verySmallScreen = window.innerWidth < 360

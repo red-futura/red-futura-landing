@@ -23,19 +23,27 @@ export function useAnalytics() {
   }, [])
 
   const trackCTAClick = (ctaType: string, location: string, additionalData?: Record<string, any>) => {
-    eventsService.trackCTAClick(ctaType, location, additionalData)
+    if (typeof window !== "undefined") {
+      eventsService.trackCTAClick(ctaType, location, additionalData)
+    }
   }
 
   const trackEvent = (eventName: string, parameters?: Record<string, any>) => {
-    eventsService.trackEvent(eventName, parameters)
+    if (typeof window !== "undefined") {
+      eventsService.trackEvent(eventName, parameters)
+    }
   }
 
   const trackFormSubmit = (formType: string, additionalData?: Record<string, any>) => {
-    eventsService.trackFormSubmit(formType, additionalData)
+    if (typeof window !== "undefined") {
+      eventsService.trackFormSubmit(formType, additionalData)
+    }
   }
 
   const trackPageView = (pageName: string, additionalData?: Record<string, any>) => {
-    eventsService.trackPageView(pageName, additionalData)
+    if (typeof window !== "undefined") {
+      eventsService.trackPageView(pageName, additionalData)
+    }
   }
 
   return {
@@ -52,6 +60,6 @@ export function useAnalytics() {
     tags: tagsService,
 
     // Estado útil
-    isReady: tagsService.isGoogleAnalyticsLoaded(),
+    isReady: typeof window !== "undefined" ? tagsService.isGoogleAnalyticsLoaded() : false,
   }
 }

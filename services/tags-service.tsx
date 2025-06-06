@@ -20,7 +20,8 @@ class TagsService {
   }
 
   isGoogleAnalyticsLoaded(): boolean {
-    return this.isLoaded && typeof window !== "undefined" && !!window.gtag
+    if (typeof window === "undefined") return false
+    return this.isLoaded && !!window.gtag
   }
 
   private handleLoad = () => {
