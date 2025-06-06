@@ -1,5 +1,5 @@
 import Papa from "papaparse"
-import { convertGoogleDriveUrl } from "@/utils/image-utils"
+import { convertGoogleDriveUrl } from "@/utils/image"
 
 // Interfaces for product data types
 export interface Product {

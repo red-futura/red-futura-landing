@@ -3,6 +3,7 @@
 import { useState } from "react"
 import Image from "next/image"
 import { cn } from "@/lib/utils"
+import { processImageUrl, generatePlaceholderUrl } from "@/utils/image"
 
 interface OptimizedImageProps {
   src: string
@@ -46,17 +47,8 @@ export default function OptimizedImage({
     .substring(0, 2)
     .toUpperCase()
 
-  // Procesar la URL de la imagen
-  let imageSrc = src
-
-  // Si es una URL externa que contiene v0.blob.com, reemplazarla con un placeholder
-  if (src.includes("v0.blob.com")) {
-    imageSrc = `/placeholder.svg?height=${height || 300}&width=${width || 300}&query=${encodeURIComponent(alt)}`
-  }
-  // Si no es una URL absoluta (http/https) ni comienza con /, añadir /
-  else if (!src.startsWith("http") && !src.startsWith("/")) {
-    imageSrc = `/${src}`
-  }
+  // Procesar la URL de la imagen usando la utilidad unificada
+  const imageSrc = processImageUrl(src, alt)
 
   const handleImageLoad = () => {
     setIsLoaded(true)
@@ -69,7 +61,7 @@ export default function OptimizedImage({
   }
 
   // Determinar la imagen de respaldo en caso de error
-  const fallbackImage = `/placeholder.svg?height=${height || 300}&width=${width || 300}&query=${encodeURIComponent(alt)}`
+  const fallbackImage = generatePlaceholderUrl(alt, width || 300, height || 300)
 
   return (
     <div className={cn("relative overflow-hidden", containerClassName)}>

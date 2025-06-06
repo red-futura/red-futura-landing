@@ -3,35 +3,7 @@
 import { useEffect, useState, useCallback } from "react"
 import Image from "next/image"
 import { ProvidersService, type Provider } from "@/services/providers-service"
-
-// Función para convertir URLs de Google Drive a un formato más confiable
-function getProperGoogleDriveUrl(url: string): string {
-  try {
-    if (!url || typeof url !== "string" || !url.includes("http")) {
-      return "/proveedores/generic-logo-placeholder.png"
-    }
-
-    if (url.includes("drive.google.com/uc?export=view&id=")) {
-      const id = url.split("id=")[1].split("&")[0]
-      return `https://drive.google.com/thumbnail?id=${id}&sz=w1000`
-    }
-
-    if (url.includes("drive.google.com/file/d/")) {
-      const id = url.split("/file/d/")[1].split("/")[0]
-      return `https://drive.google.com/thumbnail?id=${id}&sz=w1000`
-    }
-
-    if (url.includes("drive.google.com/open?id=")) {
-      const id = url.split("id=")[1].split("&")[0]
-      return `https://drive.google.com/thumbnail?id=${id}&sz=w1000`
-    }
-
-    return url
-  } catch (error) {
-    console.error("Error al procesar URL de Google Drive:", error)
-    return "/proveedores/generic-logo-placeholder.png"
-  }
-}
+import { convertGoogleDriveUrl, isValidUrl } from "@/utils/image"
 
 export default function Providers() {
   const [providers, setProviders] = useState<Provider[]>([])
@@ -51,7 +23,7 @@ export default function Providers() {
           console.log(`Proveedor ${provider.id} - ${provider.name}: Logo URL = ${provider.logo}`)
 
           if (provider.logo && provider.logo.includes("drive.google.com")) {
-            const convertedUrl = getProperGoogleDriveUrl(provider.logo)
+            const convertedUrl = convertGoogleDriveUrl(provider.logo)
             console.log(`URL convertida: ${convertedUrl}`)
           }
         })
@@ -78,15 +50,6 @@ export default function Providers() {
     setImageLoaded((prev) => ({ ...prev, [providerId]: true }))
   }, [])
 
-  const isValidUrl = (url: string): boolean => {
-    try {
-      new URL(url)
-      return true
-    } catch (e) {
-      return false
-    }
-  }
-
   return (
     <div className="content-container bg-white rounded-lg p-6 shadow-md">
       {loading ? (
@@ -104,7 +67,7 @@ export default function Providers() {
 
             if (provider.logo && isValidUrl(provider.logo)) {
               if (provider.logo.includes("drive.google.com")) {
-                logoUrl = getProperGoogleDriveUrl(provider.logo)
+                logoUrl = convertGoogleDriveUrl(provider.logo)
               } else {
                 logoUrl = provider.logo
               }
