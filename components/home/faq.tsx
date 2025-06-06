@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react"
 import { ChevronDown } from "lucide-react"
 import { useContactModal } from "@/contexts/contact-modal-context"
 import { useAnalytics } from "@/hooks/use-analytics"
+import TrackedCTAButton from "@/services/tracked-cta-button"
 
 // Tipo para los datos de FAQ
 interface FAQItem {
@@ -211,12 +212,13 @@ export default function FAQ() {
                 : {}
             }
           >
-            <button
-              onClick={handleCTAClick}
+            <TrackedCTAButton
+              ctaType="home_section"
+              location="home_page"
               className="bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium py-3 px-6 rounded-md shadow-sm hover:shadow-lg transition-all duration-150"
             >
               Tengo otra pregunta
-            </button>
+            </TrackedCTAButton>
           </div>
         </div>
       </div>

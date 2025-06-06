@@ -2,7 +2,7 @@
 
 import { useEffect, lazy, Suspense } from "react"
 import { useContactModal } from "@/contexts/contact-modal-context"
-import TrackedCTAButton from "@/components/shared/tracked-cta-button"
+import TrackedCTAButton from "@/services/tracked-cta-button"
 
 // Importar Providers con lazy loading
 const Providers = lazy(() => import("@/components/proveedores/providers"))

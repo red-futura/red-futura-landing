@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react"
 import { useContactModal } from "@/contexts/contact-modal-context"
 import OptimizedImage from "@/components/shared/optimized-image"
 import { useAnalytics } from "@/hooks/use-analytics"
+import TrackedCTAButton from "@/services/tracked-cta-button"
 
 const testimonials = [
   {
@@ -357,13 +358,14 @@ export default function Testimonials() {
             showControls ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
           }`}
         >
-          <button
-            onClick={handleCTAClick}
+          <TrackedCTAButton
+            ctaType="home_section"
+            location="home_page"
             className="bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium py-3 px-8 rounded-md shadow-sm hover:shadow-lg transition-shadow duration-300"
             aria-label="Quiero sumarme a la red"
           >
             Quiero sumarme a la red
-          </button>
+          </TrackedCTAButton>
         </div>
       </div>
     </section>

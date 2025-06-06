@@ -3,6 +3,7 @@ import { Users, ShoppingBag, HeadphonesIcon } from "lucide-react"
 import { useContactModal } from "@/contexts/contact-modal-context"
 import { useEffect, useState, useRef } from "react"
 import { useAnalytics } from "@/hooks/use-analytics"
+import TrackedCTAButton from "@/services/tracked-cta-button"
 
 export default function Features() {
   const { openModal } = useContactModal()
@@ -148,21 +149,15 @@ export default function Features() {
               />
             </p>
             <div className="text-center mt-auto pt-3">
-              <button
-                onClick={handleCompraGrupoClick}
+              <TrackedCTAButton
+                ctaType="home_section"
+                location="home_page"
+                variant="link"
+                showChevron="always"
                 className="text-redfutura-red hover:text-redfutura-red-dark transition-colors duration-150 text-sm font-semibold flex items-center justify-center mx-auto border-b border-transparent hover:border-redfutura-red group"
               >
                 Compra en grupo
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-4 w-4 ml-1 transform transition-transform group-hover:translate-x-1"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                </svg>
-              </button>
+              </TrackedCTAButton>
             </div>
           </div>
 
@@ -202,21 +197,15 @@ export default function Features() {
               />
             </p>
             <div className="text-center mt-auto pt-3">
-              <button
-                onClick={handleCompraGarantiaClick}
+              <TrackedCTAButton
+                ctaType="home_section"
+                location="home_page"
+                variant="link"
+                showChevron="always"
                 className="text-redfutura-red hover:text-redfutura-red-dark transition-colors duration-150 text-sm font-semibold flex items-center justify-center mx-auto border-b border-transparent hover:border-redfutura-red group"
               >
                 Compra con garantía
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-4 w-4 ml-1 transform transition-transform group-hover:translate-x-1"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                </svg>
-              </button>
+              </TrackedCTAButton>
             </div>
           </div>
 
@@ -252,21 +241,15 @@ export default function Features() {
               />
             </p>
             <div className="text-center mt-auto pt-3">
-              <button
-                onClick={handleAsesoramientoClick}
+              <TrackedCTAButton
+                ctaType="home_section"
+                location="home_page"
+                variant="link"
+                showChevron="always"
                 className="text-redfutura-red hover:text-redfutura-red-dark transition-colors duration-150 text-sm font-semibold flex items-center justify-center mx-auto border-b border-transparent hover:border-redfutura-red group"
               >
                 Recibe asesoramiento
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-4 w-4 ml-1 transform transition-transform group-hover:translate-x-1"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                </svg>
-              </button>
+              </TrackedCTAButton>
             </div>
           </div>
         </div>

@@ -7,6 +7,7 @@ import Image from "next/image"
 import { ChevronLeft, ChevronRight, ArrowUp } from "lucide-react"
 import { useContactModal } from "@/contexts/contact-modal-context"
 import { useAnalytics } from "@/hooks/use-analytics"
+import TrackedCTAButton from "@/services/tracked-cta-button"
 
 // Definición de tipos
 interface Product {
@@ -218,12 +219,15 @@ export default function ProductSection({ title, description, products = [], sect
                         </div>
 
                         <div className="mt-auto">
-                          <button
-                            onClick={handleContactClick}
+                          <TrackedCTAButton
+                            ctaType="product_consultar"
+                            location="productos_section"
+                            variant="link"
+                            showChevron="never"
                             className="bg-gray-100 hover:bg-gray-200 text-redfutura-blue font-medium py-1.5 px-3 !rounded-md border border-gray-200 transition-all duration-300 w-full text-center text-xs"
                           >
                             Consultar
-                          </button>
+                          </TrackedCTAButton>
                         </div>
                       </div>
                     </div>

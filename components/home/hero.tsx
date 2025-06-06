@@ -1,14 +1,16 @@
 "use client"
 
-import Image from "next/image"
+import { useState, useEffect, useRef } from "react"
 import { useContactModal } from "@/contexts/contact-modal-context"
+import { useAnalytics } from "@/hooks/use-analytics"
+import Image from "next/image"
 import ValueCard from "@/components/shared/value-card"
 import { Ship, DollarSign, Globe, Users } from "lucide-react"
-import { useRef, useEffect, useState } from "react"
-import { useAnalytics } from "@/hooks/use-analytics"
 
 export default function Hero() {
   const { openModal } = useContactModal()
+  const { trackCTAClick } = useAnalytics()
+  const [showContent, setShowContent] = useState(false)
   const ctaRef = useRef<HTMLAnchorElement>(null)
   const [isSmallScreen, setIsSmallScreen] = useState<boolean>(false)
   const [isVerySmallScreen, setIsVerySmallScreen] = useState<boolean>(false)
@@ -21,8 +23,6 @@ export default function Hero() {
   const [showCard2, setShowCard2] = useState(false)
   const [showCard3, setShowCard3] = useState(false)
   const [showCard4, setShowCard4] = useState(false)
-
-  const { trackCTAClick } = useAnalytics()
 
   const handleContactClick = (e) => {
     e.preventDefault()

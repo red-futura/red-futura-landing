@@ -4,6 +4,7 @@ import { UserPlus, Search, ShieldCheck, Phone } from "lucide-react"
 import { useContactModal } from "@/contexts/contact-modal-context"
 import { useEffect, useState, useRef } from "react"
 import { useAnalytics } from "@/hooks/use-analytics"
+import TrackedCTAButton from "@/services/tracked-cta-button"
 
 export default function HowItWorks() {
   const { openModal } = useContactModal()
@@ -242,12 +243,13 @@ export default function HowItWorks() {
               showCTA ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4px"
             }`}
           >
-            <button
-              onClick={handleCTAClick}
+            <TrackedCTAButton
+              ctaType="home_section"
+              location="home_page"
               className="bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium py-3 px-8 rounded-md shadow-sm hover:shadow-lg transition-shadow duration-300"
             >
               Quiero mejorar mis márgenes
-            </button>
+            </TrackedCTAButton>
           </div>
         </div>
       </div>

@@ -1,6 +1,8 @@
 import type React from "react"
 import type { Metadata } from "next"
 import ClientLayout from "./client-layout"
+import GoogleAnalytics from "@/services/google-analytics"
+import { Suspense } from "react"
 
 export const metadata: Metadata = {
   title: "Red Futura | Grupo de Compras | Argentina",
@@ -12,7 +14,14 @@ export const metadata: Metadata = {
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <ClientLayout children={children} />
+  return (
+    <>
+      <GoogleAnalytics />
+      <Suspense>
+        <ClientLayout children={children} />
+      </Suspense>
+    </>
+  )
 }
 
 

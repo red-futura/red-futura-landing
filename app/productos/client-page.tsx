@@ -5,7 +5,7 @@ import { ProductsService, type ProductCategory } from "@/services/products-servi
 import { useContactModal } from "@/contexts/contact-modal-context"
 import ProductCategories from "@/components/productos/product-categories"
 import ProductSection from "@/components/productos/product-section"
-import TrackedCTAButton from "@/components/shared/tracked-cta-button"
+import TrackedCTAButton from "@/services/tracked-cta-button"
 
 export default function ClientPage() {
   const [productCategories, setProductCategories] = useState<ProductCategory[]>([])
