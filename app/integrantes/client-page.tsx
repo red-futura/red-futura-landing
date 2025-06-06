@@ -2,7 +2,7 @@
 
 import { useEffect, lazy, Suspense } from "react"
 import { useContactModal } from "@/contexts/contact-modal-context"
-import { TrackedCTAButton } from "@/services/events-service"
+import TrackedCTAButton from "@/components/shared/tracked-cta-button"
 
 // Importar LocationMap con lazy loading
 const LocationMap = lazy(() => import("@/components/integrantes/location-map"))

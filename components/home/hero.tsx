@@ -1,11 +1,11 @@
 "use client"
 
 import Image from "next/image"
+import { useContactModal } from "@/contexts/contact-modal-context"
 import ValueCard from "@/components/shared/value-card"
 import { Ship, DollarSign, Globe, Users } from "lucide-react"
 import { useRef, useEffect, useState } from "react"
-import { eventsService } from "@/services/events-service"
-import { useContactModal } from "@/contexts/contact-modal-context"
+import { useAnalytics } from "@/hooks/use-analytics"
 
 export default function Hero() {
   const { openModal } = useContactModal()
@@ -22,12 +22,11 @@ export default function Hero() {
   const [showCard3, setShowCard3] = useState(false)
   const [showCard4, setShowCard4] = useState(false)
 
+  const { trackCTAClick } = useAnalytics()
+
   const handleContactClick = (e) => {
     e.preventDefault()
-    if (typeof window !== "undefined") {
-      eventsService.trackCTAClick("hero_main", "hero_section")
-      eventsService.trackContactModalOpen("hero_main_hero_section")
-    }
+    trackCTAClick("hero_main", "hero_section")
     openModal()
   }
 
@@ -37,8 +36,6 @@ export default function Hero() {
 
   // Efecto para detectar tamaño de pantalla y medir el ancho del CTA
   useEffect(() => {
-    if (typeof window === "undefined") return
-
     const handleResize = () => {
       const smallScreen = window.innerWidth < 640
       const verySmallScreen = window.innerWidth < 360

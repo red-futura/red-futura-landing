@@ -4,7 +4,7 @@ import type React from "react"
 
 import { useState, useRef, useEffect } from "react"
 import Image from "next/image"
-import { ChevronLeft, ChevronRight, ArrowUp } from "lucide-react"
+import { ChevronLeft, ChevronRight } from "lucide-react"
 import { useContactModal } from "@/contexts/contact-modal-context"
 import { useAnalytics } from "@/hooks/use-analytics"
 
@@ -124,24 +124,10 @@ export default function ProductSection({ title, description, products = [], sect
     }
   }
 
-  const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    })
-  }
-
   return (
     <section id={sectionId} className="py-8 border-t border-gray-200 w-full">
-      <div className="content-container mb-6 flex justify-between items-center">
+      <div className="content-container mb-6">
         <h2 className="text-2xl md:text-3xl font-bold text-redfutura-blue">{title}</h2>
-        <button
-          onClick={scrollToTop}
-          className="bg-gray-100 hover:bg-gray-200 text-redfutura-blue p-2 rounded-full transition-all"
-          aria-label="Volver arriba"
-        >
-          <ArrowUp className="h-4 w-4" />
-        </button>
       </div>
 
       <div className="w-full relative">
@@ -199,21 +185,15 @@ export default function ProductSection({ title, description, products = [], sect
                         <span className="text-xs text-gray-500 uppercase tracking-wider font-medium">
                           {product.brand}
                         </span>
+                        <h3 className="font-medium text-redfutura-blue mb-2 text-sm sm:text-base line-clamp-1 overflow-hidden text-ellipsis whitespace-nowrap">
+                          {product.name}
+                        </h3>
 
-                        {/* Título del producto con altura fija para 2 líneas en small screen */}
-                        <div className="h-8 sm:h-12 mb-2 flex items-start">
-                          <h3 className="font-medium text-redfutura-blue text-sm sm:text-base line-clamp-2 leading-tight">
-                            {product.name}
-                          </h3>
-                        </div>
-
-                        <div className="min-h-[2.5rem] sm:min-h-[3rem] mb-3">
-                          {product.description ? (
-                            <p className="text-gray-600 text-xs sm:text-sm line-clamp-2">{product.description}</p>
-                          ) : (
-                            <div className="h-full"></div>
-                          )}
-                        </div>
+                        {product.description && (
+                          <p className="text-gray-600 text-xs sm:text-sm mb-3 line-clamp-2 flex-grow">
+                            {product.description}
+                          </p>
+                        )}
 
                         <div className="mt-auto">
                           <button
