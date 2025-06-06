@@ -5,6 +5,7 @@ import { ChevronDown } from "lucide-react"
 import { useContactModal } from "@/contexts/contact-modal-context"
 import { useAnalytics } from "@/hooks/use-analytics"
 import TrackedCTAButton from "@/services/tracked-cta-button"
+import { getComerciosText } from "@/services/location-service"
 
 // Tipo para los datos de FAQ
 interface FAQItem {
@@ -18,8 +19,9 @@ const faqData: FAQItem[] = [
   {
     id: 1,
     question: "¿Cómo sumarme a Red Futura?",
-    answer:
-      "Es simple: completá el formulario en nuestra web, agendamos una llamada y te guiamos en todo el proceso. En pocos días estarás aprovechando todos los beneficios de nuestra red de más de 140 comercios en Argentina.",
+    answer: getComerciosText(
+      "Es simple: completá el formulario en nuestra web, agendamos una llamada y te guiamos en todo el proceso. En pocos días estarás aprovechando todos los beneficios de nuestra red de más de {count} comercios en Argentina.",
+    ),
   },
   {
     id: 2,
@@ -42,8 +44,9 @@ const faqData: FAQItem[] = [
   {
     id: 5,
     question: "¿Dónde opera Red Futura?",
-    answer:
-      "En todo el país, con más de 140 comercios en 20+ provincias y 250+ puntos de venta. Esta red nacional facilita la logística compartida, reduce costos de envío y mejora los tiempos de entrega para todos nuestros asociados.",
+    answer: getComerciosText(
+      "En todo el país, con más de {count} comercios en 20+ provincias y 250+ puntos de venta. Esta red nacional facilita la logística compartida, reduce costos de envío y mejora los tiempos de entrega para todos nuestros asociados.",
+    ),
   },
 ]
 

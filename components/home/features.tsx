@@ -4,6 +4,7 @@ import { useContactModal } from "@/contexts/contact-modal-context"
 import { useEffect, useState, useRef } from "react"
 import { useAnalytics } from "@/hooks/use-analytics"
 import TrackedCTAButton from "@/services/tracked-cta-button"
+import { getComerciosText } from "@/services/location-service"
 
 export default function Features() {
   const { openModal } = useContactModal()
@@ -139,7 +140,11 @@ export default function Features() {
               </div>
             </div>
             <h3 className="card-title text-center mb-4 h-auto flex items-center justify-center overflow-hidden">
-              <AnimatedText text="Junta fuerzas con más de 140 socios integrantes" isVisible={showCards} delay={50} />
+              <AnimatedText
+                text={getComerciosText("Junta fuerzas con más de {count} socios integrantes")}
+                isVisible={showCards}
+                delay={50}
+              />
             </h3>
             <p className="card-subtitle text-redfutura-blue-dark text-center mb-4 flex-grow overflow-hidden">
               <AnimatedText

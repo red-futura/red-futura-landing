@@ -117,7 +117,7 @@ export default function Hero() {
   // Texto único para todas las pantallas - ACTUALIZADO
   const titleText = "Somos una Red de Compras de electrónica, muebles y artículos para el hogar"
   const subtitleText =
-    "Mas de 110 comercios ya son parte, facilitando su acceso a proveedores, tanto nacionales como internacionales"
+    "Mas de 150 comercios ya son parte, facilitando su acceso a proveedores, tanto nacionales como internacionales"
 
   return (
     <section

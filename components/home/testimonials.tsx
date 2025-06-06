@@ -10,43 +10,43 @@ import TrackedCTAButton from "@/services/tracked-cta-button"
 const testimonials = [
   {
     id: 1,
-    name: "Juan Pérez",
-    position: "Dueño de Electrohogar",
+    name: "Ricardo Clerici",
+    position: "R Arenaza",
     content:
-      "Desde que nos unimos a Red Futura, nuestras ventas han aumentado un 30%. El poder de negociación colectivo nos ha permitido ofrecer mejores precios a nuestros clientes.",
-    image: "/confident-city-leader.png",
+      "Estoy super contento con el grupo. Vivo en un pueblo muy pequeño y la única forma de competir con las grandes cadenas es a través de la red. Jorge siempre se preocupa y me ayuda a conseguir nuevos proveedores!",
+    image: "/placeholder.svg?height=200&width=200&text=Ricardo+Clerici",
   },
   {
     id: 2,
-    name: "María González",
-    position: "Gerente de Casa Muebles",
+    name: "Ricardo Candina",
+    position: "Cooperativa Pipeca",
     content:
       "El asesoramiento personalizado de Red Futura ha sido clave para optimizar nuestro inventario. Ahora tenemos los productos que nuestros clientes realmente buscan.",
-    image: "/confident-executive.png",
+    image: "/placeholder.svg?height=200&width=200&text=Ricardo+Candina",
   },
   {
     id: 3,
-    name: "Carlos Rodríguez",
-    position: "Director de Tecnología Hogar",
+    name: "Horacio Salmeron",
+    position: "Salmeron Hogar",
     content:
       "La red de proveedores a la que tenemos acceso gracias a Red Futura nos ha permitido expandir nuestra oferta de productos y diferenciarnos de la competencia.",
-    image: "/confident-executive-meeting.png",
+    image: "/placeholder.svg?height=200&width=200&text=Horacio+Salmeron",
   },
   {
     id: 4,
-    name: "Laura Martínez",
-    position: "Propietaria de Hogar & Deco",
+    name: "Lionel Giorgi",
+    position: "Catedral Andina",
     content:
       "Gracias a Red Futura hemos podido competir con grandes cadenas. La colaboración entre comercios nos ha permitido crecer en un mercado cada vez más competitivo.",
-    image: "/confident-entrepreneur.png",
+    image: "/placeholder.svg?height=200&width=200&text=Lionel+Giorgi",
   },
   {
     id: 5,
-    name: "Roberto Sánchez",
-    position: "Gerente de Ventas en TechHome",
+    name: "Flavia Lombardo",
+    position: "Lombardo Hogar",
     content:
       "Los eventos y capacitaciones de Red Futura nos mantienen actualizados sobre las últimas tendencias del mercado. Es mucho más que una red de compras.",
-    image: "/diverse-sales-team.png",
+    image: "/placeholder.svg?height=200&width=200&text=Flavia+Lombardo",
   },
 ]
 
@@ -220,7 +220,7 @@ export default function Testimonials() {
           </h2>
           <p className="section-subtitle overflow-hidden">
             <AnimatedText
-              text="Más de 140 comercios ya confían en Red Futura para crecer sus negocios"
+              text="Más de 150 comercios ya confían en Red Futura para crecer sus negocios"
               isVisible={showTitle}
               delay={300}
             />

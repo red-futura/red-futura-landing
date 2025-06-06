@@ -3,6 +3,7 @@
 import { Building2, Target } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState, useRef } from "react"
+import { getComerciosText } from "@/services/location-service"
 
 export default function About() {
   const sectionRef = useRef(null)
@@ -127,7 +128,9 @@ export default function About() {
               </p>
               <p className="text-redfutura-blue-dark mb-4 overflow-hidden">
                 <AnimatedText
-                  text="Hoy estamos conformados por más de 140 integrantes distribuidos en +20 provincias, todos ellos comercios atendidos por sus propios dueños, lo que les otorga un valor agregado único."
+                  text={getComerciosText(
+                    "Hoy estamos conformados por más de {count} integrantes distribuidos en +20 provincias, todos ellos comercios atendidos por sus propios dueños, lo que les otorga un valor agregado único.",
+                  )}
                   isVisible={showCards}
                   delay={200}
                 />

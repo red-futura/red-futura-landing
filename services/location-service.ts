@@ -32,6 +32,9 @@ const LOCATIONS_CSV_URL =
 // Caché en memoria para almacenar los datos una vez cargados
 let locationsCache: LocationData[] | null = null
 
+// Variable centralizada para el conteo de comercios
+let comerciosCount: number | null = null
+
 // Datos de ejemplo para usar como respaldo si la carga falla
 const fallbackLocations: LocationData[] = [
   {
@@ -120,6 +123,55 @@ const provinciasCoordenadas = {
 }
 
 /**
+ * Obtiene el conteo actual de comercios integrantes
+ * @returns Número de comercios integrantes
+ */
+export async function getComerciosCount(): Promise<number> {
+  // Si ya tenemos el conteo en caché, lo devolvemos
+  if (comerciosCount !== null) {
+    return comerciosCount
+  }
+
+  try {
+    // Obtener los datos de ubicaciones
+    const locations = await getLocationsFromCSV()
+    comerciosCount = locations.length
+    return comerciosCount
+  } catch (error) {
+    console.error("Error al obtener conteo de comercios:", error)
+    // En caso de error, usar el conteo de fallback
+    comerciosCount = fallbackLocations.length
+    return comerciosCount
+  }
+}
+
+// Modificar la función getComerciosCountSync para redondear a la decena inferior
+/**
+ * Obtiene el conteo de comercios de forma síncrona (para uso en componentes)
+ * Devuelve un valor redondeado a la decena inferior
+ * @returns Número de comercios redondeado (150 por defecto)
+ */
+export function getComerciosCountSync(): number {
+  // Si no hay conteo, usar 150 como valor por defecto
+  if (comerciosCount === null) {
+    return 150
+  }
+
+  // Redondear a la decena inferior (ej: 158 -> 150, 142 -> 140)
+  return Math.floor(comerciosCount / 10) * 10
+}
+
+/**
+ * Genera texto dinámico con el conteo de comercios
+ * @param template Template string con {count} como placeholder
+ * @returns Texto con el conteo reemplazado
+ */
+export function getComerciosText(template: string): string {
+  const count = getComerciosCountSync()
+  return template.replace("{count}", count.toString())
+}
+
+/**
  * Obtiene los datos de ubicación desde el CSV o desde la caché
  * @returns Promise con los datos de ubicación
  */
@@ -174,6 +226,8 @@ export async function getLocationsFromCSV(): Promise<LocationData[]> {
 
       // Guardar en caché para futuros usos
       locationsCache = locations
+      // Actualizar el conteo de comercios
+      comerciosCount = locations.length
 
       return locations
     } else {
@@ -187,6 +241,7 @@ export async function getLocationsFromCSV(): Promise<LocationData[]> {
 
     // Guardar los datos de respaldo en caché también
     locationsCache = fallbackLocations
+    comerciosCount = fallbackLocations.length
 
     return fallbackLocations
   }
