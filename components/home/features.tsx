@@ -1,12 +1,11 @@
 "use client"
 import { Users, ShoppingBag, HeadphonesIcon } from "lucide-react"
-import { useContactModal } from "@/contexts/contact-modal-context"
 import { useEffect, useState, useRef } from "react"
-import { useAnalytics } from "@/hooks/use-analytics"
+import { eventsService } from "@/services/events-service"
+import { useContactModal } from "@/contexts/contact-modal-context"
 
 export default function Features() {
   const { openModal } = useContactModal()
-  const { trackCTAClick } = useAnalytics()
   const sectionRef = useRef(null)
   const [isVisible, setIsVisible] = useState(false)
   const [showTitle, setShowTitle] = useState(false)
@@ -84,17 +83,20 @@ export default function Features() {
   }
 
   const handleCompraGrupoClick = () => {
-    trackCTAClick("home_section", "home_page")
+    eventsService.trackCTAClick("compra_grupo", "features_section")
+    eventsService.trackContactModalOpen("compra_grupo_features")
     openModal()
   }
 
   const handleCompraGarantiaClick = () => {
-    trackCTAClick("home_section", "home_page")
+    eventsService.trackCTAClick("compra_garantia", "features_section")
+    eventsService.trackContactModalOpen("compra_garantia_features")
     openModal()
   }
 
   const handleAsesoramientoClick = () => {
-    trackCTAClick("home_section", "home_page")
+    eventsService.trackCTAClick("asesoramiento", "features_section")
+    eventsService.trackContactModalOpen("asesoramiento_features")
     openModal()
   }
 

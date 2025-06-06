@@ -2,9 +2,9 @@
 
 import { useState, useEffect, useRef } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
-import { useContactModal } from "@/contexts/contact-modal-context"
 import OptimizedImage from "@/components/shared/optimized-image"
-import { useAnalytics } from "@/hooks/use-analytics"
+import { eventsService } from "@/services/events-service"
+import { useContactModal } from "@/contexts/contact-modal-context"
 
 const testimonials = [
   {
@@ -54,7 +54,6 @@ export default function Testimonials() {
   const [visibleTestimonials, setVisibleTestimonials] = useState<typeof testimonials>([])
   const [windowWidth, setWindowWidth] = useState(0)
   const { openModal } = useContactModal()
-  const { trackCTAClick } = useAnalytics()
   const [isAnimating, setIsAnimating] = useState(false)
   const sectionRef = useRef(null)
   const [isVisible, setIsVisible] = useState(false)
@@ -205,7 +204,8 @@ export default function Testimonials() {
   }
 
   const handleCTAClick = () => {
-    trackCTAClick("home_section", "home_page")
+    eventsService.trackCTAClick("sumarme_red", "testimonials_section")
+    eventsService.trackContactModalOpen("sumarme_red_testimonials")
     openModal()
   }
 

@@ -199,9 +199,13 @@ export default function ProductSection({ title, description, products = [], sect
                         <span className="text-xs text-gray-500 uppercase tracking-wider font-medium">
                           {product.brand}
                         </span>
-                        <h3 className="font-medium text-redfutura-blue mb-2 text-sm sm:text-base line-clamp-1 overflow-hidden text-ellipsis whitespace-nowrap">
-                          {product.name}
-                        </h3>
+
+                        {/* Título del producto con altura fija para 2 líneas en small screen */}
+                        <div className="h-8 sm:h-12 mb-2 flex items-start">
+                          <h3 className="font-medium text-redfutura-blue text-sm sm:text-base line-clamp-2 leading-tight">
+                            {product.name}
+                          </h3>
+                        </div>
 
                         <div className="min-h-[2.5rem] sm:min-h-[3rem] mb-3">
                           {product.description ? (
