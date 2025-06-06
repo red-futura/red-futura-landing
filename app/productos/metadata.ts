@@ -1,22 +1,7 @@
-import type { Metadata } from "next"
+import { PAGE_TAGS } from "@/services/tags"
 
-export const metadata: Metadata = {
-  title: "Productos | Red Futura | Grupo de Compras | Argentina",
-  description:
-    "Descubre nuestra amplia gama de productos de electrónica, muebles y artículos para el hogar disponibles a través de Red Futura, el grupo de compras líder en Argentina.",
-  openGraph: {
-    title: "Productos | Red Futura | Grupo de Compras | Argentina",
-    description:
-      "Descubre nuestra amplia gama de productos de electrónica, muebles y artículos para el hogar disponibles a través de Red Futura, el grupo de compras líder en Argentina.",
-    url: "https://www.red-futura.com/productos",
-    siteName: "Red Futura",
-    locale: "es_AR",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Productos | Red Futura | Grupo de Compras | Argentina",
-    description:
-      "Descubre nuestra amplia gama de productos de electrónica, muebles y artículos para el hogar disponibles a través de Red Futura, el grupo de compras líder en Argentina.",
-  },
+export const metadata = {
+  title: PAGE_TAGS.PRODUCTOS.title,
+  description: PAGE_TAGS.PRODUCTOS.description,
+  keywords: PAGE_TAGS.PRODUCTOS.keywords,
 }

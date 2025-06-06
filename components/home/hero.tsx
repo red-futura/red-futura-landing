@@ -2,14 +2,13 @@
 
 import { useState, useEffect, useRef } from "react"
 import { useContactModal } from "@/contexts/contact-modal-context"
-import { useAnalytics } from "@/hooks/use-analytics"
+import { trackCTAContactForm } from "@/services/events"
 import Image from "next/image"
-import ValueCard from "@/components/shared/value-card"
+import ValueCard from "@/components/home/value-card"
 import { Ship, DollarSign, Globe, Users } from "lucide-react"
 
 export default function Hero() {
   const { openModal } = useContactModal()
-  const { trackCTAClick } = useAnalytics()
   const [showContent, setShowContent] = useState(false)
   const ctaRef = useRef<HTMLAnchorElement>(null)
   const [isSmallScreen, setIsSmallScreen] = useState<boolean>(false)
@@ -26,7 +25,7 @@ export default function Hero() {
 
   const handleContactClick = (e) => {
     e.preventDefault()
-    trackCTAClick("hero_main", "hero_section")
+    trackCTAContactForm("home", "hero")
     openModal()
   }
 

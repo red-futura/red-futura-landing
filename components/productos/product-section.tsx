@@ -1,13 +1,10 @@
 "use client"
 
-import type React from "react"
-
 import { useState, useRef, useEffect } from "react"
 import Image from "next/image"
 import { ChevronLeft, ChevronRight, ArrowUp } from "lucide-react"
 import { useContactModal } from "@/contexts/contact-modal-context"
-import { useAnalytics } from "@/hooks/use-analytics"
-import TrackedCTAButton from "@/services/tracked-cta-button"
+import { trackProductConsult } from "@/services/events"
 
 // Definición de tipos
 interface Product {
@@ -36,7 +33,6 @@ export default function ProductSection({ title, description, products = [], sect
   const [currentIndex, setCurrentIndex] = useState(0)
   const [screenSize, setScreenSize] = useState("large")
   const { openModal } = useContactModal()
-  const { trackCTAClick } = useAnalytics()
 
   useEffect(() => {
     const updateVisibleCards = () => {
@@ -101,9 +97,20 @@ export default function ProductSection({ title, description, products = [], sect
     }
   }
 
-  const handleContactClick = (e: React.MouseEvent) => {
-    e.preventDefault()
-    trackCTAClick("product_consultar", "productos_section")
+  const getCurrentPage = (): string => {
+    if (typeof window === "undefined") return "unknown"
+
+    const pathname = window.location.pathname
+    if (pathname === "/" || pathname === "/home") return "home"
+    if (pathname === "/integrantes") return "integrantes"
+    if (pathname === "/productos") return "productos"
+    if (pathname === "/proveedores") return "proveedores"
+    return pathname.replace("/", "") || "unknown"
+  }
+
+  const handleProductConsult = (product: Product) => {
+    const currentPage = getCurrentPage()
+    trackProductConsult(product.name, currentPage, sectionId)
     openModal()
   }
 
@@ -219,15 +226,12 @@ export default function ProductSection({ title, description, products = [], sect
                         </div>
 
                         <div className="mt-auto">
-                          <TrackedCTAButton
-                            ctaType="product_consultar"
-                            location="productos_section"
-                            variant="link"
-                            showChevron="never"
+                          <button
+                            onClick={() => handleProductConsult(product)}
                             className="bg-gray-100 hover:bg-gray-200 text-redfutura-blue font-medium py-1.5 px-3 !rounded-md border border-gray-200 transition-all duration-300 w-full text-center text-xs"
                           >
                             Consultar
-                          </TrackedCTAButton>
+                          </button>
                         </div>
                       </div>
                     </div>

@@ -4,7 +4,7 @@ import { useState, useCallback, useEffect } from "react"
 import type React from "react"
 import { Check, X } from "lucide-react"
 import OptimizedImage from "@/components/shared/optimized-image"
-import { useAnalytics } from "@/hooks/use-analytics"
+import { trackFormStart, trackFormSubmitted, trackFormSuccess, trackFormError } from "@/services/events"
 import { submitFormToGoogleSheets } from "@/services/form-service"
 
 interface ContactFormProps {
@@ -20,7 +20,7 @@ const localOptions = [
   { id: "otro", label: "Contacto por otro tema" },
 ]
 
-// Opciones para el horario de contacto - ACTUALIZADO: 9:00 a 18:00 en intervalos de 1 hora
+// Opciones para el horario de contacto
 const timeOptions = [
   { value: "09:00", label: "9:00 AM" },
   { value: "10:00", label: "10:00 AM" },
@@ -34,43 +34,13 @@ const timeOptions = [
   { value: "18:00", label: "6:00 PM" },
 ]
 
-// Función para obtener fechas disponibles (próximas 2 semanas, excluyendo fines de semana)
-const getAvailableDates = () => {
-  const dates = []
-  const today = new Date()
-
-  // Generar fechas para las próximas 2 semanas (14 días)
-  for (let i = 0; i < 14; i++) {
-    const date = new Date(today)
-    date.setDate(today.getDate() + i)
-
-    // Excluir sábados (6) y domingos (0)
-    const dayOfWeek = date.getDay()
-    if (dayOfWeek !== 0 && dayOfWeek !== 6) {
-      dates.push(date.toISOString().split("T")[0])
-    }
-  }
-
-  return dates
-}
-
-// Obtener la fecha actual en formato YYYY-MM-DD para el atributo min del input de fecha
+// Obtener la fecha actual en formato YYYY-MM-DD
 const today = new Date().toISOString().split("T")[0]
 
 // Calcular la fecha máxima (2 semanas desde hoy)
 const maxDate = new Date()
 maxDate.setDate(maxDate.getDate() + 14)
 const maxDateStr = maxDate.toISOString().split("T")[0]
-
-// Obtener las fechas disponibles
-const availableDates = getAvailableDates()
-
-// Declare gtag as a global variable
-declare global {
-  interface Window {
-    gtag?: (...args: any[]) => void
-  }
-}
 
 export default function ContactForm({ onSuccess }: ContactFormProps) {
   const [formData, setFormData] = useState({
@@ -82,14 +52,26 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
     businessName: "",
     callDate: "",
     callTime: "",
-    mensaje: "", // NUEVO CAMPO
+    mensaje: "",
   })
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitSuccess, setSubmitSuccess] = useState(false)
   const [submitError, setSubmitError] = useState("")
   const [validationErrors, setValidationErrors] = useState<Record<string, boolean>>({})
-  const { trackFormSubmit } = useAnalytics()
   const [isMessageExpanded, setIsMessageExpanded] = useState(false)
+  const [formStarted, setFormStarted] = useState(false)
+
+  // Función para obtener la página actual
+  const getCurrentPage = (): string => {
+    if (typeof window === "undefined") return "unknown"
+
+    const pathname = window.location.pathname
+    if (pathname === "/" || pathname === "/home") return "home"
+    if (pathname === "/integrantes") return "integrantes"
+    if (pathname === "/productos") return "productos"
+    if (pathname === "/proveedores") return "proveedores"
+    return pathname.replace("/", "") || "unknown"
+  }
 
   // Auto-cerrar el mensaje de éxito después de 5 segundos
   useEffect(() => {
@@ -111,6 +93,13 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
   const handleChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
       const { name, value } = e.target
+
+      // Trackear form started solo la primera vez que el usuario interactúa
+      if (!formStarted && value.trim() !== "") {
+        setFormStarted(true)
+        const currentPage = getCurrentPage()
+        trackFormStart("contact_form", currentPage)
+      }
 
       // Validación especial para fechas - no permitir fines de semana
       if (name === "callDate" && value && !isValidDate(value)) {
@@ -142,11 +131,10 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
         }
       }
     },
-    [validationErrors],
+    [validationErrors, formStarted],
   )
 
   const validatePhone = (phone: string) => {
-    // Permitir solo números, +, espacios, guiones y paréntesis
     const phoneRegex = /^[\d\s\-+()]+$/
     return phoneRegex.test(phone) && phone.length >= 8
   }
@@ -172,6 +160,8 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
     async (e: React.FormEvent) => {
       e.preventDefault()
 
+      const currentPage = getCurrentPage()
+
       // Validar formulario
       const errors = validateForm()
 
@@ -183,6 +173,9 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
       setIsSubmitting(true)
       setSubmitError("")
       setValidationErrors({})
+
+      // Trackear form submitted
+      trackFormSubmitted("contact_form", currentPage)
 
       try {
         // Preparar los datos para el servicio
@@ -196,7 +189,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           tenesLocal: formData.localType,
           empresa: formData.company,
           horarioLlamado: callDateTime,
-          mensaje: formData.mensaje, // NUEVO CAMPO
+          mensaje: formData.mensaje,
         }
 
         // Usar el servicio para enviar los datos
@@ -204,15 +197,8 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
 
         console.log("Formulario enviado exitosamente")
 
-        // Tracking de Google Analytics - Éxito
-        if (typeof window !== "undefined" && typeof window.gtag === "function") {
-          window.gtag("event", "form_submitted_successful", {
-            event_category: "form",
-            event_label: "contact_form_main",
-          })
-        }
-
-        trackFormSubmit("contact_form_main")
+        // Trackear éxito
+        trackFormSuccess("contact_form", currentPage)
         setSubmitSuccess(true)
 
         // Resetear el formulario
@@ -225,8 +211,9 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           businessName: "",
           callDate: "",
           callTime: "",
-          mensaje: "", // NUEVO CAMPO
+          mensaje: "",
         })
+        setFormStarted(false)
 
         // Si se proporciona una función onSuccess, la llamamos después de un breve retraso
         if (onSuccess) {
@@ -237,14 +224,9 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
       } catch (error) {
         console.error("Error al enviar el formulario:", error)
 
-        // Tracking de Google Analytics - Error
-        if (typeof window !== "undefined" && typeof window.gtag === "function") {
-          window.gtag("event", "form_submitted_error", {
-            event_category: "form",
-            event_label: "contact_form_main",
-            value: error instanceof Error ? error.message : "Unknown error",
-          })
-        }
+        // Trackear error
+        const errorMessage = error instanceof Error ? error.message : "Unknown error"
+        trackFormError("contact_form", currentPage, errorMessage)
 
         setSubmitError(
           "Hubo un error al enviar el formulario. Por favor, envía un email a simon@red-futura.com o inténtalo de nuevo.",
@@ -253,7 +235,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
         setIsSubmitting(false)
       }
     },
-    [formData, onSuccess, trackFormSubmit],
+    [formData, onSuccess],
   )
 
   const closeSuccessMessage = () => {
@@ -346,7 +328,6 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-2 sm:space-y-3">
-            {/* Primera fila: Nombre y Teléfono */}
             {/* Nombre y Apellido */}
             <div className="group">
               <label htmlFor="name" className="block text-xs font-medium text-white md:text-gray-700 mb-0.5">
@@ -450,7 +431,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
               />
             </div>
 
-            {/* Fecha y Hora para llamado - SOLO ESTE EN 2 COLUMNAS */}
+            {/* Fecha y Hora para llamado */}
             <div className="group">
               <label htmlFor="callDate" className="block text-xs font-medium text-white md:text-gray-700 mb-0.5">
                 ¿Cuándo te queda mejor para un llamado?
@@ -567,7 +548,6 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
               </button>
             </div>
 
-            {/* TEXTO CAMBIADO */}
             <p className="text-[9px] text-gray-500 text-center mt-1 px-2">
               Al hacer click acepto recibir comunicaciones
             </p>

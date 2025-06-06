@@ -2,13 +2,11 @@
 import { Users, ShoppingBag, HeadphonesIcon } from "lucide-react"
 import { useContactModal } from "@/contexts/contact-modal-context"
 import { useEffect, useState, useRef } from "react"
-import { useAnalytics } from "@/hooks/use-analytics"
-import TrackedCTAButton from "@/services/tracked-cta-button"
+import CTAButton from "@/components/shared/cta-button"
 import { getComerciosText } from "@/services/location-service"
 
 export default function Features() {
   const { openModal } = useContactModal()
-  const { trackCTAClick } = useAnalytics()
   const sectionRef = useRef(null)
   const [isVisible, setIsVisible] = useState(false)
   const [showTitle, setShowTitle] = useState(false)
@@ -85,21 +83,6 @@ export default function Features() {
     )
   }
 
-  const handleCompraGrupoClick = () => {
-    trackCTAClick("home_section", "home_page")
-    openModal()
-  }
-
-  const handleCompraGarantiaClick = () => {
-    trackCTAClick("home_section", "home_page")
-    openModal()
-  }
-
-  const handleAsesoramientoClick = () => {
-    trackCTAClick("home_section", "home_page")
-    openModal()
-  }
-
   return (
     <section className="home-section" ref={sectionRef}>
       <div className="content-container">
@@ -154,15 +137,15 @@ export default function Features() {
               />
             </p>
             <div className="text-center mt-auto pt-3">
-              <TrackedCTAButton
-                ctaType="home_section"
+              <CTAButton
+                ctaType="features_section"
                 location="home_page"
                 variant="link"
                 showChevron="always"
                 className="text-redfutura-red hover:text-redfutura-red-dark transition-colors duration-150 text-sm font-semibold flex items-center justify-center mx-auto border-b border-transparent hover:border-redfutura-red group"
               >
                 Compra en grupo
-              </TrackedCTAButton>
+              </CTAButton>
             </div>
           </div>
 
@@ -202,15 +185,15 @@ export default function Features() {
               />
             </p>
             <div className="text-center mt-auto pt-3">
-              <TrackedCTAButton
-                ctaType="home_section"
+              <CTAButton
+                ctaType="features_section"
                 location="home_page"
                 variant="link"
                 showChevron="always"
                 className="text-redfutura-red hover:text-redfutura-red-dark transition-colors duration-150 text-sm font-semibold flex items-center justify-center mx-auto border-b border-transparent hover:border-redfutura-red group"
               >
                 Compra con garantía
-              </TrackedCTAButton>
+              </CTAButton>
             </div>
           </div>
 
@@ -246,15 +229,15 @@ export default function Features() {
               />
             </p>
             <div className="text-center mt-auto pt-3">
-              <TrackedCTAButton
-                ctaType="home_section"
+              <CTAButton
+                ctaType="features_section"
                 location="home_page"
                 variant="link"
                 showChevron="always"
                 className="text-redfutura-red hover:text-redfutura-red-dark transition-colors duration-150 text-sm font-semibold flex items-center justify-center mx-auto border-b border-transparent hover:border-redfutura-red group"
               >
                 Recibe asesoramiento
-              </TrackedCTAButton>
+              </CTAButton>
             </div>
           </div>
         </div>

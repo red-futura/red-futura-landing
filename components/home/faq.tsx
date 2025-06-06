@@ -3,8 +3,7 @@
 import { useState, useEffect, useRef } from "react"
 import { ChevronDown } from "lucide-react"
 import { useContactModal } from "@/contexts/contact-modal-context"
-import { useAnalytics } from "@/hooks/use-analytics"
-import TrackedCTAButton from "@/services/tracked-cta-button"
+import CTAButton from "@/components/shared/cta-button"
 import { getComerciosText } from "@/services/location-service"
 
 // Tipo para los datos de FAQ
@@ -85,7 +84,6 @@ const AnimatedText = ({ text, isVisible, delay = 0, className = "" }) => {
 export default function FAQ() {
   const [openItem, setOpenItem] = useState<number | null>(null)
   const { openModal } = useContactModal()
-  const { trackCTAClick } = useAnalytics()
   const sectionRef = useRef(null)
   const [isVisible, setIsVisible] = useState(false)
   const [showTitle, setShowTitle] = useState(false)
@@ -129,11 +127,6 @@ export default function FAQ() {
 
   const toggleItem = (id: number) => {
     setOpenItem(openItem === id ? null : id)
-  }
-
-  const handleCTAClick = () => {
-    trackCTAClick("home_section", "home_page")
-    openModal()
   }
 
   return (
@@ -215,13 +208,13 @@ export default function FAQ() {
                 : {}
             }
           >
-            <TrackedCTAButton
-              ctaType="home_section"
+            <CTAButton
+              ctaType="faq_section"
               location="home_page"
               className="bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium py-3 px-6 rounded-md shadow-sm hover:shadow-lg transition-all duration-150"
             >
               Tengo otra pregunta
-            </TrackedCTAButton>
+            </CTAButton>
           </div>
         </div>
       </div>

@@ -1,11 +1,14 @@
 "use client"
 
+import type React from "react"
+
 import { useState, useEffect, useRef } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter, usePathname } from "next/navigation"
 import { Menu, X, ChevronDown, ChevronUp } from "lucide-react"
 import { useContactModal } from "@/contexts/contact-modal-context"
+import { trackHeaderNavigation, trackCTAContactForm } from "@/services/events"
 import { productCategories } from "@/utils/product-categories"
 
 export default function Header() {
@@ -23,7 +26,6 @@ export default function Header() {
   // Detectar scroll para resaltar el botón de contacto
   useEffect(() => {
     const handleScroll = () => {
-      // Consideramos que se ha hecho scroll después de 100px
       setScrolled(window.scrollY > 100)
     }
 
@@ -33,22 +35,15 @@ export default function Header() {
 
   // Efecto para animaciones de entrada - solo en la home
   useEffect(() => {
-    if (isHomePage) {
-      setIsLoaded(true)
-    } else {
-      // En otras páginas, mostrar el header inmediatamente
-      setIsLoaded(true)
-    }
+    setIsLoaded(true)
   }, [isHomePage])
 
   // Cerrar el dropdown al hacer clic fuera de él
   useEffect(() => {
     const handleClickOutside = (event) => {
-      // Verificar si el clic fue fuera de ambos dropdowns (desktop y mobile)
       const clickedOutsideDesktop = dropdownRef.current && !dropdownRef.current.contains(event.target)
       const clickedOutsideMobile = mobileDropdownRef.current && !mobileDropdownRef.current.contains(event.target)
 
-      // Solo cerrar si el clic fue fuera de ambos dropdowns
       if (clickedOutsideDesktop && (clickedOutsideMobile || !mobileDropdownRef.current)) {
         setIsProductsDropdownOpen(false)
       }
@@ -58,33 +53,47 @@ export default function Header() {
     return () => document.removeEventListener("mousedown", handleClickOutside)
   }, [])
 
+  const getCurrentPage = (): string => {
+    if (pathname === "/" || pathname === "/home") return "home"
+    if (pathname === "/integrantes") return "integrantes"
+    if (pathname === "/productos") return "productos"
+    if (pathname === "/proveedores") return "proveedores"
+    return pathname.replace("/", "") || "unknown"
+  }
+
   const handleContactClick = (e) => {
     e.preventDefault()
+    const currentPage = getCurrentPage()
+    trackCTAContactForm(currentPage, "header_contact_button")
     openModal()
     setIsMenuOpen(false)
   }
 
-  // Función para manejar la navegación a productos
-  const navigateToProducts = (e, path) => {
-    e.preventDefault()
+  const handleNavClick = (destination: string, e?: React.MouseEvent) => {
+    if (e) e.preventDefault()
+
+    // Trackear navegación
+    trackHeaderNavigation(destination)
 
     // Cerrar menús
     setIsMenuOpen(false)
     setIsProductsDropdownOpen(false)
 
-    // Navegación usando router
-    if (path === "productos") {
+    // Navegar
+    if (destination === "productos") {
       router.push("/productos")
+    } else if (destination.startsWith("productos_")) {
+      const category = destination.replace("productos_", "")
+      router.push(`/productos#${category}`)
     } else {
-      router.push(`/productos#${path}`)
+      router.push(`/${destination === "home" ? "" : destination}`)
     }
   }
 
-  // Función para manejar la navegación a páginas principales
-  const navigateToPage = (e, path) => {
+  const handleLogoClick = (e) => {
     e.preventDefault()
-    router.push(path)
-    setIsMenuOpen(false)
+    trackHeaderNavigation("logo")
+    router.push("/")
   }
 
   return (
@@ -94,6 +103,7 @@ export default function Header() {
       <div className="content-container flex items-center justify-between h-full">
         <Link
           href="/"
+          onClick={handleLogoClick}
           className={`flex-shrink-0 block select-none cursor-pointer ${
             isHomePage ? `transition-opacity duration-500 ${isLoaded ? "opacity-100" : "opacity-0"}` : "opacity-100"
           }`}
@@ -111,18 +121,23 @@ export default function Header() {
               : "opacity-100"
           }`}
         >
-          <Link href="/" className="nav-link">
+          <button onClick={(e) => handleNavClick("home", e)} className="nav-link">
             Home
-          </Link>
-          <Link href="/integrantes" className="nav-link">
+          </button>
+          <button onClick={(e) => handleNavClick("integrantes", e)} className="nav-link">
             Integrantes
-          </Link>
-          <Link href="/proveedores" className="nav-link">
+          </button>
+          <button onClick={(e) => handleNavClick("proveedores", e)} className="nav-link">
             Proveedores
-          </Link>
+          </button>
           <div className="relative" ref={dropdownRef}>
             <button
-              onClick={() => setIsProductsDropdownOpen(!isProductsDropdownOpen)}
+              onClick={() => {
+                setIsProductsDropdownOpen(!isProductsDropdownOpen)
+                if (!isProductsDropdownOpen) {
+                  trackHeaderNavigation("productos_dropdown_open")
+                }
+              }}
               className="nav-link flex items-center"
             >
               Productos
@@ -134,23 +149,21 @@ export default function Header() {
             </button>
             {isProductsDropdownOpen && (
               <div className="absolute top-full left-0 mt-2 w-56 bg-white rounded-md shadow-lg py-1 z-50">
-                <Link
-                  href="/productos"
-                  className="block px-4 py-2 text-sm font-bold text-redfutura-blue hover:bg-gray-100 transition-colors"
-                  onClick={() => setIsProductsDropdownOpen(false)}
+                <button
+                  onClick={() => handleNavClick("productos")}
+                  className="block w-full text-left px-4 py-2 text-sm font-bold text-redfutura-blue hover:bg-gray-100 transition-colors"
                 >
                   Ver todos
-                </Link>
+                </button>
                 <div className="border-t border-gray-200 my-1"></div>
                 {productCategories.slice(1).map((category, index) => (
-                  <Link
+                  <button
                     key={index}
-                    href={`/productos#${category.slug}`}
-                    className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
-                    onClick={() => setIsProductsDropdownOpen(false)}
+                    onClick={() => handleNavClick(`productos_${category.slug}`)}
+                    className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
                   >
                     {category.name}
-                  </Link>
+                  </button>
                 ))}
               </div>
             )}
@@ -167,42 +180,49 @@ export default function Header() {
           className={`md:hidden p-1 rounded-full text-redfutura-blue-dark hover:text-redfutura-red-bright focus:outline-none ${
             isHomePage ? `transition-all duration-500 ${isLoaded ? "opacity-100" : "opacity-0"}` : "opacity-100"
           }`}
-          onClick={() => setIsMenuOpen(!isMenuOpen)}
+          onClick={() => {
+            setIsMenuOpen(!isMenuOpen)
+            if (!isMenuOpen) {
+              trackHeaderNavigation("mobile_menu_open")
+            }
+          }}
           aria-label="Menú"
         >
           {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
 
-      {/* Mobile menu - Simplificado */}
+      {/* Mobile menu */}
       {isMenuOpen && (
         <div className="md:hidden bg-white shadow-lg border-t border-gray-100">
           <div className="px-10 sm:px-20 mx-auto">
             <div className="flex flex-col gap-4 text-center py-4">
-              <Link
-                href="/"
+              <button
+                onClick={() => handleNavClick("home")}
                 className="block px-3 py-2 rounded-md text-base font-medium text-redfutura-blue-dark hover:text-redfutura-red-bright hover:bg-gray-50 select-none transition-colors"
-                onClick={() => setIsMenuOpen(false)}
               >
                 Home
-              </Link>
-              <Link
-                href="/integrantes"
+              </button>
+              <button
+                onClick={() => handleNavClick("integrantes")}
                 className="block px-3 py-2 rounded-md text-base font-medium text-redfutura-blue-dark hover:text-redfutura-red-bright hover:bg-gray-50 select-none transition-colors"
-                onClick={() => setIsMenuOpen(false)}
               >
                 Integrantes
-              </Link>
-              <Link
-                href="/proveedores"
+              </button>
+              <button
+                onClick={() => handleNavClick("proveedores")}
                 className="block px-3 py-2 rounded-md text-base font-medium text-redfutura-blue-dark hover:text-redfutura-red-bright hover:bg-gray-50 select-none transition-colors"
-                onClick={() => setIsMenuOpen(false)}
               >
                 Proveedores
-              </Link>
+              </button>
               <div className="relative" ref={mobileDropdownRef}>
                 <button
-                  onClick={() => setIsProductsDropdownOpen(!isProductsDropdownOpen)}
+                  onClick={() => {
+                    setIsProductsDropdownOpen(!isProductsDropdownOpen)
+                    if (!isProductsDropdownOpen) {
+                      trackHeaderNavigation("productos_dropdown_mobile_open")
+                    }
+                  }}
                   className="w-full flex justify-center items-center px-3 py-2 rounded-md text-base font-medium text-redfutura-blue-dark hover:text-redfutura-red-bright hover:bg-gray-50 select-none transition-colors"
                 >
                   <span>Productos</span>
@@ -214,29 +234,21 @@ export default function Header() {
                 </button>
                 {isProductsDropdownOpen && (
                   <div className="mt-2 flex flex-col gap-1 text-center">
-                    <Link
-                      href="/productos"
+                    <button
+                      onClick={() => handleNavClick("productos")}
                       className="block px-3 py-1 text-sm font-bold text-redfutura-blue hover:text-redfutura-red-bright transition-colors"
-                      onClick={() => {
-                        setIsMenuOpen(false)
-                        setIsProductsDropdownOpen(false)
-                      }}
                     >
                       Ver todos
-                    </Link>
+                    </button>
                     <div className="border-t border-gray-200 my-1 mx-8"></div>
                     {productCategories.slice(1).map((category, index) => (
-                      <Link
+                      <button
                         key={index}
-                        href={`/productos#${category.slug}`}
+                        onClick={() => handleNavClick(`productos_${category.slug}`)}
                         className="block px-3 py-1 text-sm text-gray-600 hover:text-redfutura-red-bright transition-colors"
-                        onClick={() => {
-                          setIsMenuOpen(false)
-                          setIsProductsDropdownOpen(false)
-                        }}
                       >
                         {category.name}
-                      </Link>
+                      </button>
                     ))}
                   </div>
                 )}

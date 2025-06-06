@@ -1,9 +1,10 @@
 import type { Metadata } from "next"
+import { PAGE_TAGS } from "@/services/tags"
 
 export const metadata: Metadata = {
-  title: "Integrantes | Red Futura | Grupo de Compras | Argentina",
-  description:
-    "Descubre los más de 140 comercios que integran Red Futura, el grupo de compras líder en electrónica, muebles y artículos para el hogar en Argentina.",
+  title: PAGE_TAGS.INTEGRANTES.title,
+  description: PAGE_TAGS.INTEGRANTES.description,
+  keywords: PAGE_TAGS.INTEGRANTES.keywords,
   openGraph: {
     title: "Integrantes | Red Futura | Grupo de Compras | Argentina",
     description:
