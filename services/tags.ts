@@ -1,150 +1,59 @@
 // Google Analytics Configuration
-export const GA_TRACKING_ID = "G-2XJHH8J5QG"
+export const GOOGLE_ANALYTICS_ID = "G-2XJHH8J5QG"
 
-// Page Tags and Metadata
+// Page Tags for SEO
 export const PAGE_TAGS = {
   HOME: {
-    title: "Red Futura | Grupo de Compras | Argentina",
+    title: "Red Futura - Conectamos Comercios con Proveedores de Electrodomésticos",
     description:
-      "Red Futura es un grupo de compras de comercio de electrónica, muebles y artículos para el hogar que une a más de 140 comercios en Argentina.",
-    keywords: "grupo de compras, electrónica, muebles, hogar, Argentina, Red Futura, comercios, descuentos, mayorista",
+      "Plataforma líder que conecta más de 1,200 comercios con los mejores proveedores de electrodomésticos, tecnología y productos para el hogar en Argentina.",
+    keywords:
+      "electrodomésticos, proveedores, comercios, tecnología, hogar, Argentina, Red Futura, distribución, mayorista",
   },
   INTEGRANTES: {
-    title: "Integrantes | Red Futura | Grupo de Compras | Argentina",
+    title: "Integrantes - Red Futura | Comercios Asociados",
     description:
-      "Descubre los más de 140 comercios que integran Red Futura, el grupo de compras líder en electrónica, muebles y artículos para el hogar en Argentina.",
-    keywords: "integrantes Red Futura, comercios Argentina, mapa comercios, electrónica Argentina, muebles Argentina",
+      "Conoce los comercios que forman parte de Red Futura. Más de 1,200 integrantes en todo el país conectados con los mejores proveedores.",
+    keywords: "integrantes, comercios, socios, Red Futura, electrodomésticos, distribuidores",
   },
   PRODUCTOS: {
-    title: "Productos | Red Futura | Grupo de Compras | Argentina",
+    title: "Productos - Red Futura | Electrodomésticos y Tecnología",
     description:
-      "Explora nuestra amplia gama de productos: electrónica, electrodomésticos, muebles, colchones y más. Encuentra todo lo que necesitas para tu hogar.",
-    keywords: "productos Red Futura, electrónica, electrodomésticos, muebles, colchones, hogar, Argentina",
+      "Descubre nuestra amplia gama de productos: electrodomésticos, tecnología, hogar y más. Conectamos comercios con los mejores proveedores.",
+    keywords: "productos, electrodomésticos, tecnología, hogar, cocina, audio, computación",
   },
   PROVEEDORES: {
-    title: "Proveedores | Red Futura | Grupo de Compras | Argentina",
+    title: "Proveedores - Red Futura | Socios Estratégicos",
     description:
-      "Conoce a los proveedores que forman parte de Red Futura, el grupo de compras líder en electrónica, muebles y artículos para el hogar en Argentina.",
-    keywords: "proveedores Red Futura, marcas, fabricantes, distribuidores, Argentina, electrónica, muebles",
+      "Conoce nuestros proveedores de confianza. Marcas líderes en electrodomésticos, tecnología y productos para el hogar.",
+    keywords: "proveedores, marcas, electrodomésticos, tecnología, socios, distribuidores",
   },
   NOT_FOUND: {
-    title: "Página no encontrada | Red Futura",
-    description: "La página que buscas no existe o ha sido movida.",
-    keywords: "404, página no encontrada, Red Futura",
+    title: "Página no encontrada - Red Futura",
+    description: "La página que buscas no existe. Regresa al inicio para explorar nuestros productos y servicios.",
+    keywords: "error 404, página no encontrada, Red Futura",
   },
 } as const
 
-// Event Tracking Functions
+// Google Analytics Functions
 declare global {
   interface Window {
     gtag: (...args: any[]) => void
-    dataLayer: any[]
   }
 }
 
-// Initialize Google Analytics
-export function initializeGA() {
+export function trackPageView(path: string) {
   if (typeof window !== "undefined" && window.gtag) {
-    window.gtag("config", GA_TRACKING_ID)
-  }
-}
-
-// Track page views
-export function trackPageView(url: string) {
-  if (typeof window !== "undefined" && window.gtag) {
-    setTimeout(() => {
-      window.gtag("config", GA_TRACKING_ID, {
-        page_path: url,
-      })
-    }, 100)
-  }
-}
-
-// CTA Contact Form Events
-export function trackCTAContactForm(page: string, element: string) {
-  if (typeof window !== "undefined" && window.gtag) {
-    window.gtag("event", "CTA_CONTACT_FORM", {
-      page: page,
-      element: element,
-      event_category: "engagement",
-      event_label: `${page}_${element}`,
+    console.log("📊 Tracking page view:", path)
+    window.gtag("config", GOOGLE_ANALYTICS_ID, {
+      page_path: path,
     })
   }
-  console.log("Event tracked: CTA_CONTACT_FORM", { page, element })
 }
 
-// Header Navigation Events
-export function trackHeaderNavigation(navigationItem: string) {
+export function trackEvent(eventName: string, parameters: Record<string, any> = {}) {
   if (typeof window !== "undefined" && window.gtag) {
-    window.gtag("event", "HEADER_NAVIGATION", {
-      navigation_item: navigationItem,
-      event_category: "navigation",
-      event_label: navigationItem,
-    })
+    console.log("📊 Tracking event:", eventName, parameters)
+    window.gtag("event", eventName, parameters)
   }
-  console.log("Event tracked: HEADER_NAVIGATION", { navigationItem })
-}
-
-// Form Events
-export function trackFormStart(formType: string, page: string) {
-  if (typeof window !== "undefined" && window.gtag) {
-    window.gtag("event", "FORM_START", {
-      form_type: formType,
-      page: page,
-      event_category: "form",
-      event_label: `${formType}_${page}`,
-    })
-  }
-  console.log("Event tracked: FORM_START", { formType, page })
-}
-
-export function trackFormSubmitted(formType: string, page: string) {
-  if (typeof window !== "undefined" && window.gtag) {
-    window.gtag("event", "FORM_SUBMITTED", {
-      form_type: formType,
-      page: page,
-      event_category: "form",
-      event_label: `${formType}_${page}`,
-    })
-  }
-  console.log("Event tracked: FORM_SUBMITTED", { formType, page })
-}
-
-export function trackFormSubmittedSuccess(formType: string, page: string) {
-  if (typeof window !== "undefined" && window.gtag) {
-    window.gtag("event", "FORM_SUBMITTED_SUCCESS", {
-      form_type: formType,
-      page: page,
-      event_category: "form",
-      event_label: `${formType}_${page}_success`,
-    })
-  }
-  console.log("Event tracked: FORM_SUBMITTED_SUCCESS", { formType, page })
-}
-
-export function trackFormSubmittedError(formType: string, page: string, errorMessage: string) {
-  if (typeof window !== "undefined" && window.gtag) {
-    window.gtag("event", "FORM_SUBMITTED_ERROR", {
-      form_type: formType,
-      page: page,
-      error_message: errorMessage,
-      event_category: "form",
-      event_label: `${formType}_${page}_error`,
-    })
-  }
-  console.log("Event tracked: FORM_SUBMITTED_ERROR", { formType, page, errorMessage })
-}
-
-// Product CTA Events
-export function trackProductConsult(productName: string, page: string, element: string) {
-  if (typeof window !== "undefined" && window.gtag) {
-    window.gtag("event", "CTA_PRODUCT_CONSULT", {
-      product_name: productName,
-      page: page,
-      element: element,
-      event_category: "engagement",
-      event_label: `${productName}_${page}_${element}`,
-    })
-  }
-  console.log("Event tracked: CTA_PRODUCT_CONSULT", { productName, page, element })
 }

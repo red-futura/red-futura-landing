@@ -4,7 +4,12 @@ import { useState, useCallback, useEffect } from "react"
 import type React from "react"
 import { Check, X } from "lucide-react"
 import OptimizedImage from "@/components/shared/optimized-image"
-import { trackFormStart, trackFormSubmitted, trackFormSuccess, trackFormError } from "@/services/events"
+import {
+  trackFormStart,
+  trackFormSubmitted,
+  trackFormSubmittedSuccess,
+  trackFormSubmittedError,
+} from "@/services/events"
 import { submitFormToGoogleSheets } from "@/services/form-service"
 
 interface ContactFormProps {
@@ -198,7 +203,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
         console.log("Formulario enviado exitosamente")
 
         // Trackear éxito
-        trackFormSuccess("contact_form", currentPage)
+        trackFormSubmittedSuccess("contact_form", currentPage)
         setSubmitSuccess(true)
 
         // Resetear el formulario
@@ -226,7 +231,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
 
         // Trackear error
         const errorMessage = error instanceof Error ? error.message : "Unknown error"
-        trackFormError("contact_form", currentPage, errorMessage)
+        trackFormSubmittedError("contact_form", currentPage, errorMessage)
 
         setSubmitError(
           "Hubo un error al enviar el formulario. Por favor, envía un email a simon@red-futura.com o inténtalo de nuevo.",
@@ -301,7 +306,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           <div className="flex items-center mt-6">
             <div className="relative h-14 w-14 rounded-full overflow-hidden mr-4 border-2 border-white">
               <OptimizedImage
-                src="/contemplative-artist.png"
+                src="/founder-jorge.png"
                 alt="Jorge Pocztaruk"
                 fill
                 className="object-cover"

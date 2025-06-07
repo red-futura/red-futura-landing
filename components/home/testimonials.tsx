@@ -13,7 +13,7 @@ const testimonials = [
     position: "R Arenaza",
     content:
       "Estoy super contento con el grupo. Vivo en un pueblo muy pequeño y la única forma de competir con las grandes cadenas es a través de la red. Jorge siempre se preocupa y me ayuda a conseguir nuevos proveedores!",
-    image: "/placeholder.svg?height=200&width=200&text=Ricardo+Clerici",
+    image: "/placeholder.svg?height=200&width=200",
   },
   {
     id: 2,
@@ -21,7 +21,7 @@ const testimonials = [
     position: "Cooperativa Pipeca",
     content:
       "El asesoramiento personalizado de Red Futura ha sido clave para optimizar nuestro inventario. Ahora tenemos los productos que nuestros clientes realmente buscan.",
-    image: "/placeholder.svg?height=200&width=200&text=Ricardo+Candina",
+    image: "/placeholder.svg?height=200&width=200",
   },
   {
     id: 3,
@@ -29,7 +29,7 @@ const testimonials = [
     position: "Salmeron Hogar",
     content:
       "La red de proveedores a la que tenemos acceso gracias a Red Futura nos ha permitido expandir nuestra oferta de productos y diferenciarnos de la competencia.",
-    image: "/placeholder.svg?height=200&width=200&text=Horacio+Salmeron",
+    image: "/placeholder.svg?height=200&width=200",
   },
   {
     id: 4,
@@ -37,7 +37,7 @@ const testimonials = [
     position: "Catedral Andina",
     content:
       "Gracias a Red Futura hemos podido competir con grandes cadenas. La colaboración entre comercios nos ha permitido crecer en un mercado cada vez más competitivo.",
-    image: "/placeholder.svg?height=200&width=200&text=Lionel+Giorgi",
+    image: "/placeholder.svg?height=200&width=200",
   },
   {
     id: 5,
@@ -45,7 +45,7 @@ const testimonials = [
     position: "Lombardo Hogar",
     content:
       "Los eventos y capacitaciones de Red Futura nos mantienen actualizados sobre las últimas tendencias del mercado. Es mucho más que una red de compras.",
-    image: "/placeholder.svg?height=200&width=200&text=Flavia+Lombardo",
+    image: "/placeholder.svg?height=200&width=200",
   },
 ]
 
