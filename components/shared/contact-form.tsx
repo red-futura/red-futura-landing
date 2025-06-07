@@ -302,8 +302,8 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           <div className="flex items-center mt-6">
             <div className="relative h-14 w-14 rounded-full overflow-hidden mr-4 border-2 border-white">
               <OptimizedImage
-                src="/logo.png"
-                alt="Red Futura Logo"
+                src="/jorge-founder.jpeg"
+                alt="Jorge Pocztaruk, Fundador de Red Futura"
                 fill
                 className="object-cover"
                 containerClassName="h-full w-full"
