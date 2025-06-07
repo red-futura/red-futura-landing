@@ -6,6 +6,7 @@ import { Check, X } from "lucide-react"
 import OptimizedImage from "@/components/shared/optimized-image"
 import { trackFormStart, trackFormSubmitted, trackFormSuccess, trackFormError } from "@/services/events"
 import { submitFormToGoogleSheets } from "@/services/form-service"
+import { getComerciosCountSync } from "@/services/location-service"
 
 interface ContactFormProps {
   onSuccess?: () => void
@@ -280,7 +281,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
               <div className="bg-white/20 rounded-full p-1 mr-3">
                 <Check className="h-4 w-4 text-white" />
               </div>
-              <p className="text-white">Juntá fuerzas con +140 comercios</p>
+              <p className="text-white">Juntá fuerzas con +{getComerciosCountSync()} comercios</p>
             </div>
 
             <div className="flex items-center">
