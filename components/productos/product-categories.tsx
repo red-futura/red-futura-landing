@@ -83,9 +83,17 @@ const productCategories = [
 
 export default function ProductCategories() {
   const [mounted, setMounted] = useState(false)
+  const [categoriesLoaded, setCategoriesLoaded] = useState(false)
 
   useEffect(() => {
     setMounted(true)
+
+    // Simular carga de categorías
+    const loadCategories = setTimeout(() => {
+      setCategoriesLoaded(true)
+    }, 800) // Pequeño delay para mostrar el loading
+
+    return () => clearTimeout(loadCategories)
   }, [])
 
   // No renderizar hasta que el componente esté montado en el cliente
@@ -94,6 +102,19 @@ export default function ProductCategories() {
       <div className="py-8">
         <div className="flex justify-center items-center py-12">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-redfutura-blue"></div>
+        </div>
+      </div>
+    )
+  }
+
+  // Mostrar loading mientras se cargan las categorías - SOLO RUEDITA
+  if (!categoriesLoaded) {
+    return (
+      <div className="py-8">
+        <div className="content-container">
+          <div className="flex justify-center items-center py-12">
+            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-redfutura-blue"></div>
+          </div>
         </div>
       </div>
     )
@@ -121,73 +142,103 @@ export default function ProductCategories() {
       <div className="content-container">
         {/* Nivel 1: Desktop - 2 renglones, texto largo, tamaño normal */}
         <div className="hidden xl:grid grid-cols-7 gap-4">
-          {productCategories.map((category) => (
-            <button
+          {productCategories.map((category, index) => (
+            <div
               key={category.id}
-              onClick={() => handleCategoryClick(category.id)}
-              className="group flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 border border-gray-100 hover:border-redfutura-blue/20"
+              className={`transform transition-all duration-300 ease-out ${
+                categoriesLoaded ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+              }`}
+              style={{
+                willChange: "transform, opacity",
+                transitionDelay: `${index * 50}ms`,
+              }}
             >
-              <div className="w-14 h-14 mb-3 flex items-center justify-center">
-                <Image
-                  src={category.icon || "/placeholder.svg"}
-                  alt={category.title}
-                  width={56}
-                  height={56}
-                  className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300"
-                />
-              </div>
-              <span className="text-xs font-medium text-redfutura-blue text-center leading-tight group-hover:text-redfutura-red transition-colors">
-                {getDisplayText(category, "desktop")}
-              </span>
-            </button>
+              <button
+                onClick={() => handleCategoryClick(category.id)}
+                className="group flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 border border-gray-100 hover:border-redfutura-blue/20 w-full"
+              >
+                <div className="w-14 h-14 mb-3 flex items-center justify-center">
+                  <Image
+                    src={category.icon || "/placeholder.svg"}
+                    alt={category.title}
+                    width={56}
+                    height={56}
+                    className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300"
+                  />
+                </div>
+                <span className="text-xs font-medium text-redfutura-blue text-center leading-tight group-hover:text-redfutura-red transition-colors">
+                  {getDisplayText(category, "desktop")}
+                </span>
+              </button>
+            </div>
           ))}
         </div>
 
         {/* Nivel 2: Tablet - 3 renglones, texto corto, tamaño medio */}
         <div className="hidden md:grid xl:hidden grid-cols-5 gap-3">
-          {productCategories.map((category) => (
-            <button
+          {productCategories.map((category, index) => (
+            <div
               key={category.id}
-              onClick={() => handleCategoryClick(category.id)}
-              className="group flex flex-col items-center p-3 bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 border border-gray-100 hover:border-redfutura-blue/20"
+              className={`transform transition-all duration-300 ease-out ${
+                categoriesLoaded ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+              }`}
+              style={{
+                willChange: "transform, opacity",
+                transitionDelay: `${index * 40}ms`,
+              }}
             >
-              <div className="w-12 h-12 mb-2 flex items-center justify-center">
-                <Image
-                  src={category.icon || "/placeholder.svg"}
-                  alt={category.title}
-                  width={48}
-                  height={48}
-                  className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300"
-                />
-              </div>
-              <span className="text-xs font-medium text-redfutura-blue text-center leading-tight group-hover:text-redfutura-red transition-colors">
-                {getDisplayText(category, "tablet")}
-              </span>
-            </button>
+              <button
+                onClick={() => handleCategoryClick(category.id)}
+                className="group flex flex-col items-center p-3 bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 border border-gray-100 hover:border-redfutura-blue/20 w-full"
+              >
+                <div className="w-12 h-12 mb-2 flex items-center justify-center">
+                  <Image
+                    src={category.icon || "/placeholder.svg"}
+                    alt={category.title}
+                    width={48}
+                    height={48}
+                    className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300"
+                  />
+                </div>
+                <span className="text-xs font-medium text-redfutura-blue text-center leading-tight group-hover:text-redfutura-red transition-colors">
+                  {getDisplayText(category, "tablet")}
+                </span>
+              </button>
+            </div>
           ))}
         </div>
 
         {/* Nivel 3: Móvil - 3 renglones, iconos chicos, texto y letra más pequeños */}
         <div className="grid md:hidden grid-cols-3 gap-2">
-          {productCategories.map((category) => (
-            <button
+          {productCategories.map((category, index) => (
+            <div
               key={category.id}
-              onClick={() => handleCategoryClick(category.id)}
-              className="group flex flex-col items-center p-2 bg-white rounded-lg shadow-sm hover:shadow-md transition-all duration-300 border border-gray-100 hover:border-redfutura-blue/20"
+              className={`transform transition-all duration-300 ease-out ${
+                categoriesLoaded ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+              }`}
+              style={{
+                willChange: "transform, opacity",
+                transitionDelay: `${index * 30}ms`,
+              }}
             >
-              <div className="w-8 h-8 mb-1 flex items-center justify-center">
-                <Image
-                  src={category.icon || "/placeholder.svg"}
-                  alt={category.title}
-                  width={32}
-                  height={32}
-                  className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300"
-                />
-              </div>
-              <span className="text-[10px] font-medium text-redfutura-blue text-center leading-tight group-hover:text-redfutura-red transition-colors">
-                {getDisplayText(category, "mobile")}
-              </span>
-            </button>
+              <button
+                onClick={() => handleCategoryClick(category.id)}
+                className="group flex flex-col items-center p-2 bg-white rounded-lg shadow-sm hover:shadow-md transition-all duration-300 border border-gray-100 hover:border-redfutura-blue/20 w-full"
+              >
+                <div className="w-8 h-8 mb-1 flex items-center justify-center">
+                  <Image
+                    src={category.icon || "/placeholder.svg"}
+                    alt={category.title}
+                    width={32}
+                    height={32}
+                    className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300"
+                  />
+                </div>
+                <span className="text-[10px] font-medium text-redfutura-blue text-center leading-tight group-hover:text-redfutura-red transition-colors">
+                  {getDisplayText(category, "mobile")}
+                </span>
+              </button>
+            </div>
           ))}
         </div>
       </div>

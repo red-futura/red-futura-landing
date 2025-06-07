@@ -261,12 +261,14 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* VERSIÓN MOBILE - 3 SECCIONES CENTRADAS CON ESPACIADO IGUAL */}
-        <div className={`${isSmallScreen ? "flex flex-col items-center justify-center text-center h-full" : "hidden"}`}>
-          {/* SECCIÓN 1: Título y Subtítulo */}
+        {/* VERSIÓN MOBILE - LAYOUT ARMONIOSO Y EQUILIBRADO */}
+        <div
+          className={`${isSmallScreen ? "flex flex-col items-center justify-center text-center h-full px-4 py-8" : "hidden"}`}
+        >
+          {/* SECCIÓN 1: Título y Subtítulo - Espaciado optimizado */}
           <div className="flex flex-col items-center mb-8">
             <h1
-              className={`hero-title text-center text-xl leading-tight tracking-tight mb-6 px-4 transition-all duration-400 ease-out transform ${
+              className={`hero-title text-center text-2xl leading-tight tracking-tight mb-5 transition-all duration-400 ease-out transform ${
                 showTitle ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
               }`}
               style={{ willChange: "transform, opacity" }}
@@ -275,7 +277,7 @@ export default function Hero() {
             </h1>
 
             <p
-              className={`hero-subtitle text-center text-sm leading-tight font-medium px-4 transition-all duration-400 ease-out transform ${
+              className={`hero-subtitle text-center text-base leading-snug font-medium transition-all duration-400 ease-out transform ${
                 showSubtitle ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
               }`}
               style={{ willChange: "transform, opacity" }}
@@ -284,9 +286,9 @@ export default function Hero() {
             </p>
           </div>
 
-          {/* SECCIÓN 2: CTA y Disclaimer */}
+          {/* SECCIÓN 2: CTA y Disclaimer - Centrado y prominente */}
           <div
-            className={`w-full px-6 mb-8 transition-all duration-400 ease-out transform ${
+            className={`w-full max-w-xs mx-auto mb-8 transition-all duration-400 ease-out transform ${
               showCTA ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
             }`}
             style={{ willChange: "transform, opacity" }}
@@ -295,26 +297,26 @@ export default function Hero() {
               ref={ctaRef}
               href="#"
               onClick={handleContactClick}
-              className="w-full block bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium !rounded-md shadow-md hover:shadow-lg transition-all duration-300 text-center py-4 px-6 text-lg mb-3"
+              className="w-full block bg-redfutura-red hover:bg-redfutura-red-dark text-white font-bold !rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 text-center py-4 px-6 text-lg mb-4"
             >
-              Te explicamos como
+              Te explicamos cómo
             </a>
 
-            <p className="text-white opacity-80 text-xs leading-tight text-center">
+            <p className="text-white opacity-90 text-sm leading-relaxed text-center font-medium">
               {line1}
               <br />
               {line2}
             </p>
           </div>
 
-          {/* SECCIÓN 3: Cartelitos */}
+          {/* SECCIÓN 3: Cartelitos - Cuadrados y compactos, SIN subtítulos */}
           <div
-            className={`w-full px-4 transition-all duration-400 ease-out transform ${
+            className={`w-full transition-all duration-400 ease-out transform ${
               showCards ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
             }`}
             style={{ willChange: "transform, opacity" }}
           >
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-4 gap-2 max-w-sm mx-auto">
               <div className="flex flex-col items-center">
                 <ValueCard
                   title="Importación Directa"
