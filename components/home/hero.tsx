@@ -22,6 +22,12 @@ export default function Hero() {
   const [showCard2, setShowCard2] = useState(false)
   const [showCard3, setShowCard3] = useState(false)
   const [showCard4, setShowCard4] = useState(false)
+  const [isClient, setIsClient] = useState(false)
+
+  // Establecer que estamos en el cliente después del primer renderizado
+  useEffect(() => {
+    setIsClient(true)
+  }, [])
 
   const handleContactClick = (e) => {
     e.preventDefault()
@@ -35,6 +41,8 @@ export default function Hero() {
 
   // Efecto para detectar tamaño de pantalla y medir el ancho del CTA
   useEffect(() => {
+    if (!isClient) return
+
     const handleResize = () => {
       const smallScreen = window.innerWidth < 640
       const verySmallScreen = window.innerWidth < 360
@@ -48,10 +56,12 @@ export default function Hero() {
     // Añadir listener
     window.addEventListener("resize", handleResize)
     return () => window.removeEventListener("resize", handleResize)
-  }, [])
+  }, [isClient])
 
   // Secuencia de animación controlada y fluida
   useEffect(() => {
+    if (!isClient) return
+
     // Primero activamos la carga de la imagen de fondo
     setIsLoaded(true)
 
@@ -111,12 +121,95 @@ export default function Hero() {
         clearTimeout(card4Timer)
       }
     }
-  }, [isSmallScreen])
+  }, [isSmallScreen, isClient])
 
   // Texto único para todas las pantallas - ACTUALIZADO
   const titleText = "Somos una Red de Compras de electrónica, muebles y artículos para el hogar"
   const subtitleText =
     "Mas de 150 comercios ya son parte, facilitando su acceso a proveedores, tanto nacionales como internacionales"
+
+  // Si no estamos en el cliente, renderizar una versión simplificada
+  if (!isClient) {
+    return (
+      <section
+        id="top"
+        className="relative bg-redfutura-blue h-[80vh] sm:h-[90vh] min-h-[550px] sm:min-h-[600px] max-h-[800px] sm:max-h-[900px] overflow-hidden"
+      >
+        <div className="absolute inset-0 z-0">
+          <Image
+            src="/electronics-store-blurred.jpeg"
+            alt="Tienda de electrónica"
+            fill
+            priority={true}
+            quality={80}
+            sizes="100vw"
+            className="object-cover"
+            placeholder="blur"
+            blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAoHBwkHBgoJCAkLCwoMDxkQDw4ODx4WFxIZJCAmJSMgIyIoLTkwKCo2KyIjMkQyNjs9QEBAJjBGS0U+Sjk/QD3/2wBDAQsLCw8NDx0QEB09KSMpPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT3/wAARCAAIAAoDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAb/xAAhEAACAQIGAwAAAAAAAAAAAAABAgMABAUGERIhMUFRcf/EABQBAQAAAAAAAAAAAAAAAAAAAAD/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCZTWxuJbK3ubSSG4hkGUkTtWU9QQeRQUADP//Z"
+            unoptimized={true}
+          />
+        </div>
+
+        <div className="absolute inset-0 bg-redfutura-blue bg-opacity-75 z-10"></div>
+
+        <div className="content-container relative z-20 h-full flex flex-col justify-center">
+          <div className="max-w-2xl">
+            <h1 className="hero-title mb-6 text-3xl md:text-4xl lg:text-5xl leading-tight">{titleText}</h1>
+
+            <p className="hero-subtitle text-base md:text-lg lg:text-xl leading-snug mb-8">{subtitleText}</p>
+
+            <div className="mt-4 md:mt-8 flex flex-col items-start">
+              <div className="flex flex-col items-center w-auto">
+                <a
+                  ref={ctaRef}
+                  href="#"
+                  onClick={handleContactClick}
+                  className="w-full bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium !rounded-md shadow-sm hover:shadow-lg transition-all duration-300 text-center py-3 px-8 text-lg"
+                >
+                  Te explicamos como
+                </a>
+
+                <div className="w-full mt-3">
+                  <p className="text-white opacity-80 text-sm leading-tight text-center">
+                    {line1}
+                    <br />
+                    {line2}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-col items-end mt-8 md:mt-0 md:ml-8 md:w-auto md:self-start">
+            <ValueCard
+              title="Importación Directa"
+              subtitle="+Margen!"
+              icon={<Ship className="text-redfutura-red h-8 w-8" />}
+              smallScreen={false}
+            />
+            <ValueCard
+              title="Compras Grupales"
+              subtitle="+Margen"
+              icon={<Users className="text-green-500 h-8 w-8" />}
+              smallScreen={false}
+            />
+            <ValueCard
+              title="Aperturas de cuenta"
+              subtitle="+Financiacion"
+              icon={<DollarSign className="text-yellow-500 h-8 w-8" />}
+              smallScreen={false}
+            />
+            <ValueCard
+              title="Marketing digital"
+              subtitle="+Clientes"
+              icon={<Globe className="text-blue-400 h-8 w-8" />}
+              smallScreen={false}
+            />
+          </div>
+        </div>
+      </section>
+    )
+  }
 
   return (
     <section
@@ -244,7 +337,7 @@ export default function Hero() {
               />
             </div>
 
-            {/* Cuarto cartelito - Gestión de redes */}
+            {/* Cuarto cartelito - Marketing digital */}
             <div
               className={`transform transition-all duration-300 ease-out ${
                 showCard4 ? "opacity-100 translate-x-0" : "opacity-0 translate-x-6"
@@ -261,12 +354,12 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* VERSIÓN MOBILE - 3 SECCIONES CENTRADAS CON ESPACIADO IGUAL */}
-        <div className={`${isSmallScreen ? "flex flex-col items-center justify-center text-center h-full" : "hidden"}`}>
-          {/* SECCIÓN 1: Título y Subtítulo */}
-          <div className="flex flex-col items-center mb-8">
+        {/* VERSIÓN MOBILE */}
+        <div className={`${isSmallScreen ? "block" : "hidden"}`}>
+          <div className="max-w-2xl">
+            {/* Título principal con animación de slide up */}
             <h1
-              className={`hero-title text-center text-xl leading-tight tracking-tight mb-6 px-4 transition-all duration-400 ease-out transform ${
+              className={`hero-title mb-6 text-3xl leading-tight transition-all duration-400 ease-out transform ${
                 showTitle ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
               }`}
               style={{ willChange: "transform, opacity" }}
@@ -274,86 +367,75 @@ export default function Hero() {
               {titleText}
             </h1>
 
+            {/* Subtítulo con animación de slide up */}
             <p
-              className={`hero-subtitle text-center text-sm leading-tight font-medium px-4 transition-all duration-400 ease-out transform ${
+              className={`hero-subtitle text-base leading-snug mb-8 transition-all duration-400 ease-out transform ${
                 showSubtitle ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
               }`}
               style={{ willChange: "transform, opacity" }}
             >
               {subtitleText}
             </p>
-          </div>
 
-          {/* SECCIÓN 2: CTA y Disclaimer */}
-          <div
-            className={`w-full px-6 mb-8 transition-all duration-400 ease-out transform ${
-              showCTA ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
-            }`}
-            style={{ willChange: "transform, opacity" }}
-          >
-            <a
-              ref={ctaRef}
-              href="#"
-              onClick={handleContactClick}
-              className="w-full block bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium !rounded-md shadow-md hover:shadow-lg transition-all duration-300 text-center py-4 px-6 text-lg mb-3"
+            {/* Botón CTA con animación de slide up */}
+            <div
+              className={`mt-4 flex flex-col items-start transition-all duration-400 ease-out transform ${
+                showCTA ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
+              }`}
+              style={{ willChange: "transform, opacity" }}
             >
-              Te explicamos como
-            </a>
+              <div className="flex flex-col items-center w-auto">
+                <a
+                  ref={ctaRef}
+                  href="#"
+                  onClick={handleContactClick}
+                  className="w-full bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium !rounded-md shadow-sm hover:shadow-lg transition-all duration-300 text-center py-3 px-8 text-lg"
+                >
+                  Te explicamos como
+                </a>
 
-            <p className="text-white opacity-80 text-xs leading-tight text-center">
-              {line1}
-              <br />
-              {line2}
-            </p>
-          </div>
-
-          {/* SECCIÓN 3: Cartelitos */}
-          <div
-            className={`w-full px-4 transition-all duration-400 ease-out transform ${
-              showCards ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
-            }`}
-            style={{ willChange: "transform, opacity" }}
-          >
-            <div className="grid grid-cols-4 gap-2">
-              <div className="flex flex-col items-center">
-                <ValueCard
-                  title="Importación Directa"
-                  subtitle=""
-                  icon={<Ship className="text-redfutura-red h-6 w-6" />}
-                  smallScreen={true}
-                  compact={true}
-                />
+                {/* Texto debajo del CTA */}
+                <div className="w-full mt-3">
+                  <p className="text-white opacity-80 text-sm leading-tight text-center">
+                    {line1}
+                    <br />
+                    {line2}
+                  </p>
+                </div>
               </div>
+            </div>
 
-              <div className="flex flex-col items-center">
-                <ValueCard
-                  title="Compras Grupales"
-                  subtitle=""
-                  icon={<Users className="text-green-500 h-6 w-6" />}
-                  smallScreen={true}
-                  compact={true}
-                />
-              </div>
-
-              <div className="flex flex-col items-center">
-                <ValueCard
-                  title="Aperturas de cuenta"
-                  subtitle=""
-                  icon={<DollarSign className="text-yellow-500 h-6 w-6" />}
-                  smallScreen={true}
-                  compact={true}
-                />
-              </div>
-
-              <div className="flex flex-col items-center">
-                <ValueCard
-                  title="Marketing digital"
-                  subtitle=""
-                  icon={<Globe className="text-blue-400 h-6 w-6" />}
-                  smallScreen={true}
-                  compact={true}
-                />
-              </div>
+            {/* Cartelitos de valor para mobile - aparecen todos juntos */}
+            <div
+              className={`mt-8 grid grid-cols-2 gap-3 transition-all duration-400 ease-out transform ${
+                showCards ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
+              }`}
+              style={{ willChange: "transform, opacity" }}
+            >
+              <ValueCard
+                title="Importación Directa"
+                subtitle="+Margen!"
+                icon={<Ship className="text-redfutura-red h-6 w-6" />}
+                smallScreen={true}
+              />
+              <ValueCard
+                title="Compras Grupales"
+                subtitle="+Margen"
+                icon={<Users className="text-green-500 h-6 w-6" />}
+                smallScreen={true}
+              />
+              <ValueCard
+                title="Aperturas de cuenta"
+                subtitle="+Financiacion"
+                icon={<DollarSign className="text-yellow-500 h-6 w-6" />}
+                smallScreen={true}
+              />
+              <ValueCard
+                title="Marketing digital"
+                subtitle="+Clientes"
+                icon={<Globe className="text-blue-400 h-6 w-6" />}
+                smallScreen={true}
+              />
             </div>
           </div>
         </div>

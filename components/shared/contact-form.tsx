@@ -48,6 +48,9 @@ const maxDate = new Date()
 maxDate.setDate(maxDate.getDate() + 14)
 const maxDateStr = maxDate.toISOString().split("T")[0]
 
+// Número de comercios para mostrar en el formulario
+const comerciosCount = 150 // Valor por defecto
+
 export default function ContactForm({ onSuccess }: ContactFormProps) {
   const [formData, setFormData] = useState({
     name: "",
@@ -66,6 +69,22 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
   const [validationErrors, setValidationErrors] = useState<Record<string, boolean>>({})
   const [isMessageExpanded, setIsMessageExpanded] = useState(false)
   const [formStarted, setFormStarted] = useState(false)
+  const [isClient, setIsClient] = useState(false)
+  const [dynamicComerciosCount, setDynamicComerciosCount] = useState(comerciosCount)
+
+  // Establecer que estamos en el cliente después del primer renderizado
+  useEffect(() => {
+    setIsClient(true)
+    // Actualizar el contador de comercios solo en el cliente
+    try {
+      const count = getComerciosCountSync()
+      if (count) {
+        setDynamicComerciosCount(count)
+      }
+    } catch (error) {
+      console.error("Error al obtener el conteo de comercios:", error)
+    }
+  }, [])
 
   // Función para obtener la página actual
   const getCurrentPage = (): string => {
@@ -286,7 +305,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
               <div className="bg-white/20 rounded-full p-1 mr-3">
                 <Check className="h-4 w-4 text-white" />
               </div>
-              <p className="text-white">Juntá fuerzas con +{getComerciosCountSync()} comercios</p>
+              <p className="text-white">Juntá fuerzas con +{dynamicComerciosCount} comercios</p>
             </div>
 
             <div className="flex items-center">
@@ -459,6 +478,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                     min={today}
                     max={maxDateStr}
                     onInput={(e) => {
+                      if (!isClient) return
                       const target = e.target as HTMLInputElement
                       if (target.value && !isValidDate(target.value)) {
                         target.setCustomValidity("Por favor selecciona un día de lunes a viernes")
