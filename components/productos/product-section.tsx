@@ -30,9 +30,12 @@ export default function ProductSection({ title, description, products = [], sect
   const [canScrollLeft, setCanScrollLeft] = useState(false)
   const [canScrollRight, setCanScrollRight] = useState(false)
   const [visibleCards, setVisibleCards] = useState(4)
-  const [currentIndex, setCurrentIndex] = useState(0)
   const [screenSize, setScreenSize] = useState("large")
   const { openModal } = useContactModal()
+  const titleRefs = useRef<(HTMLHeadingElement | null)[]>([])
+
+  // Estado para controlar qué títulos están truncados
+  const [truncatedTitles, setTruncatedTitles] = useState<{ [key: number]: boolean }>({})
 
   useEffect(() => {
     const updateVisibleCards = () => {
@@ -54,46 +57,66 @@ export default function ProductSection({ title, description, products = [], sect
     return () => window.removeEventListener("resize", updateVisibleCards)
   }, [])
 
+  // Detectar títulos truncados
   useEffect(() => {
-    setCanScrollLeft(currentIndex > 0)
-    setCanScrollRight(currentIndex < products.length - visibleCards)
-  }, [currentIndex, products.length, visibleCards])
+    const checkTruncatedTitles = () => {
+      const newTruncatedTitles: { [key: number]: boolean } = {}
 
-  useEffect(() => {
-    setCurrentIndex(0)
+      titleRefs.current.forEach((titleRef, index) => {
+        if (titleRef) {
+          // Comparar el ancho del contenido con el ancho visible
+          const isTruncated = titleRef.scrollWidth > titleRef.clientWidth
+          newTruncatedTitles[index] = isTruncated
+        }
+      })
 
-    if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollLeft = 0
+      setTruncatedTitles(newTruncatedTitles)
     }
-  }, [products, visibleCards])
+
+    // Ejecutar después de que el DOM se actualice
+    const timer = setTimeout(checkTruncatedTitles, 500)
+
+    // Volver a verificar en resize
+    window.addEventListener("resize", checkTruncatedTitles)
+
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener("resize", checkTruncatedTitles)
+    }
+  }, [products, screenSize])
+
+  // Detectar si se puede hacer scroll
+  useEffect(() => {
+    const checkScrollability = () => {
+      if (scrollContainerRef.current) {
+        const container = scrollContainerRef.current
+        setCanScrollLeft(container.scrollLeft > 0)
+        setCanScrollRight(container.scrollLeft < container.scrollWidth - container.clientWidth)
+      }
+    }
+
+    checkScrollability()
+
+    const container = scrollContainerRef.current
+    if (container) {
+      container.addEventListener("scroll", checkScrollability)
+      return () => container.removeEventListener("scroll", checkScrollability)
+    }
+  }, [products])
 
   const scrollLeft = () => {
-    if (currentIndex > 0) {
-      const newIndex = currentIndex - 1
-      setCurrentIndex(newIndex)
-
-      if (scrollContainerRef.current) {
-        const cards = Array.from(scrollContainerRef.current.children)
-        if (cards.length > newIndex) {
-          const targetCard = cards[newIndex] as HTMLElement
-          scrollContainerRef.current.scrollLeft = targetCard.offsetLeft
-        }
-      }
+    if (scrollContainerRef.current) {
+      const container = scrollContainerRef.current
+      const cardWidth = container.children[0]?.clientWidth || 200
+      container.scrollBy({ left: -cardWidth, behavior: "smooth" })
     }
   }
 
   const scrollRight = () => {
-    if (currentIndex < products.length - visibleCards) {
-      const newIndex = currentIndex + 1
-      setCurrentIndex(newIndex)
-
-      if (scrollContainerRef.current) {
-        const cards = Array.from(scrollContainerRef.current.children)
-        if (cards.length > newIndex) {
-          const targetCard = cards[newIndex] as HTMLElement
-          scrollContainerRef.current.scrollLeft = targetCard.offsetLeft
-        }
-      }
+    if (scrollContainerRef.current) {
+      const container = scrollContainerRef.current
+      const cardWidth = container.children[0]?.clientWidth || 200
+      container.scrollBy({ left: cardWidth, behavior: "smooth" })
     }
   }
 
@@ -139,6 +162,14 @@ export default function ProductSection({ title, description, products = [], sect
     })
   }
 
+  // Determinar la clase de line-clamp según el tamaño de pantalla
+  const getTitleLineClampClass = () => {
+    if (screenSize === "small" || screenSize === "medium") {
+      return "line-clamp-2"
+    }
+    return "line-clamp-1"
+  }
+
   return (
     <section id={sectionId} className="py-8 border-t border-gray-200 w-full">
       <div className="content-container mb-6 flex justify-between items-center">
@@ -153,33 +184,38 @@ export default function ProductSection({ title, description, products = [], sect
       </div>
 
       <div className="w-full relative">
-        <button
-          onClick={scrollLeft}
-          className={`absolute left-1 top-1/2 -translate-y-1/2 z-10 bg-white !rounded-full p-2 shadow-md hover:bg-gray-50 transition-all ${
-            canScrollLeft ? "opacity-100" : "opacity-50 cursor-not-allowed"
-          }`}
-          disabled={!canScrollLeft}
-          aria-label="Ver producto anterior"
-        >
-          <ChevronLeft className="h-5 w-5 text-redfutura-blue" />
-        </button>
+        {/* Flechas de navegación - Solo en small screen */}
+        {screenSize === "small" && (
+          <>
+            <button
+              onClick={scrollLeft}
+              className={`absolute left-1 top-1/2 -translate-y-1/2 z-10 bg-gray-100 hover:bg-gray-200 text-redfutura-blue p-2 rounded-full transition-all ${
+                canScrollLeft ? "opacity-100" : "opacity-50 cursor-not-allowed"
+              }`}
+              disabled={!canScrollLeft}
+              aria-label="Ver producto anterior"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
 
-        <button
-          onClick={scrollRight}
-          className={`absolute right-1 top-1/2 -translate-y-1/2 z-10 bg-white !rounded-full p-2 shadow-md hover:bg-gray-50 transition-all ${
-            canScrollRight ? "opacity-100" : "opacity-50 cursor-not-allowed"
-          }`}
-          disabled={!canScrollRight}
-          aria-label="Ver siguiente producto"
-        >
-          <ChevronRight className="h-5 w-5 text-redfutura-blue" />
-        </button>
+            <button
+              onClick={scrollRight}
+              className={`absolute right-1 top-1/2 -translate-y-1/2 z-10 bg-gray-100 hover:bg-gray-200 text-redfutura-blue p-2 rounded-full transition-all ${
+                canScrollRight ? "opacity-100" : "opacity-50 cursor-not-allowed"
+              }`}
+              disabled={!canScrollRight}
+              aria-label="Ver siguiente producto"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </>
+        )}
 
-        <div className="w-full overflow-hidden">
+        <div className="w-full">
           <div className="content-container px-0">
             <div
               ref={scrollContainerRef}
-              className="flex overflow-hidden pb-4 -mx-0 snap-none"
+              className="flex overflow-x-auto pb-4 gap-4 snap-x snap-mandatory scrollbar-hide"
               style={{
                 scrollbarWidth: "none",
                 msOverflowStyle: "none",
@@ -188,44 +224,60 @@ export default function ProductSection({ title, description, products = [], sect
             >
               {products.length > 0 ? (
                 products.map((product, index) => (
-                  <div
-                    key={product.id}
-                    className={`flex-shrink-0 ${index > 0 ? "ml-4" : ""} ${getCardWidthClasses()} min-w-[150px]`}
-                  >
-                    <div className="bg-white !rounded-xl shadow-none hover:shadow-md transition-all duration-300 border border-gray-100 h-full flex flex-col overflow-hidden hover-elevate">
-                      <div className="relative h-40 sm:h-48 flex items-center justify-center p-2 bg-white !rounded-t-xl">
+                  <div key={product.id} className={`flex-shrink-0 ${getCardWidthClasses()} min-w-[150px] snap-start`}>
+                    {/* Card con altura fija uniforme */}
+                    <div className="bg-white !rounded-xl shadow-none hover:shadow-md transition-all duration-300 border border-gray-100 h-[320px] sm:h-[360px] flex flex-col overflow-hidden hover-elevate">
+                      <div className="relative h-40 sm:h-48 flex items-center justify-center p-2 bg-white !rounded-t-xl flex-shrink-0">
                         <Image
                           src={getSafeImageUrl(product.image) || "/placeholder.svg"}
                           alt={product.name || "Producto"}
                           width={160}
                           height={160}
                           className="object-contain max-h-full max-w-full transition-transform hover:scale-105"
+                          priority={index < 8}
+                          loading={index < 8 ? "eager" : "lazy"}
                         />
                       </div>
 
-                      <div className="p-3 flex flex-col flex-grow bg-white border-t border-gray-100">
-                        <span className="text-xs text-gray-500 uppercase tracking-wider font-medium">
+                      <div className="p-3 flex flex-col flex-grow bg-white border-t border-gray-100 relative min-h-0">
+                        <span className="text-xs text-gray-500 uppercase tracking-wider font-medium flex-shrink-0">
                           {product.brand}
                         </span>
-                        <h3
-                          className={`font-medium text-redfutura-blue mb-2 text-sm sm:text-base overflow-hidden text-ellipsis ${
-                            screenSize === "small" ? "line-clamp-2 whitespace-normal" : "line-clamp-1 whitespace-nowrap"
-                          }`}
-                        >
-                          {product.name}
-                        </h3>
 
+                        {/* Título del producto con altura fija */}
                         <div
-                          className={`${screenSize === "small" ? "min-h-[2rem]" : "min-h-[2.5rem]"} sm:min-h-[3rem] mb-3`}
+                          className={`${screenSize === "large" ? "h-6" : "h-8 sm:h-12"} mb-2 flex items-start relative flex-shrink-0`}
                         >
+                          <h3
+                            ref={(el) => (titleRefs.current[index] = el)}
+                            className={`font-medium text-redfutura-blue text-sm sm:text-base ${getTitleLineClampClass()} leading-tight ${truncatedTitles[index] ? "cursor-help" : ""}`}
+                            title={truncatedTitles[index] ? product.name : undefined}
+                          >
+                            {product.name}
+                          </h3>
+
+                          {/* Tooltip que aparece en hover SOLO si el título está truncado */}
+                          {truncatedTitles[index] && (
+                            <div className="absolute bottom-full left-0 mb-2 px-2 py-1 bg-gray-800 text-white text-xs rounded opacity-0 hover:opacity-100 focus:opacity-100 transition-opacity duration-200 pointer-events-none z-20 whitespace-normal max-w-xs">
+                              {product.name}
+                              <div className="absolute top-full left-4 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-gray-800"></div>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Descripción que ocupa el espacio disponible */}
+                        <div className="flex-grow mb-3 min-h-0">
                           {product.description ? (
-                            <p className="text-gray-600 text-xs sm:text-sm line-clamp-2">{product.description}</p>
+                            <p className="text-gray-600 text-xs sm:text-sm line-clamp-2 leading-tight">
+                              {product.description}
+                            </p>
                           ) : (
                             <div className="h-full"></div>
                           )}
                         </div>
 
-                        <div className="mt-auto">
+                        {/* Botón siempre al final */}
+                        <div className="flex-shrink-0">
                           <button
                             onClick={() => handleProductConsult(product)}
                             className="bg-gray-100 hover:bg-gray-200 text-redfutura-blue font-medium py-1.5 px-3 !rounded-md border border-gray-200 transition-all duration-300 w-full text-center text-xs"

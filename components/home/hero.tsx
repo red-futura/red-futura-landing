@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react"
 import { useContactModal } from "@/contexts/contact-modal-context"
-import { trackCTAContactForm } from "@/services/events"
+import { trackCTAContactForm, trackHeroNavigation } from "@/services/events"
 import Image from "next/image"
 import ValueCard from "@/components/home/value-card"
 import { Ship, DollarSign, Globe, Users } from "lucide-react"
@@ -27,6 +27,18 @@ export default function Hero() {
     e.preventDefault()
     trackCTAContactForm("home", "hero")
     openModal()
+  }
+
+  const handleProveedoresClick = (e) => {
+    e.preventDefault()
+    trackHeroNavigation("proveedores")
+    window.location.href = "/proveedores"
+  }
+
+  const handleProductosClick = (e) => {
+    e.preventDefault()
+    trackHeroNavigation("productos")
+    window.location.href = "/productos"
   }
 
   // Dividir el texto en dos líneas más equilibradas
@@ -261,23 +273,27 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* VERSIÓN MOBILE - LAYOUT ARMONIOSO Y EQUILIBRADO */}
+        {/* VERSIÓN MOBILE - LAYOUT OPTIMIZADO */}
         <div
-          className={`${isSmallScreen ? "flex flex-col items-center justify-center text-center h-full px-4 py-8" : "hidden"}`}
+          className={`${isSmallScreen ? "flex flex-col items-center justify-center text-center h-full px-4 py-6" : "hidden"}`}
         >
-          {/* SECCIÓN 1: Título y Subtítulo - Espaciado optimizado */}
-          <div className="flex flex-col items-center mb-8">
+          {/* SECCIÓN 1: Título y Subtítulo */}
+          <div className="flex flex-col items-center mb-6">
             <h1
-              className={`hero-title text-center text-2xl leading-tight tracking-tight mb-5 transition-all duration-400 ease-out transform ${
+              className={`hero-title text-center leading-tight tracking-tight mb-4 transition-all duration-400 ease-out transform ${
                 showTitle ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
               }`}
-              style={{ willChange: "transform, opacity" }}
+              style={{
+                willChange: "transform, opacity",
+                fontSize: "1.6rem",
+                lineHeight: "1.1",
+              }}
             >
               {titleText}
             </h1>
 
             <p
-              className={`hero-subtitle text-center text-base leading-snug font-medium transition-all duration-400 ease-out transform ${
+              className={`hero-subtitle text-center text-sm leading-snug font-medium transition-all duration-400 ease-out transform ${
                 showSubtitle ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
               }`}
               style={{ willChange: "transform, opacity" }}
@@ -286,9 +302,9 @@ export default function Hero() {
             </p>
           </div>
 
-          {/* SECCIÓN 2: CTA y Disclaimer - Centrado y prominente */}
+          {/* SECCIÓN 2: CTA Principal */}
           <div
-            className={`w-full max-w-xs mx-auto mb-8 transition-all duration-400 ease-out transform ${
+            className={`w-full max-w-xs mx-auto mb-4 transition-all duration-400 ease-out transform ${
               showCTA ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
             }`}
             style={{ willChange: "transform, opacity" }}
@@ -297,66 +313,50 @@ export default function Hero() {
               ref={ctaRef}
               href="#"
               onClick={handleContactClick}
-              className="w-full block bg-redfutura-red hover:bg-redfutura-red-dark text-white font-bold !rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 text-center py-4 px-6 text-lg mb-4"
+              className="w-full block bg-redfutura-red hover:bg-redfutura-red-dark text-white font-bold !rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 text-center py-4 px-6 text-lg"
             >
               Te explicamos cómo
             </a>
-
-            <p className="text-white opacity-90 text-sm leading-relaxed text-center font-medium">
-              {line1}
-              <br />
-              {line2}
-            </p>
           </div>
 
-          {/* SECCIÓN 3: Cartelitos - Cuadrados y compactos, SIN subtítulos */}
+          {/* SECCIÓN 3: CTAs Secundarios - 80% del alto del principal */}
           <div
-            className={`w-full transition-all duration-400 ease-out transform ${
+            className={`w-full max-w-sm mx-auto mb-4 transition-all duration-400 ease-out transform ${
               showCards ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
             }`}
             style={{ willChange: "transform, opacity" }}
           >
-            <div className="grid grid-cols-4 gap-2 max-w-sm mx-auto">
-              <div className="flex flex-col items-center">
-                <ValueCard
-                  title="Importación Directa"
-                  subtitle=""
-                  icon={<Ship className="text-redfutura-red h-6 w-6" />}
-                  smallScreen={true}
-                  compact={true}
-                />
-              </div>
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                onClick={handleProveedoresClick}
+                className="bg-gray-100 hover:bg-gray-200 text-redfutura-blue font-medium !rounded-md shadow-md hover:shadow-lg transition-all duration-300 text-center text-sm border border-gray-200"
+                style={{ padding: "0.8rem 0.5rem", lineHeight: "1.2", minHeight: "3rem" }} // 80% del padding del CTA principal
+              >
+                Ver Proveedores
+              </button>
 
-              <div className="flex flex-col items-center">
-                <ValueCard
-                  title="Compras Grupales"
-                  subtitle=""
-                  icon={<Users className="text-green-500 h-6 w-6" />}
-                  smallScreen={true}
-                  compact={true}
-                />
-              </div>
-
-              <div className="flex flex-col items-center">
-                <ValueCard
-                  title="Aperturas de cuenta"
-                  subtitle=""
-                  icon={<DollarSign className="text-yellow-500 h-6 w-6" />}
-                  smallScreen={true}
-                  compact={true}
-                />
-              </div>
-
-              <div className="flex flex-col items-center">
-                <ValueCard
-                  title="Marketing digital"
-                  subtitle=""
-                  icon={<Globe className="text-blue-400 h-6 w-6" />}
-                  smallScreen={true}
-                  compact={true}
-                />
-              </div>
+              <button
+                onClick={handleProductosClick}
+                className="bg-gray-100 hover:bg-gray-200 text-redfutura-blue font-medium !rounded-md shadow-md hover:shadow-lg transition-all duration-300 text-center text-sm border border-gray-200"
+                style={{ padding: "0.8rem 0.5rem", lineHeight: "1.2", minHeight: "3rem" }} // 80% del padding del CTA principal
+              >
+                Ver Productos
+              </button>
             </div>
+          </div>
+
+          {/* SECCIÓN 4: Disclaimer - Al final */}
+          <div
+            className={`w-full max-w-xs mx-auto transition-all duration-400 ease-out transform ${
+              showCards ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
+            }`}
+            style={{ willChange: "transform, opacity" }}
+          >
+            <p className="text-white opacity-90 text-xs leading-relaxed text-center font-medium">
+              {line1}
+              <br />
+              {line2}
+            </p>
           </div>
         </div>
       </div>

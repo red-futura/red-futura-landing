@@ -8,6 +8,7 @@ import { useContactModal } from "@/contexts/contact-modal-context"
 import { getProductCategories } from "@/utils/product-categories"
 import { useEffect } from "react"
 import { animateOnScroll } from "@/utils/animation-utils"
+import { trackCTAClick } from "@/services/events"
 
 export default function Footer() {
   const { openModal } = useContactModal()
@@ -24,8 +25,9 @@ export default function Footer() {
     }
   }, [])
 
-  const handleContactClick = (e) => {
-    e.preventDefault()
+  const handleContactClick = (type: "phone" | "email") => {
+    // Trackear el click con las mismas propiedades que otros CTAs
+    trackCTAClick(`footer_${type}`, "footer")
     openModal()
   }
 
@@ -132,30 +134,27 @@ export default function Footer() {
                   <MapPin className="h-5 w-5 text-redfutura-red mr-2 mt-0.5 transform transition-transform group-hover:scale-110" />
                   <span className="text-sm text-gray-600">La Pampa 2326, Buenos Aires</span>
                 </div>
-                <div className="flex items-start group">
+
+                {/* Teléfono clickeable */}
+                <div
+                  className="flex items-start group cursor-pointer hover:bg-gray-100 p-1 -m-1 rounded transition-colors"
+                  onClick={() => handleContactClick("phone")}
+                >
                   <Phone className="h-5 w-5 text-redfutura-red mr-2 mt-0.5 transform transition-transform group-hover:scale-110" />
-                  <span className="text-sm text-gray-600">+54 9 11 4980-4006</span>
+                  <span className="text-sm text-gray-600 group-hover:text-redfutura-red transition-colors">
+                    +54 9 11 4980-4006
+                  </span>
                 </div>
-                <div className="flex items-start group">
+
+                {/* Email clickeable */}
+                <div
+                  className="flex items-start group cursor-pointer hover:bg-gray-100 p-1 -m-1 rounded transition-colors"
+                  onClick={() => handleContactClick("email")}
+                >
                   <Mail className="h-5 w-5 text-redfutura-red mr-2 mt-0.5 transform transition-transform group-hover:scale-110" />
-                  <span className="text-sm text-gray-600">jorge@red-futura.com</span>
-                </div>
-                <div className="mt-4">
-                  <button
-                    onClick={handleContactClick}
-                    className="text-redfutura-red hover:text-red-700 font-medium text-sm inline-flex items-center group"
-                  >
-                    Enviar mensaje
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="h-4 w-4 ml-1 transform transition-transform group-hover:translate-x-1"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                    </svg>
-                  </button>
+                  <span className="text-sm text-gray-600 group-hover:text-redfutura-red transition-colors">
+                    jorge@red-futura.com
+                  </span>
                 </div>
               </div>
             </div>

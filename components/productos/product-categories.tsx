@@ -91,7 +91,7 @@ export default function ProductCategories() {
     // Simular carga de categorías
     const loadCategories = setTimeout(() => {
       setCategoriesLoaded(true)
-    }, 800) // Pequeño delay para mostrar el loading
+    }, 1200) // Aumentamos el tiempo para que se note mejor la carga
 
     return () => clearTimeout(loadCategories)
   }, [])
@@ -121,7 +121,10 @@ export default function ProductCategories() {
   }
 
   const handleCategoryClick = (categoryId: string) => {
-    scrollToSection(categoryId)
+    // Solo permitir click si las categorías están completamente cargadas
+    if (categoriesLoaded) {
+      scrollToSection(categoryId)
+    }
   }
 
   const getDisplayText = (category: any, screenSize: "mobile" | "tablet" | "desktop") => {
@@ -155,7 +158,12 @@ export default function ProductCategories() {
             >
               <button
                 onClick={() => handleCategoryClick(category.id)}
-                className="group flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 border border-gray-100 hover:border-redfutura-blue/20 w-full"
+                disabled={!categoriesLoaded}
+                className={`group flex flex-col items-center p-4 bg-white rounded-xl shadow-sm transition-all duration-300 border border-gray-100 w-full ${
+                  categoriesLoaded
+                    ? "hover:shadow-md hover:border-redfutura-blue/20 cursor-pointer"
+                    : "cursor-not-allowed opacity-75"
+                }`}
               >
                 <div className="w-14 h-14 mb-3 flex items-center justify-center">
                   <Image
@@ -163,10 +171,16 @@ export default function ProductCategories() {
                     alt={category.title}
                     width={56}
                     height={56}
-                    className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300"
+                    className={`w-full h-full object-contain transition-transform duration-300 ${
+                      categoriesLoaded ? "group-hover:scale-110" : ""
+                    }`}
                   />
                 </div>
-                <span className="text-xs font-medium text-redfutura-blue text-center leading-tight group-hover:text-redfutura-red transition-colors">
+                <span
+                  className={`text-xs font-medium text-center leading-tight transition-colors ${
+                    categoriesLoaded ? "text-redfutura-blue group-hover:text-redfutura-red" : "text-gray-400"
+                  }`}
+                >
                   {getDisplayText(category, "desktop")}
                 </span>
               </button>
@@ -189,7 +203,12 @@ export default function ProductCategories() {
             >
               <button
                 onClick={() => handleCategoryClick(category.id)}
-                className="group flex flex-col items-center p-3 bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 border border-gray-100 hover:border-redfutura-blue/20 w-full"
+                disabled={!categoriesLoaded}
+                className={`group flex flex-col items-center p-3 bg-white rounded-xl shadow-sm transition-all duration-300 border border-gray-100 w-full ${
+                  categoriesLoaded
+                    ? "hover:shadow-md hover:border-redfutura-blue/20 cursor-pointer"
+                    : "cursor-not-allowed opacity-75"
+                }`}
               >
                 <div className="w-12 h-12 mb-2 flex items-center justify-center">
                   <Image
@@ -197,10 +216,16 @@ export default function ProductCategories() {
                     alt={category.title}
                     width={48}
                     height={48}
-                    className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300"
+                    className={`w-full h-full object-contain transition-transform duration-300 ${
+                      categoriesLoaded ? "group-hover:scale-110" : ""
+                    }`}
                   />
                 </div>
-                <span className="text-xs font-medium text-redfutura-blue text-center leading-tight group-hover:text-redfutura-red transition-colors">
+                <span
+                  className={`text-xs font-medium text-center leading-tight transition-colors ${
+                    categoriesLoaded ? "text-redfutura-blue group-hover:text-redfutura-red" : "text-gray-400"
+                  }`}
+                >
                   {getDisplayText(category, "tablet")}
                 </span>
               </button>
@@ -223,7 +248,12 @@ export default function ProductCategories() {
             >
               <button
                 onClick={() => handleCategoryClick(category.id)}
-                className="group flex flex-col items-center p-2 bg-white rounded-lg shadow-sm hover:shadow-md transition-all duration-300 border border-gray-100 hover:border-redfutura-blue/20 w-full"
+                disabled={!categoriesLoaded}
+                className={`group flex flex-col items-center p-2 bg-white rounded-lg shadow-sm transition-all duration-300 border border-gray-100 w-full ${
+                  categoriesLoaded
+                    ? "hover:shadow-md hover:border-redfutura-blue/20 cursor-pointer"
+                    : "cursor-not-allowed opacity-75"
+                }`}
               >
                 <div className="w-8 h-8 mb-1 flex items-center justify-center">
                   <Image
@@ -231,10 +261,16 @@ export default function ProductCategories() {
                     alt={category.title}
                     width={32}
                     height={32}
-                    className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300"
+                    className={`w-full h-full object-contain transition-transform duration-300 ${
+                      categoriesLoaded ? "group-hover:scale-110" : ""
+                    }`}
                   />
                 </div>
-                <span className="text-[10px] font-medium text-redfutura-blue text-center leading-tight group-hover:text-redfutura-red transition-colors">
+                <span
+                  className={`text-[10px] font-medium text-center leading-tight transition-colors ${
+                    categoriesLoaded ? "text-redfutura-blue group-hover:text-redfutura-red" : "text-gray-400"
+                  }`}
+                >
                   {getDisplayText(category, "mobile")}
                 </span>
               </button>

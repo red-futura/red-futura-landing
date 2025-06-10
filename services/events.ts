@@ -8,6 +8,8 @@ export const EVENTS = {
 
   // Eventos de navegación en header
   HEADER_NAVIGATION: "header_navigation",
+  // Eventos de navegación en hero
+  HERO_NAVIGATION: "hero_navigation",
 
   // Eventos de formularios
   FORM_START: "form_start", // Unificado a un solo evento
@@ -70,6 +72,15 @@ export const trackCTAContactForm = (page: string, element: string, additionalPar
 // 2. Navegación en el header
 export const trackHeaderNavigation = (navigationItem: string, additionalParams?: EventParams) => {
   trackEvent(EVENTS.HEADER_NAVIGATION, {
+    event_category: "navigation",
+    navigation_item: navigationItem,
+    ...additionalParams,
+  })
+}
+
+// Navegación desde el hero (CTAs secundarios)
+export const trackHeroNavigation = (navigationItem: string, additionalParams?: EventParams) => {
+  trackEvent(EVENTS.HERO_NAVIGATION, {
     event_category: "navigation",
     navigation_item: navigationItem,
     ...additionalParams,
