@@ -164,10 +164,10 @@ export default function ProductSection({ title, description, products = [], sect
 
   // Determinar la clase de line-clamp según el tamaño de pantalla
   const getTitleLineClampClass = () => {
-    if (screenSize === "small" || screenSize === "medium") {
+    if (screenSize === "small") {
       return "line-clamp-2"
     }
-    return "line-clamp-1"
+    return "line-clamp-1" // big screen y tablet
   }
 
   return (
@@ -184,32 +184,30 @@ export default function ProductSection({ title, description, products = [], sect
       </div>
 
       <div className="w-full relative">
-        {/* Flechas de navegación - Solo en small screen */}
-        {screenSize === "small" && (
-          <>
-            <button
-              onClick={scrollLeft}
-              className={`absolute left-1 top-1/2 -translate-y-1/2 z-10 bg-gray-100 hover:bg-gray-200 text-redfutura-blue p-2 rounded-full transition-all ${
-                canScrollLeft ? "opacity-100" : "opacity-50 cursor-not-allowed"
-              }`}
-              disabled={!canScrollLeft}
-              aria-label="Ver producto anterior"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
+        {/* Flechas de navegación - Visibles en todas las resoluciones */}
+        <>
+          <button
+            onClick={scrollLeft}
+            className={`absolute left-1 md:left-2 top-1/2 -translate-y-1/2 z-10 bg-gray-100 hover:bg-gray-200 text-redfutura-blue p-2 md:p-3 rounded-full transition-all ${
+              canScrollLeft ? "opacity-100" : "opacity-50 cursor-not-allowed"
+            }`}
+            disabled={!canScrollLeft}
+            aria-label="Ver producto anterior"
+          >
+            <ChevronLeft className="h-4 w-4 md:h-5 md:w-5" />
+          </button>
 
-            <button
-              onClick={scrollRight}
-              className={`absolute right-1 top-1/2 -translate-y-1/2 z-10 bg-gray-100 hover:bg-gray-200 text-redfutura-blue p-2 rounded-full transition-all ${
-                canScrollRight ? "opacity-100" : "opacity-50 cursor-not-allowed"
-              }`}
-              disabled={!canScrollRight}
-              aria-label="Ver siguiente producto"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </>
-        )}
+          <button
+            onClick={scrollRight}
+            className={`absolute right-1 md:right-2 top-1/2 -translate-y-1/2 z-10 bg-gray-100 hover:bg-gray-200 text-redfutura-blue p-2 md:p-3 rounded-full transition-all ${
+              canScrollRight ? "opacity-100" : "opacity-50 cursor-not-allowed"
+            }`}
+            disabled={!canScrollRight}
+            aria-label="Ver siguiente producto"
+          >
+            <ChevronRight className="h-4 w-4 md:h-5 md:w-5" />
+          </button>
+        </>
 
         <div className="w-full">
           <div className="content-container px-0">
@@ -244,9 +242,9 @@ export default function ProductSection({ title, description, products = [], sect
                           {product.brand}
                         </span>
 
-                        {/* Título del producto con altura fija */}
+                        {/* Título del producto con altura fija según pantalla */}
                         <div
-                          className={`${screenSize === "large" ? "h-6" : "h-8 sm:h-12"} mb-2 flex items-start relative flex-shrink-0`}
+                          className={`${screenSize === "small" ? "h-8" : "h-6"} mb-3 flex items-start relative flex-shrink-0`}
                         >
                           <h3
                             ref={(el) => (titleRefs.current[index] = el)}
@@ -265,8 +263,8 @@ export default function ProductSection({ title, description, products = [], sect
                           )}
                         </div>
 
-                        {/* Descripción que ocupa el espacio disponible */}
-                        <div className="flex-grow mb-3 min-h-0">
+                        {/* Descripción con altura fija para 2 líneas siempre */}
+                        <div className="h-8 mb-3 flex items-start flex-shrink-0">
                           {product.description ? (
                             <p className="text-gray-600 text-xs sm:text-sm line-clamp-2 leading-tight">
                               {product.description}
