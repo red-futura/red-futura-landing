@@ -89,11 +89,11 @@ export default function Features() {
         {/* Título y subtítulo con espaciado consistente */}
         <div className="section-header overflow-hidden">
           <h2 className="section-title overflow-hidden">
-            <AnimatedText text="Compra al Mejor Precio en hogar" isVisible={showTitle} delay={0} />
+            <AnimatedText text="Comprá al Mejor Precio en hogar" isVisible={showTitle} delay={0} />
           </h2>
           <p className="section-subtitle overflow-hidden">
             <AnimatedText
-              text="Compara precios y obtené acceso a listas de precio en tiempo real"
+              text="Compará precios y obtené acceso a listas de precio en tiempo real"
               isVisible={showTitle}
               delay={300}
             />
@@ -124,14 +124,14 @@ export default function Features() {
             </div>
             <h3 className="card-title text-center mb-4 h-auto flex items-center justify-center overflow-hidden">
               <AnimatedText
-                text={getComerciosText("Junta fuerzas con más de {count} socios integrantes")}
+                text={getComerciosText("Juntá fuerzas con más de {count} socios integrantes")}
                 isVisible={showCards}
                 delay={50}
               />
             </h3>
             <p className="card-subtitle text-redfutura-blue-dark text-center mb-4 flex-grow overflow-hidden">
               <AnimatedText
-                text="Obtené un mayor poder de negociación y mejora tus márgenes con compras grupales e importaciones directas!"
+                text="Obtené un mayor poder de negociación y mejorá tus márgenes con compras grupales e importaciones directas!"
                 isVisible={showCards}
                 delay={150}
               />
@@ -144,7 +144,7 @@ export default function Features() {
                 showChevron="always"
                 className="text-redfutura-red hover:text-redfutura-red-dark transition-colors duration-150 text-sm font-semibold flex items-center justify-center mx-auto border-b border-transparent hover:border-redfutura-red group"
               >
-                Compra en grupo
+                Comprá en grupo
               </CTAButton>
             </div>
           </div>
@@ -192,7 +192,7 @@ export default function Features() {
                 showChevron="always"
                 className="text-redfutura-red hover:text-redfutura-red-dark transition-colors duration-150 text-sm font-semibold flex items-center justify-center mx-auto border-b border-transparent hover:border-redfutura-red group"
               >
-                Compra con garantía
+                Comprá con garantía
               </CTAButton>
             </div>
           </div>
@@ -236,7 +236,7 @@ export default function Features() {
                 showChevron="always"
                 className="text-redfutura-red hover:text-redfutura-red-dark transition-colors duration-150 text-sm font-semibold flex items-center justify-center mx-auto border-b border-transparent hover:border-redfutura-red group"
               >
-                Recibe asesoramiento
+                Recibí asesoramiento
               </CTAButton>
             </div>
           </div>

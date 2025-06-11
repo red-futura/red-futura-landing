@@ -170,7 +170,7 @@ export default function HowItWorks() {
               </h3>
               <p className="text-redfutura-blue-dark text-xs sm:text-sm overflow-hidden">
                 <AnimatedText
-                  text="Una vez que decidas unirte, te daremos acceso a nuestra plataforma y te presentaremos a los proveedores que necesites."
+                  text="Una vez que decidas unirte, te daremos acceso a nuestra plataforma y te presentaremos a los proveedores que necesités."
                   isVisible={showStep2}
                   delay={100}
                 />

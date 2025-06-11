@@ -128,7 +128,7 @@ export default function Hero() {
   // Texto único para todas las pantallas - ACTUALIZADO
   const titleText = "Somos una Red de Compras de electrónica, muebles y artículos para el hogar"
   const subtitleText =
-    "Mas de 150 comercios ya son parte, facilitando su acceso a proveedores, tanto nacionales como internacionales"
+    "Más de 150 comercios ya son parte, facilitando su acceso a proveedores, tanto nacionales como internacionales"
 
   return (
     <section
@@ -194,7 +194,7 @@ export default function Hero() {
                   onClick={handleContactClick}
                   className="w-full bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium !rounded-md shadow-sm hover:shadow-lg transition-all duration-300 text-center py-3 px-8 text-lg"
                 >
-                  Te explicamos como
+                  Te explicamos cómo
                 </a>
 
                 {/* Texto debajo del CTA */}
@@ -250,7 +250,7 @@ export default function Hero() {
             >
               <ValueCard
                 title="Aperturas de cuenta"
-                subtitle="+Financiacion"
+                subtitle="+Financiación"
                 icon={<DollarSign className="text-yellow-500 h-8 w-8" />}
                 smallScreen={false}
               />

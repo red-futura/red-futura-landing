@@ -1,5 +1,8 @@
 "use client"
 
+// Agregar el import de la nueva función al inicio del archivo:
+import { trackFormSubmissionConversion } from "./tags"
+
 // Definición centralizada de todos los eventos de tracking
 export const EVENTS = {
   // Eventos de CTA
@@ -104,6 +107,9 @@ export const trackFormSubmitted = (formType: string, page: string, additionalPar
     page: page,
     ...additionalParams,
   })
+
+  // Disparar conversión de Google Ads
+  trackFormSubmissionConversion()
 }
 
 export const trackFormSuccess = (formType: string, page: string, additionalParams?: EventParams) => {

@@ -40,6 +40,18 @@ export const PAGE_TAGS = {
   },
 } as const
 
+// Google Ads Form Submission Conversion
+export function trackFormSubmissionConversion() {
+  if (typeof window !== "undefined" && window.gtag) {
+    window.gtag("event", "conversion", {
+      send_to: "AW-11485439666/zQpFCNm3kdgaELLN1-Qq",
+      value: 1.0,
+      currency: "ARS",
+    })
+  }
+  console.log("Form submission conversion tracked")
+}
+
 // Event Tracking Functions
 declare global {
   interface Window {
