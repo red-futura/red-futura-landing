@@ -1,5 +1,8 @@
 // Google Analytics Configuration
-export const GA_TRACKING_ID = "G-2XJHH8J5QG"
+export const GA_TRACKING_ID = "G-T1NCG7GV9B"
+
+// Google Tag Manager Configuration
+export const GTM_TRACKING_ID = "GT-WF6W5LR"
 
 // Page Tags and Metadata
 export const PAGE_TAGS = {
