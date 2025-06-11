@@ -4,6 +4,9 @@ export const GA_TRACKING_ID = "G-T1NCG7GV9B"
 // Google Tag Manager Configuration
 export const GTM_TRACKING_ID = "GT-WF6W5LR"
 
+// Google Ads Configuration
+export const GOOGLE_ADS_ID = "AW-11485439666"
+
 // Page Tags and Metadata
 export const PAGE_TAGS = {
   HOME: {
@@ -50,6 +53,19 @@ export function initializeGA() {
   if (typeof window !== "undefined" && window.gtag) {
     window.gtag("config", GA_TRACKING_ID)
   }
+}
+
+// Initialize Google Ads
+export function initializeGoogleAds() {
+  if (typeof window !== "undefined" && window.gtag) {
+    window.gtag("config", GOOGLE_ADS_ID)
+  }
+}
+
+// Initialize all tracking services
+export function initializeAllTracking() {
+  initializeGA()
+  initializeGoogleAds()
 }
 
 // Track page views
@@ -150,4 +166,15 @@ export function trackProductConsult(productName: string, page: string, element: 
     })
   }
   console.log("Event tracked: CTA_PRODUCT_CONSULT", { productName, page, element })
+}
+
+// Google Ads Conversion Events
+export function trackConversion(conversionLabel: string, value?: number) {
+  if (typeof window !== "undefined" && window.gtag) {
+    window.gtag("event", "conversion", {
+      send_to: `${GOOGLE_ADS_ID}/${conversionLabel}`,
+      value: value,
+    })
+  }
+  console.log("Conversion tracked:", { conversionLabel, value })
 }
