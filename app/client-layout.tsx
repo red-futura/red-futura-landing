@@ -13,7 +13,7 @@ import Header from "@/components/shared/header"
 import Footer from "@/components/shared/footer"
 import ContactModal from "@/components/shared/contact-modal"
 import SchemaMarkup from "@/components/shared/schema-markup"
-import { trackPageView } from "@/services/tags"
+import { trackPageView, GA_TRACKING_ID, GOOGLE_ADS_ID } from "@/services/tags"
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -33,7 +33,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
       else if (pathname.includes("/productos")) pageName = "PRODUCTOS"
       else if (pathname.includes("/proveedores")) pageName = "PROVEEDORES"
 
-      // Delay para asegurar que GA esté cargado
+      // Delay para asegurar que todos los tags estén cargados
       setTimeout(() => {
         trackPageView(pageName)
       }, 100)
@@ -48,13 +48,22 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
     <html lang="es">
       <head>
         {/* Google Analytics */}
-        <Script src="https://www.googletagmanager.com/gtag/js?id=G-2XJHH8J5QG" strategy="afterInteractive" />
-        <Script id="google-analytics" strategy="afterInteractive">
+        <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_TRACKING_ID}`} strategy="afterInteractive" />
+
+        {/* Google Ads */}
+        <Script src={`https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ADS_ID}`} strategy="afterInteractive" />
+
+        <Script id="gtag-init" strategy="afterInteractive">
           {`
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
-            gtag('config', 'G-2XJHH8J5QG');
+            
+            // Initialize Google Analytics
+            gtag('config', '${GA_TRACKING_ID}');
+            
+            // Initialize Google Ads
+            gtag('config', '${GOOGLE_ADS_ID}');
           `}
         </Script>
 
