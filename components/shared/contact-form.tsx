@@ -36,7 +36,9 @@ const timeOptions = [
 ]
 
 // Obtener la fecha actual en formato YYYY-MM-DD
-const today = new Date().toISOString().split("T")[0]
+const tomorrow = new Date()
+tomorrow.setDate(tomorrow.getDate() + 1)
+const minDate = tomorrow.toISOString().split("T")[0]
 
 // Calcular la fecha máxima (2 semanas desde hoy)
 const maxDate = new Date()
@@ -451,7 +453,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                     } focus:outline-none focus:ring-2`}
                     value={formData.callDate}
                     onChange={handleChange}
-                    min={today}
+                    min={minDate}
                     max={maxDateStr}
                     onInput={(e) => {
                       const target = e.target as HTMLInputElement

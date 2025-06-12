@@ -61,7 +61,7 @@ export default function Footer() {
               <p className="text-sm text-gray-600 mb-6">Sigamos creciendo juntos</p>
               <div className="flex space-x-4 mb-6">
                 <a
-                  href="https://linkedin.com"
+                  href="https://www.linkedin.com/company/red-futura/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-gray-500 hover:text-redfutura-red transition-colors transform hover:scale-110"
@@ -69,7 +69,7 @@ export default function Footer() {
                   <Linkedin className="h-5 w-5" />
                 </a>
                 <a
-                  href="https://instagram.com"
+                  href="https://www.instagram.com/red.futura/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-gray-500 hover:text-redfutura-red transition-colors transform hover:scale-110"
