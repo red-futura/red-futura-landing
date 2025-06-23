@@ -129,7 +129,7 @@ export default function Footer() {
 
             <div className="footer-animate">
               <h3 className="font-semibold text-lg mb-4 text-redfutura-blue">Contacto</h3>
-              <div className="space-y-3">
+              <div className="space-y-2">
                 <div className="flex items-start group">
                   <MapPin className="h-5 w-5 text-redfutura-red mr-2 mt-0.5 transform transition-transform group-hover:scale-110" />
                   <span className="text-sm text-gray-600">La Pampa 2326, Buenos Aires</span>

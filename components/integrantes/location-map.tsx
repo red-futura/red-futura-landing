@@ -13,7 +13,7 @@ import {
 } from "@/services/location-service"
 
 // API key de Google Maps
-const GOOGLE_MAPS_API_KEY = "AIzaSyBRCimuFulGqhb7dGbUVSo3GpHyceW7nCo"
+const GOOGLE_MAPS_API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY
 
 // Estilo del contenedor del mapa
 const mapContainerStyle = {
