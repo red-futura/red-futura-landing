@@ -28,11 +28,19 @@ const testimonials = [
     name: "Horacio Salmeron",
     position: "Salmeron Hogar",
     content:
-      "La red de proveedores a la que tenemos acceso gracias a Red Futura nos ha permitido expandir nuestra oferta de productos y diferenciarnos de la competencia.",
+      "Cuando Jorge nos llamó para crear la Red en el 2019, al principio se nos generaron dudas sobre el beneficio. Hoy podemos aseverar que si no lo hubiésemos hecho nos hubiésemos perdido innumerables negocios que nos permitieron igualarnos en precios a grandes competidores.",
     image: "/placeholder.svg?height=200&width=200&text=Horacio+Salmeron",
   },
   {
     id: 4,
+    name: "Franco Miliffi",
+    position: "Miliffi Hogar",
+    content:
+      "Gracias a la Red Futura crecimos de la mano de las mejores marcas del país, con el respaldo de una red que siempre nos brindó información clara y oportunidades concretas. No es solo una red de compras, es una comunidad que impulsa a sus miembros a ir por más.",
+    image: "/placeholder.svg?height=200&width=200&text=Franco+Miliffi",
+  },
+  {
+    id: 5,
     name: "Lionel Giorgi",
     position: "Catedral Andina",
     content:
@@ -40,12 +48,12 @@ const testimonials = [
     image: "/placeholder.svg?height=200&width=200&text=Lionel+Giorgi",
   },
   {
-    id: 5,
-    name: "Flavia Lombardo",
-    position: "Lombardo Hogar",
+    id: 6,
+    name: "Adriana Tavares",
+    position: "Nuevo Ding Dong",
     content:
-      "Los eventos y capacitaciones de Red Futura nos mantienen actualizados sobre las últimas tendencias del mercado. Es mucho más que una red de compras.",
-    image: "/placeholder.svg?height=200&width=200&text=Flavia+Lombardo",
+      "En un mercado cada vez más competitivo, estoy muy agradecida por pertenecer a la red. Donde se trabaja con profesionalismo, cálida atención y amplia gestión con proveedores.",
+    image: "/placeholder.svg?height=200&width=200&text=Adriana+Tavares",
   },
 ]
 

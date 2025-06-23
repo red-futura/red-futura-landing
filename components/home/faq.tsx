@@ -26,7 +26,7 @@ const faqData: FAQItem[] = [
     id: 2,
     question: "¿Qué ventajas tiene formar parte de Red Futura?",
     answer:
-      "Al unirte a nuestra red, obtienes poder de negociación colectivo para conseguir precios mayoristas exclusivos y mejores condiciones de financiación. Negociamos directamente con fabricantes, accedes a miles de productos con mejores márgenes y recibes asesoramiento personalizado para hacer crecer tu negocio.",
+      "Al unirte a nuestra red, obtienes poder de negociación colectivo para conseguir precios directo de fábrica y mejores condiciones de financiación. Negociamos directamente con fabricantes, accedes a miles de productos con mejores márgenes y recibes asesoramiento personalizado para hacer crecer tu negocio.",
   },
   {
     id: 3,

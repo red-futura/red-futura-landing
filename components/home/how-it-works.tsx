@@ -196,7 +196,7 @@ export default function HowItWorks() {
               </h3>
               <p className="text-redfutura-blue-dark text-xs sm:text-sm overflow-hidden">
                 <AnimatedText
-                  text="Accedé a precios mayoristas, descuentos exclusivos y condiciones especiales de pago con los principales proveedores."
+                  text="Accedé a precios directo de fábrica, descuentos exclusivos y condiciones especiales de pago con los principales proveedores."
                   isVisible={showStep3}
                   delay={100}
                 />
