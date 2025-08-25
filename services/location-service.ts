@@ -25,25 +25,28 @@ export interface LocationData {
   longitud: number
 }
 
-// Interface for LocationMap component compatibility
+// Location interface for compatibility with the map component
 export interface Location {
-  id: string
+  id: number
   nombre: string
   direccion: string
   localidad: string
   provincia: string
   telefono?: string
   email?: string
-  lat: number
-  lng: number
+  latitud: number
+  longitud: number
 }
 
-// URL del CSV de Google Sheets proporcionada
+// URL del CSV de Google Sheets desde variable de entorno
 const LOCATIONS_CSV_URL =
+  process.env.GOOGLE_SHEETS_CSV_URL ||
   "https://docs.google.com/spreadsheets/d/e/2PACX-1vSJWmOQR2VzZShk_u6svWpTuwvEuza-L3hW-1nmRt1upKkFhN2NsnYokVWDUN2QrPDTR_75fNjI5WMZ/pub?gid=0&single=true&output=csv"
 
 // Caché en memoria para almacenar los datos una vez cargados
 let locationsCache: LocationData[] | null = null
+let cacheTimestamp: number | null = null
+const CACHE_DURATION = 5 * 60 * 1000 // 5 minutos en milisegundos
 
 // Variable centralizada para el conteo de comercios
 let comerciosCount: number | null = null
@@ -83,6 +86,7 @@ const fallbackLocations: LocationData[] = [
     latitud: -32.8908,
     longitud: -68.8272,
   },
+  // Más ubicaciones de respaldo
   {
     id: 4,
     nombre: "Red Futura Rosario",
@@ -157,6 +161,7 @@ export async function getComerciosCount(): Promise<number> {
   }
 }
 
+// Modificar la función getComerciosCountSync para redondear a la decena inferior
 /**
  * Obtiene el conteo de comercios de forma síncrona (para uso en componentes)
  * Devuelve un valor redondeado a la decena inferior
@@ -183,12 +188,32 @@ export function getComerciosText(template: string): string {
 }
 
 /**
+ * Función de compatibilidad para el mapa - devuelve Location[]
+ * @returns Promise con los datos de ubicación como Location[]
+ */
+export async function getLocations(): Promise<Location[]> {
+  const locationData = await getLocationsFromCSV()
+  return locationData.map((location) => ({
+    id: location.id,
+    nombre: location.nombre,
+    direccion: location.direccion,
+    localidad: location.localidad,
+    provincia: location.provincia,
+    telefono: location.telefono,
+    email: location.email,
+    latitud: location.latitud,
+    longitud: location.longitud,
+  }))
+}
+
+/**
  * Obtiene los datos de ubicación desde el CSV o desde la caché
  * @returns Promise con los datos de ubicación
  */
 export async function getLocationsFromCSV(): Promise<LocationData[]> {
-  // Si ya tenemos los datos en caché, los devolvemos directamente
-  if (locationsCache !== null) {
+  // Verificar si el caché es válido
+  const now = Date.now()
+  if (locationsCache !== null && cacheTimestamp !== null && now - cacheTimestamp < CACHE_DURATION) {
     console.log("Usando datos de ubicaciones desde caché en memoria")
     return locationsCache
   }
@@ -237,6 +262,7 @@ export async function getLocationsFromCSV(): Promise<LocationData[]> {
 
       // Guardar en caché para futuros usos
       locationsCache = locations
+      cacheTimestamp = now
       // Actualizar el conteo de comercios
       comerciosCount = locations.length
 
@@ -252,31 +278,11 @@ export async function getLocationsFromCSV(): Promise<LocationData[]> {
 
     // Guardar los datos de respaldo en caché también
     locationsCache = fallbackLocations
+    cacheTimestamp = now
     comerciosCount = fallbackLocations.length
 
     return fallbackLocations
   }
-}
-
-/**
- * Obtiene las ubicaciones en formato compatible con LocationMap
- * @returns Promise con los datos de ubicación en formato Location
- */
-export async function getLocations(): Promise<Location[]> {
-  const locationData = await getLocationsFromCSV()
-
-  // Convertir LocationData[] a Location[]
-  return locationData.map((location) => ({
-    id: location.id.toString(),
-    nombre: location.nombre,
-    direccion: location.direccion,
-    localidad: location.localidad,
-    provincia: location.provincia,
-    telefono: location.telefono,
-    email: location.email,
-    lat: location.latitud,
-    lng: location.longitud,
-  }))
 }
 
 /**
