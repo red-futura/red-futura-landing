@@ -26,7 +26,7 @@ export async function submitFormToGoogleSheets(formData: {
     email: formData.email,
     tenesLocal: formData.tenesLocal,
     empresa: formData.empresa || "No especificada",
-    localidad: formData.localidad || "No especificada",
+    localidad: formData.localidad || "Carmen de Areco, Buenos Aires",
     mensaje: formData.mensaje || "",
     horarioLlamado: formData.horarioLlamado,
     fechaEnvio,

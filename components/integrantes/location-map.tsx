@@ -1,15 +1,17 @@
 "use client"
 
-import { useEffect, useState, useCallback, useMemo } from "react"
-import { GoogleMap, useJsApiLoader, Marker, InfoWindow } from "@react-google-maps/api"
-import { Search, MapPin, Phone, Mail, ExternalLink } from "lucide-react"
+import { useState, useEffect, useCallback } from "react"
+import { useJsApiLoader, GoogleMap, Marker, InfoWindow } from "@react-google-maps/api"
 import { getLocations, type Location } from "@/services/location-service"
-
-const googleMapsLibraries: ("places" | "geometry" | "drawing" | "visualization")[] = []
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Button } from "@/components/ui/button"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { MapPin, Phone, Mail, Search, Loader2 } from "lucide-react"
 
 const mapContainerStyle = {
   width: "100%",
-  height: "600px",
+  height: "500px",
 }
 
 const center = {
@@ -25,130 +27,87 @@ const mapOptions = {
   fullscreenControl: true,
 }
 
-interface LocationMapProps {
-  className?: string
-}
+// Use the API key directly from environment variables
+const GOOGLE_MAPS_API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || ""
 
-export default function LocationMap({ className = "" }: LocationMapProps) {
-  const [apiKey, setApiKey] = useState<string | null>(null)
-  const [apiKeyLoading, setApiKeyLoading] = useState(true)
-  const [apiKeyError, setApiKeyError] = useState<string | null>(null)
-
-  // Fetch API key from server
-  useEffect(() => {
-    const fetchApiKey = async () => {
-      try {
-        const response = await fetch("/api/maps-config")
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}: ${response.statusText}`)
-        }
-        const data = await response.json()
-        if (data.apiKey) {
-          setApiKey(data.apiKey)
-        } else {
-          throw new Error("API key no disponible en la respuesta")
-        }
-      } catch (error) {
-        console.error("Error fetching Maps API key:", error)
-        setApiKeyError(error instanceof Error ? error.message : "Error desconocido")
-      } finally {
-        setApiKeyLoading(false)
-      }
-    }
-
-    fetchApiKey()
-  }, [])
-
-  const { isLoaded, loadError } = useJsApiLoader({
-    googleMapsApiKey: apiKey || "",
-    libraries: googleMapsLibraries,
-  })
-
+export default function LocationMap() {
   const [locations, setLocations] = useState<Location[]>([])
   const [filteredLocations, setFilteredLocations] = useState<Location[]>([])
   const [selectedLocation, setSelectedLocation] = useState<Location | null>(null)
   const [searchTerm, setSearchTerm] = useState("")
   const [selectedProvince, setSelectedProvince] = useState<string>("all")
-  const [isLoading, setIsLoading] = useState(true)
+  const [isLoadingLocations, setIsLoadingLocations] = useState(false)
+  const [error, setError] = useState<string>("")
 
-  // Cargar ubicaciones
+  // Only initialize the loader if we have an API key
+  const { isLoaded, loadError } = useJsApiLoader({
+    id: "google-map-script",
+    googleMapsApiKey: GOOGLE_MAPS_API_KEY,
+    version: "weekly",
+  })
+
+  // Load locations when the map is ready
   useEffect(() => {
-    const loadLocations = async () => {
-      try {
-        const data = await getLocations()
-        setLocations(data)
-        setFilteredLocations(data)
-      } catch (error) {
-        console.error("Error cargando ubicaciones:", error)
-      } finally {
-        setIsLoading(false)
-      }
+    if (isLoaded && GOOGLE_MAPS_API_KEY) {
+      loadLocations()
     }
+  }, [isLoaded])
 
-    loadLocations()
-  }, [])
+  const loadLocations = async () => {
+    setIsLoadingLocations(true)
+    setError("")
 
-  // Obtener provincias únicas
-  const provinces = useMemo(() => {
-    const uniqueProvinces = Array.from(new Set(locations.map((loc) => loc.provincia)))
-    return uniqueProvinces.sort()
-  }, [locations])
+    try {
+      const data = await getLocations()
+      setLocations(data)
+      setFilteredLocations(data)
+    } catch (error) {
+      console.error("Error cargando ubicaciones:", error)
+      setError("Error cargando ubicaciones")
+    } finally {
+      setIsLoadingLocations(false)
+    }
+  }
 
-  // Filtrar ubicaciones
-  const filterLocations = useCallback(() => {
+  // Filter locations
+  useEffect(() => {
     let filtered = locations
 
-    // Filtrar por provincia
     if (selectedProvince !== "all") {
-      filtered = filtered.filter((loc) => loc.provincia === selectedProvince)
+      filtered = filtered.filter((location) => location.provincia === selectedProvince)
     }
 
-    // Filtrar por término de búsqueda
     if (searchTerm.trim()) {
-      const term = searchTerm.toLowerCase().trim()
+      const term = searchTerm.toLowerCase()
       filtered = filtered.filter(
-        (loc) =>
-          loc.nombre.toLowerCase().includes(term) ||
-          loc.direccion.toLowerCase().includes(term) ||
-          loc.provincia.toLowerCase().includes(term) ||
-          loc.localidad.toLowerCase().includes(term),
+        (location) =>
+          location.nombre.toLowerCase().includes(term) ||
+          location.direccion.toLowerCase().includes(term) ||
+          location.localidad.toLowerCase().includes(term),
       )
     }
 
     setFilteredLocations(filtered)
   }, [locations, selectedProvince, searchTerm])
 
-  useEffect(() => {
-    filterLocations()
-  }, [filterLocations])
-
-  const handleMarkerClick = (location: Location) => {
+  const handleMarkerClick = useCallback((location: Location) => {
     setSelectedLocation(location)
-  }
+  }, [])
 
-  const handleInfoWindowClose = () => {
+  const handleInfoWindowClose = useCallback(() => {
     setSelectedLocation(null)
-  }
+  }, [])
 
-  // Loading states
-  if (apiKeyLoading) {
-    return (
-      <div className={`flex items-center justify-center h-96 bg-gray-100 rounded-lg ${className}`}>
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-redfutura-blue mx-auto mb-2"></div>
-          <p className="text-gray-600">Cargando configuración del mapa...</p>
-        </div>
-      </div>
-    )
-  }
+  // Get unique provinces
+  const provinces = Array.from(new Set(locations.map((loc) => loc.provincia))).sort()
 
-  if (apiKeyError) {
+  // Show error if no API key
+  if (!GOOGLE_MAPS_API_KEY) {
     return (
-      <div className={`flex items-center justify-center h-96 bg-gray-100 rounded-lg ${className}`}>
+      <div className="w-full h-96 flex items-center justify-center bg-gray-100 rounded-lg">
         <div className="text-center">
-          <MapPin className="h-12 w-12 text-gray-400 mx-auto mb-2" />
-          <p className="text-gray-600">Error cargando el mapa</p>
-          <p className="text-sm text-gray-500">{apiKeyError}</p>
+          <p className="text-red-600 mb-2">Google Maps API key no configurada</p>
+          <p className="text-sm text-gray-600">Configura NEXT_PUBLIC_GOOGLE_MAPS_API_KEY</p>
         </div>
       </div>
     )
@@ -156,10 +115,12 @@ export default function LocationMap({ className = "" }: LocationMapProps) {
 
   if (loadError) {
     return (
-      <div className={`flex items-center justify-center h-96 bg-gray-100 rounded-lg ${className}`}>
+      <div className="w-full h-96 flex items-center justify-center bg-gray-100 rounded-lg">
         <div className="text-center">
-          <MapPin className="h-12 w-12 text-gray-400 mx-auto mb-2" />
-          <p className="text-gray-600">Error cargando Google Maps</p>
+          <p className="text-red-600 mb-2">Error cargando Google Maps</p>
+          <Button onClick={() => window.location.reload()} variant="outline">
+            Reintentar
+          </Button>
         </div>
       </div>
     )
@@ -167,74 +128,88 @@ export default function LocationMap({ className = "" }: LocationMapProps) {
 
   if (!isLoaded) {
     return (
-      <div className={`flex items-center justify-center h-96 bg-gray-100 rounded-lg ${className}`}>
+      <div className="w-full h-96 flex items-center justify-center bg-gray-100 rounded-lg">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-redfutura-blue mx-auto mb-2"></div>
-          <p className="text-gray-600">Cargando mapa...</p>
+          <Loader2 className="h-8 w-8 animate-spin mx-auto mb-2" />
+          <p>Cargando Google Maps...</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="w-full h-96 flex items-center justify-center bg-gray-100 rounded-lg">
+        <div className="text-center">
+          <p className="text-red-600 mb-2">{error}</p>
+          <Button onClick={loadLocations} variant="outline">
+            Reintentar
+          </Button>
         </div>
       </div>
     )
   }
 
   return (
-    <div className={`space-y-4 ${className}`}>
-      {/* Controles de filtro */}
-      <div className="flex flex-col sm:flex-row gap-4">
-        {/* Búsqueda */}
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-          <input
-            type="text"
-            placeholder="Buscar por nombre, dirección o localidad..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-redfutura-blue focus:border-transparent"
-          />
-        </div>
+    <div className="space-y-6">
+      {/* Search and filter controls */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Search className="h-5 w-5" />
+            Buscar comercios integrantes
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex flex-col sm:flex-row gap-4">
+            <div className="flex-1">
+              <Input
+                placeholder="Buscar por nombre, dirección o localidad..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full"
+              />
+            </div>
+            <div className="sm:w-48">
+              <Select value={selectedProvince} onValueChange={setSelectedProvince}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Todas las provincias" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todas las provincias</SelectItem>
+                  {provinces.map((province) => (
+                    <SelectItem key={province} value={province}>
+                      {province}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <p className="text-sm text-gray-600">
+            Mostrando {filteredLocations.length} de {locations.length} comercios
+          </p>
+        </CardContent>
+      </Card>
 
-        {/* Filtro por provincia */}
-        <div className="sm:w-48">
-          <select
-            value={selectedProvince}
-            onChange={(e) => setSelectedProvince(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-redfutura-blue focus:border-transparent"
-          >
-            <option value="all">Todas las provincias</option>
-            {provinces.map((province) => (
-              <option key={province} value={province}>
-                {province}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      {/* Contador de resultados */}
-      <div className="text-sm text-gray-600">
-        {isLoading ? (
-          "Cargando ubicaciones..."
-        ) : (
-          <>
-            Mostrando {filteredLocations.length} de {locations.length} ubicaciones
-            {searchTerm && ` para "${searchTerm}"`}
-            {selectedProvince !== "all" && ` en ${selectedProvince}`}
-          </>
+      {/* Map */}
+      <div className="relative">
+        {isLoadingLocations && (
+          <div className="absolute inset-0 bg-white/80 flex items-center justify-center z-10 rounded-lg">
+            <div className="text-center">
+              <Loader2 className="h-8 w-8 animate-spin mx-auto mb-2" />
+              <p>Cargando ubicaciones...</p>
+            </div>
+          </div>
         )}
-      </div>
 
-      {/* Mapa */}
-      <div className="rounded-lg overflow-hidden shadow-lg">
         <GoogleMap mapContainerStyle={mapContainerStyle} center={center} zoom={6} options={mapOptions}>
           {filteredLocations.map((location) => (
             <Marker
               key={location.id}
               position={{ lat: location.lat, lng: location.lng }}
               onClick={() => handleMarkerClick(location)}
-              icon={{
-                url: "/map-marker.svg",
-                scaledSize: new window.google.maps.Size(32, 32),
-                anchor: new window.google.maps.Point(16, 32),
-              }}
+              title={location.nombre}
             />
           ))}
 
@@ -244,46 +219,29 @@ export default function LocationMap({ className = "" }: LocationMapProps) {
               onCloseClick={handleInfoWindowClose}
             >
               <div className="p-2 max-w-xs">
-                <h3 className="font-semibold text-lg mb-2 text-redfutura-blue">{selectedLocation.nombre}</h3>
-                <div className="space-y-2 text-sm">
+                <h3 className="font-semibold text-lg mb-2">{selectedLocation.nombre}</h3>
+                <div className="space-y-1 text-sm">
                   <div className="flex items-start gap-2">
-                    <MapPin className="h-4 w-4 text-gray-500 mt-0.5 flex-shrink-0" />
-                    <div>
-                      <p>{selectedLocation.direccion}</p>
-                      <p className="text-gray-600">
-                        {selectedLocation.localidad}, {selectedLocation.provincia}
-                      </p>
-                    </div>
+                    <MapPin className="h-4 w-4 mt-0.5 text-gray-500 flex-shrink-0" />
+                    <span>
+                      {selectedLocation.direccion}
+                      {selectedLocation.localidad && `, ${selectedLocation.localidad}`}
+                      {selectedLocation.provincia && `, ${selectedLocation.provincia}`}
+                    </span>
                   </div>
-
                   {selectedLocation.telefono && (
                     <div className="flex items-center gap-2">
-                      <Phone className="h-4 w-4 text-gray-500 flex-shrink-0" />
-                      <a href={`tel:${selectedLocation.telefono}`} className="text-redfutura-blue hover:underline">
+                      <Phone className="h-4 w-4 text-gray-500" />
+                      <a href={`tel:${selectedLocation.telefono}`} className="text-blue-600 hover:underline">
                         {selectedLocation.telefono}
                       </a>
                     </div>
                   )}
-
                   {selectedLocation.email && (
                     <div className="flex items-center gap-2">
-                      <Mail className="h-4 w-4 text-gray-500 flex-shrink-0" />
-                      <a href={`mailto:${selectedLocation.email}`} className="text-redfutura-blue hover:underline">
+                      <Mail className="h-4 w-4 text-gray-500" />
+                      <a href={`mailto:${selectedLocation.email}`} className="text-blue-600 hover:underline">
                         {selectedLocation.email}
-                      </a>
-                    </div>
-                  )}
-
-                  {selectedLocation.website && (
-                    <div className="flex items-center gap-2">
-                      <ExternalLink className="h-4 w-4 text-gray-500 flex-shrink-0" />
-                      <a
-                        href={selectedLocation.website}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-redfutura-blue hover:underline"
-                      >
-                        Visitar sitio web
                       </a>
                     </div>
                   )}
@@ -293,6 +251,67 @@ export default function LocationMap({ className = "" }: LocationMapProps) {
           )}
         </GoogleMap>
       </div>
+
+      {/* Location cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {filteredLocations.map((location) => (
+          <Card key={location.id} className="hover:shadow-md transition-shadow">
+            <CardContent className="p-4">
+              <h3 className="font-semibold text-lg mb-2">{location.nombre}</h3>
+              <div className="space-y-2 text-sm text-gray-600">
+                <div className="flex items-start gap-2">
+                  <MapPin className="h-4 w-4 mt-0.5 flex-shrink-0" />
+                  <span>
+                    {location.direccion}
+                    {location.localidad && `, ${location.localidad}`}
+                    {location.provincia && `, ${location.provincia}`}
+                  </span>
+                </div>
+                {location.telefono && (
+                  <div className="flex items-center gap-2">
+                    <Phone className="h-4 w-4" />
+                    <a href={`tel:${location.telefono}`} className="text-blue-600 hover:underline">
+                      {location.telefono}
+                    </a>
+                  </div>
+                )}
+                {location.email && (
+                  <div className="flex items-center gap-2">
+                    <Mail className="h-4 w-4" />
+                    <a href={`mailto:${location.email}`} className="text-blue-600 hover:underline">
+                      {location.email}
+                    </a>
+                  </div>
+                )}
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                className="mt-3 w-full bg-transparent"
+                onClick={() => handleMarkerClick(location)}
+              >
+                Ver en mapa
+              </Button>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {filteredLocations.length === 0 && !isLoadingLocations && (
+        <div className="text-center py-8">
+          <p className="text-gray-500">No se encontraron comercios con los filtros aplicados.</p>
+          <Button
+            variant="outline"
+            onClick={() => {
+              setSearchTerm("")
+              setSelectedProvince("all")
+            }}
+            className="mt-2"
+          >
+            Limpiar filtros
+          </Button>
+        </div>
+      )}
     </div>
   )
 }

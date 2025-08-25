@@ -25,6 +25,19 @@ export interface LocationData {
   longitud: number
 }
 
+// Interface for LocationMap component compatibility
+export interface Location {
+  id: string
+  nombre: string
+  direccion: string
+  localidad: string
+  provincia: string
+  telefono?: string
+  email?: string
+  lat: number
+  lng: number
+}
+
 // URL del CSV de Google Sheets proporcionada
 const LOCATIONS_CSV_URL =
   "https://docs.google.com/spreadsheets/d/e/2PACX-1vSJWmOQR2VzZShk_u6svWpTuwvEuza-L3hW-1nmRt1upKkFhN2NsnYokVWDUN2QrPDTR_75fNjI5WMZ/pub?gid=0&single=true&output=csv"
@@ -70,7 +83,6 @@ const fallbackLocations: LocationData[] = [
     latitud: -32.8908,
     longitud: -68.8272,
   },
-  // Más ubicaciones de respaldo
   {
     id: 4,
     nombre: "Red Futura Rosario",
@@ -145,7 +157,6 @@ export async function getComerciosCount(): Promise<number> {
   }
 }
 
-// Modificar la función getComerciosCountSync para redondear a la decena inferior
 /**
  * Obtiene el conteo de comercios de forma síncrona (para uso en componentes)
  * Devuelve un valor redondeado a la decena inferior
@@ -245,6 +256,27 @@ export async function getLocationsFromCSV(): Promise<LocationData[]> {
 
     return fallbackLocations
   }
+}
+
+/**
+ * Obtiene las ubicaciones en formato compatible con LocationMap
+ * @returns Promise con los datos de ubicación en formato Location
+ */
+export async function getLocations(): Promise<Location[]> {
+  const locationData = await getLocationsFromCSV()
+
+  // Convertir LocationData[] a Location[]
+  return locationData.map((location) => ({
+    id: location.id.toString(),
+    nombre: location.nombre,
+    direccion: location.direccion,
+    localidad: location.localidad,
+    provincia: location.provincia,
+    telefono: location.telefono,
+    email: location.email,
+    lat: location.latitud,
+    lng: location.longitud,
+  }))
 }
 
 /**
