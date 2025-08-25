@@ -1,216 +1,377 @@
 "use client"
 
-import { useState, useCallback, useRef, useEffect } from "react"
-import { GoogleMap, Marker, InfoWindow, useJsApiLoader } from "@react-google-maps/api"
-import { MapPin, Phone, Mail, ExternalLink } from "lucide-react"
-import type { Location } from "@/services/location-service"
-import * as google from "google.maps"
+import type React from "react"
+import type { google } from "googlemaps"
+import { useState, useEffect, useCallback, useRef } from "react"
+import { useJsApiLoader, GoogleMap, Marker, InfoWindow } from "@react-google-maps/api"
+import { Search, MapPin, List, Map } from "lucide-react"
+import { getLocations, getUniqueProvinces, filterLocations, type Location } from "@/services/location-service"
 
-interface LocationMapProps {
-  locations: Location[]
-}
-
+// Estilo del contenedor del mapa
 const mapContainerStyle = {
   width: "100%",
-  height: "100%",
+  height: "500px",
 }
 
-// Centro de Argentina
-const defaultCenter = {
+// Centro inicial del mapa (Argentina)
+const center = {
   lat: -38.416097,
   lng: -63.616672,
 }
 
-const mapOptions = {
-  disableDefaultUI: false,
-  zoomControl: true,
-  streetViewControl: false,
-  mapTypeControl: false,
-  fullscreenControl: true,
-  styles: [
-    {
-      featureType: "poi",
-      elementType: "labels",
-      stylers: [{ visibility: "off" }],
-    },
-  ],
-}
+// Tipo de vista (mapa o lista)
+type ViewType = "map" | "list"
 
-export default function LocationMap({ locations }: LocationMapProps) {
-  const [selectedLocation, setSelectedLocation] = useState<Location | null>(null)
-  const [mapCenter, setMapCenter] = useState(defaultCenter)
-  const [mapZoom, setMapZoom] = useState(4)
-  const mapRef = useRef<google.maps.Map | null>(null)
+// Opciones para cargar la API de Google Maps
+const googleMapsLibraries: ("places" | "drawing" | "geometry" | "localContext" | "visualization")[] = []
 
+// Datos de respaldo para asegurar que siempre haya al menos un marcador
+const fallbackLocations: Location[] = [
+  {
+    id: 1,
+    nombre: "Red Futura Buenos Aires",
+    direccion: "Av. Corrientes 1234",
+    localidad: "CABA",
+    provincia: "Buenos Aires",
+    telefono: "011-4567-8901",
+    email: "buenosaires@redfutura.com",
+    latitud: -34.6037,
+    longitud: -58.3816,
+    lat: -34.6037,
+    lng: -58.3816,
+  },
+  {
+    id: 2,
+    nombre: "Red Futura Córdoba",
+    direccion: "Av. Colón 567",
+    localidad: "Córdoba",
+    provincia: "Córdoba",
+    telefono: "0351-123-4567",
+    email: "cordoba@redfutura.com",
+    latitud: -31.4201,
+    longitud: -64.1888,
+    lat: -31.4201,
+    lng: -64.1888,
+  },
+  {
+    id: 3,
+    nombre: "Red Futura Mendoza",
+    direccion: "Av. San Martín 890",
+    localidad: "Mendoza",
+    provincia: "Mendoza",
+    telefono: "0261-987-6543",
+    email: "mendoza@redfutura.com",
+    latitud: -32.8908,
+    longitud: -68.8272,
+    lat: -32.8908,
+    lng: -68.8272,
+  },
+]
+
+export default function LocationMap() {
+  // Cargar la API de Google Maps usando el hook useJsApiLoader
   const { isLoaded, loadError } = useJsApiLoader({
-    id: "google-map-script",
     googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "",
+    libraries: googleMapsLibraries,
   })
 
-  const onLoad = useCallback((map: google.maps.Map) => {
-    mapRef.current = map
-  }, [])
+  const [locations, setLocations] = useState<Location[]>([])
+  const [provinces, setProvinces] = useState<string[]>([])
+  const [selectedLocation, setSelectedLocation] = useState<Location | null>(null)
+  const [selectedProvince, setSelectedProvince] = useState<string | undefined>(undefined)
+  const [searchTerm, setSearchTerm] = useState("")
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const mapRef = useRef<google.maps.Map | null>(null)
+  const [viewType, setViewType] = useState<ViewType>("map")
+  const [mapReady, setMapReady] = useState(false)
 
-  const onUnmount = useCallback(() => {
-    mapRef.current = null
-  }, [])
-
-  // Ajustar el mapa cuando cambien las ubicaciones
+  // Cargar los datos al montar el componente
   useEffect(() => {
-    if (isLoaded && mapRef.current && locations.length > 0) {
-      const bounds = new google.maps.LatLngBounds()
+    async function loadData() {
+      try {
+        setLoading(true)
+        console.log("Iniciando carga de datos de ubicaciones...")
 
-      locations.forEach((location) => {
-        if (location.lat && location.lng) {
-          bounds.extend({ lat: location.lat, lng: location.lng })
+        const data = await getLocations()
+
+        if (data && data.length > 0) {
+          console.log(`Datos cargados exitosamente: ${data.length} ubicaciones`)
+          setLocations(data)
+          setProvinces(getUniqueProvinces(data))
+        } else {
+          console.error("No se encontraron datos válidos, usando datos de respaldo")
+          setLocations(fallbackLocations)
+          setProvinces(getUniqueProvinces(fallbackLocations))
+          setError("Usando datos de respaldo para mostrar el mapa.")
         }
-      })
 
-      // Si solo hay una ubicación, centrar en ella con zoom apropiado
-      if (locations.length === 1 && locations[0].lat && locations[0].lng) {
-        mapRef.current.setCenter({ lat: locations[0].lat, lng: locations[0].lng })
-        mapRef.current.setZoom(12)
-      } else if (locations.length > 1) {
-        // Si hay múltiples ubicaciones, ajustar para mostrar todas
-        mapRef.current.fitBounds(bounds)
-      } else {
-        // Si no hay ubicaciones, mostrar Argentina
-        mapRef.current.setCenter(defaultCenter)
-        mapRef.current.setZoom(4)
+        setLoading(false)
+      } catch (err) {
+        console.error("Error general al cargar los datos:", err)
+        console.log("Usando datos de respaldo debido al error")
+        setLocations(fallbackLocations)
+        setProvinces(getUniqueProvinces(fallbackLocations))
+        setError("Usando datos de respaldo para mostrar el mapa.")
+        setLoading(false)
       }
     }
-  }, [locations, isLoaded])
 
-  const handleMarkerClick = (location: Location) => {
+    loadData()
+  }, [])
+
+  // Filtrar ubicaciones según provincia y término de búsqueda
+  const filteredLocations =
+    locations.length > 0 ? filterLocations(locations, selectedProvince, searchTerm) : fallbackLocations
+
+  // Manejar la carga del mapa
+  const handleMapLoad = useCallback((map: google.maps.Map) => {
+    console.log("Mapa cargado")
+    mapRef.current = map
+    setMapReady(true)
+
+    map.setCenter(center)
+    map.setZoom(4)
+  }, [])
+
+  // Manejar cambio en el término de búsqueda
+  const handleSearchChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value
+    setSearchTerm(value)
+  }, [])
+
+  // Manejar cambio en la provincia seleccionada
+  const handleProvinceChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const value = e.target.value
+    const newProvince = value === "todas" ? undefined : value
+    setSelectedProvince(newProvince)
+  }
+
+  // Manejar clic en un elemento de la lista
+  const handleListItemClick = (location: Location) => {
     setSelectedLocation(location)
-    if (mapRef.current && location.lat && location.lng) {
+
+    if (viewType === "list" && window.innerWidth < 768) {
+      setViewType("map")
+
+      setTimeout(() => {
+        if (mapRef.current) {
+          mapRef.current.panTo({ lat: location.lat, lng: location.lng })
+          mapRef.current.setZoom(15)
+        }
+      }, 500)
+    } else if (viewType === "map" && mapRef.current) {
       mapRef.current.panTo({ lat: location.lat, lng: location.lng })
+      mapRef.current.setZoom(15)
     }
   }
 
-  if (loadError) {
+  // Renderizar la vista de lista
+  const renderListView = () => {
     return (
-      <div className="h-full flex items-center justify-center bg-gray-100">
-        <div className="text-center">
-          <MapPin className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-          <p className="text-gray-600">Error al cargar el mapa</p>
-          <button
-            onClick={() => window.location.reload()}
-            className="mt-2 px-4 py-2 bg-redfutura-blue text-white rounded-md hover:bg-redfutura-blue/90"
-          >
-            Reintentar
-          </button>
-        </div>
+      <div className="bg-white rounded-lg overflow-hidden" style={{ height: "500px", overflowY: "auto" }}>
+        {filteredLocations.length === 0 ? (
+          <div className="flex items-center justify-center h-full">
+            <p className="text-gray-500">No se encontraron resultados</p>
+          </div>
+        ) : (
+          <ul className="divide-y divide-gray-200">
+            {filteredLocations.map((location) => (
+              <li
+                key={location.id}
+                className={`p-4 hover:bg-gray-50 cursor-pointer transition-colors ${
+                  selectedLocation?.id === location.id ? "bg-gray-100" : ""
+                }`}
+                onClick={() => handleListItemClick(location)}
+              >
+                <div className="flex items-start">
+                  <div className="flex-shrink-0 mt-1">
+                    <MapPin className="h-5 w-5 text-redfutura-red" />
+                  </div>
+                  <div className="ml-3">
+                    <h3 className="font-medium text-redfutura-blue">{location.nombre}</h3>
+                    <p className="text-sm text-gray-600 mt-1">{location.direccion}</p>
+                    <p className="text-sm text-gray-600">
+                      {location.localidad}, {location.provincia}
+                    </p>
+                    {location.telefono && <p className="text-xs text-gray-500 mt-1">Tel: {location.telefono}</p>}
+                    {location.email && (
+                      <p className="text-xs text-gray-500">
+                        <a href={`mailto:${location.email}`} className="text-redfutura-blue hover:underline">
+                          {location.email}
+                        </a>
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     )
   }
 
-  if (!isLoaded) {
-    return (
-      <div className="h-full flex items-center justify-center bg-gray-100">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-redfutura-blue mx-auto mb-4"></div>
-          <p className="text-gray-600">Cargando mapa...</p>
+  // Crear un marcador simple para cada ubicación
+  const createMarker = (location: Location) => {
+    if (!isLoaded || !mapReady) return null
+
+    if (isNaN(location.lat) || isNaN(location.lng)) {
+      return null
+    }
+
+    try {
+      return (
+        <Marker
+          key={location.id}
+          position={{ lat: location.lat, lng: location.lng }}
+          onClick={() => setSelectedLocation(location)}
+          title={location.nombre}
+        />
+      )
+    } catch (error) {
+      console.error("Error al crear marcador:", error)
+      return null
+    }
+  }
+
+  // Renderizar la vista de mapa
+  const renderMapView = () => {
+    if (loadError) {
+      return (
+        <div className="flex items-center justify-center h-[500px] bg-gray-100">
+          <div className="text-center p-4">
+            <p className="text-red-600 font-medium mb-2">Error al cargar Google Maps</p>
+            <p className="text-gray-600">Por favor, intenta recargar la página</p>
+          </div>
         </div>
+      )
+    }
+
+    if (!isLoaded) {
+      return (
+        <div className="flex items-center justify-center h-[500px] bg-gray-100">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-redfutura-blue"></div>
+        </div>
+      )
+    }
+
+    return (
+      <div className="relative">
+        {loading && (
+          <div className="absolute inset-0 flex items-center justify-center bg-white bg-opacity-80 z-10">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-redfutura-blue"></div>
+          </div>
+        )}
+
+        {error && (
+          <div className="absolute top-0 left-0 right-0 bg-yellow-50 border border-yellow-200 rounded-md p-2 m-2 z-10">
+            <p className="text-yellow-700 text-sm">{error}</p>
+          </div>
+        )}
+
+        <GoogleMap
+          mapContainerStyle={mapContainerStyle}
+          center={center}
+          zoom={4}
+          onLoad={handleMapLoad}
+          options={{
+            streetViewControl: false,
+            mapTypeControl: false,
+            fullscreenControl: true,
+          }}
+        >
+          {mapReady && filteredLocations.map((location) => createMarker(location))}
+
+          {selectedLocation && (
+            <InfoWindow
+              position={{ lat: selectedLocation.lat, lng: selectedLocation.lng }}
+              onCloseClick={() => setSelectedLocation(null)}
+            >
+              <div className="p-2 max-w-xs">
+                <h3 className="font-medium text-redfutura-blue text-base">{selectedLocation.nombre}</h3>
+                <p className="text-sm text-gray-600 mt-1">{selectedLocation.direccion}</p>
+                <p className="text-sm text-gray-600">
+                  {selectedLocation.localidad}, {selectedLocation.provincia}
+                </p>
+                {selectedLocation.telefono && (
+                  <p className="text-xs text-gray-500 mt-2">Tel: {selectedLocation.telefono}</p>
+                )}
+                {selectedLocation.email && (
+                  <p className="text-xs text-gray-500">
+                    <a href={`mailto:${selectedLocation.email}`} className="text-redfutura-blue hover:underline">
+                      {selectedLocation.email}
+                    </a>
+                  </p>
+                )}
+              </div>
+            </InfoWindow>
+          )}
+        </GoogleMap>
       </div>
     )
   }
 
   return (
-    <GoogleMap
-      mapContainerStyle={mapContainerStyle}
-      center={mapCenter}
-      zoom={mapZoom}
-      onLoad={onLoad}
-      onUnmount={onUnmount}
-      options={mapOptions}
-    >
-      {locations.map((location) => {
-        if (!location.lat || !location.lng) return null
-
-        return (
-          <Marker
-            key={location.id}
-            position={{ lat: location.lat, lng: location.lng }}
-            onClick={() => handleMarkerClick(location)}
-            icon={{
-              url: "/map-marker.svg",
-              scaledSize: new google.maps.Size(32, 32),
-              anchor: new google.maps.Point(16, 32),
-            }}
-          />
-        )
-      })}
-
-      {selectedLocation && selectedLocation.lat && selectedLocation.lng && (
-        <InfoWindow
-          position={{ lat: selectedLocation.lat, lng: selectedLocation.lng }}
-          onCloseClick={() => setSelectedLocation(null)}
-        >
-          <div className="p-2 max-w-xs">
-            <h3 className="font-semibold text-gray-900 mb-2">{selectedLocation.nombre}</h3>
-
-            <div className="space-y-1 text-sm text-gray-600 mb-3">
-              <p className="flex items-start gap-2">
-                <MapPin className="h-4 w-4 text-gray-400 flex-shrink-0 mt-0.5" />
-                <span>
-                  {selectedLocation.direccion}
-                  <br />
-                  {selectedLocation.localidad}, {selectedLocation.provincia}
-                </span>
-              </p>
-
-              {selectedLocation.telefono && (
-                <p className="flex items-center gap-2">
-                  <Phone className="h-4 w-4 text-gray-400" />
-                  <span>{selectedLocation.telefono}</span>
-                </p>
-              )}
-
-              {selectedLocation.email && (
-                <p className="flex items-center gap-2">
-                  <Mail className="h-4 w-4 text-gray-400" />
-                  <span className="truncate">{selectedLocation.email}</span>
-                </p>
-              )}
-            </div>
-
-            <div className="flex gap-2 flex-wrap">
-              {selectedLocation.telefono && (
-                <a
-                  href={`tel:${selectedLocation.telefono}`}
-                  className="flex items-center gap-1 px-2 py-1 bg-green-50 text-green-700 rounded text-xs font-medium hover:bg-green-100 transition-colors"
-                >
-                  <Phone className="h-3 w-3" />
-                  Llamar
-                </a>
-              )}
-
-              {selectedLocation.email && (
-                <a
-                  href={`mailto:${selectedLocation.email}`}
-                  className="flex items-center gap-1 px-2 py-1 bg-blue-50 text-blue-700 rounded text-xs font-medium hover:bg-blue-100 transition-colors"
-                >
-                  <Mail className="h-3 w-3" />
-                  Email
-                </a>
-              )}
-
-              <a
-                href={`https://maps.google.com/?q=${encodeURIComponent(
-                  `${selectedLocation.direccion}, ${selectedLocation.localidad}, ${selectedLocation.provincia}`,
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1 px-2 py-1 bg-gray-50 text-gray-700 rounded text-xs font-medium hover:bg-gray-100 transition-colors"
-              >
-                <ExternalLink className="h-3 w-3" />
-                Ver en Maps
-              </a>
-            </div>
+    <div className="bg-white rounded-lg shadow-md overflow-hidden">
+      <div className="p-4 bg-gray-50 border-b">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div className="relative flex-grow">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+            <input
+              type="text"
+              placeholder="Buscar por nombre, dirección o localidad..."
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-redfutura-blue"
+              value={searchTerm}
+              onChange={handleSearchChange}
+            />
           </div>
-        </InfoWindow>
-      )}
-    </GoogleMap>
+
+          <div className="relative lg:w-64">
+            <select
+              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-redfutura-blue"
+              value={selectedProvince || "todas"}
+              onChange={handleProvinceChange}
+            >
+              <option value="todas">Todas las provincias</option>
+              {provinces.map((province) => (
+                <option key={province} value={province}>
+                  {province}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex rounded-md shadow-sm flex-shrink-0">
+            <button
+              type="button"
+              className={`px-4 py-2 text-sm font-medium rounded-l-md ${
+                viewType === "map" ? "bg-redfutura-blue text-white" : "bg-white text-gray-700 hover:bg-gray-100"
+              } border border-gray-300 focus:outline-none focus:ring-1 focus:ring-redfutura-blue`}
+              onClick={() => setViewType("map")}
+            >
+              <div className="flex items-center">
+                <Map className="h-4 w-4 mr-1" />
+                <span>Mapa</span>
+              </div>
+            </button>
+            <button
+              type="button"
+              className={`px-4 py-2 text-sm font-medium rounded-r-md ${
+                viewType === "list" ? "bg-redfutura-blue text-white" : "bg-white text-gray-700 hover:bg-gray-100"
+              } border border-gray-300 border-l-0 focus:outline-none focus:ring-1 focus:ring-redfutura-blue`}
+              onClick={() => setViewType("list")}
+            >
+              <div className="flex items-center">
+                <List className="h-4 w-4 mr-1" />
+                <span>Lista</span>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {viewType === "map" ? renderMapView() : renderListView()}
+    </div>
   )
 }

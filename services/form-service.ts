@@ -6,7 +6,7 @@ export async function submitFormToGoogleSheets(formData: {
   empresa?: string
   localidad?: string
   mensaje?: string
-  horarioLlamado: string
+  horarioLlamado?: string
 }) {
   // Obtener la fecha y hora actual en zona horaria de Argentina
   const fechaEnvio = new Date().toLocaleString("es-AR", {
@@ -26,9 +26,9 @@ export async function submitFormToGoogleSheets(formData: {
     email: formData.email,
     tenesLocal: formData.tenesLocal,
     empresa: formData.empresa || "No especificada",
-    localidad: formData.localidad || "Carmen de Areco, Buenos Aires",
+    localidad: formData.localidad || "No especificada",
     mensaje: formData.mensaje || "",
-    horarioLlamado: formData.horarioLlamado,
+    horarioLlamado: formData.horarioLlamado || "No especificado",
     fechaEnvio,
   }
 

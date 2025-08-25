@@ -36,6 +36,8 @@ export interface Location {
   email?: string
   latitud: number
   longitud: number
+  lat: number
+  lng: number
 }
 
 // URL del CSV de Google Sheets desde variable de entorno
@@ -203,6 +205,8 @@ export async function getLocations(): Promise<Location[]> {
     email: location.email,
     latitud: location.latitud,
     longitud: location.longitud,
+    lat: location.latitud, // Alias para compatibilidad con Google Maps
+    lng: location.longitud, // Alias para compatibilidad con Google Maps
   }))
 }
 
