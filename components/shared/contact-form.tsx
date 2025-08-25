@@ -21,30 +21,6 @@ const localOptions = [
   { id: "otro", label: "Contacto por otro tema" },
 ]
 
-// Opciones para el horario de contacto
-const timeOptions = [
-  { value: "09:00", label: "9:00 AM" },
-  { value: "10:00", label: "10:00 AM" },
-  { value: "11:00", label: "11:00 AM" },
-  { value: "12:00", label: "12:00 PM" },
-  { value: "13:00", label: "1:00 PM" },
-  { value: "14:00", label: "2:00 PM" },
-  { value: "15:00", label: "3:00 PM" },
-  { value: "16:00", label: "4:00 PM" },
-  { value: "17:00", label: "5:00 PM" },
-  { value: "18:00", label: "6:00 PM" },
-]
-
-// Obtener la fecha actual en formato YYYY-MM-DD
-const tomorrow = new Date()
-tomorrow.setDate(tomorrow.getDate() + 1)
-const minDate = tomorrow.toISOString().split("T")[0]
-
-// Calcular la fecha máxima (2 semanas desde hoy)
-const maxDate = new Date()
-maxDate.setDate(maxDate.getDate() + 14)
-const maxDateStr = maxDate.toISOString().split("T")[0]
-
 export default function ContactForm({ onSuccess }: ContactFormProps) {
   const [formData, setFormData] = useState({
     name: "",
@@ -52,9 +28,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
     phone: "",
     email: "",
     localType: "",
-    businessName: "",
-    callDate: "",
-    callTime: "",
+    localidad: "",
     mensaje: "",
   })
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -86,13 +60,6 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
     }
   }, [submitSuccess])
 
-  // Función para verificar si una fecha es válida (no es fin de semana)
-  const isValidDate = (dateString: string) => {
-    const date = new Date(dateString)
-    const dayOfWeek = date.getDay()
-    return dayOfWeek !== 0 && dayOfWeek !== 6 // No es domingo (0) ni sábado (6)
-  }
-
   const handleChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
       const { name, value } = e.target
@@ -102,11 +69,6 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
         setFormStarted(true)
         const currentPage = getCurrentPage()
         trackFormStart("contact_form", currentPage)
-      }
-
-      // Validación especial para fechas - no permitir fines de semana
-      if (name === "callDate" && value && !isValidDate(value)) {
-        return // No actualizar si es fin de semana
       }
 
       setFormData((prev) => ({ ...prev, [name]: value }))
@@ -154,7 +116,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
     if (!formData.phone.trim() || !validatePhone(formData.phone)) errors.phone = true
     if (!formData.email.trim() || !validateEmail(formData.email)) errors.email = true
     if (!formData.localType) errors.localType = true
-    if (!formData.callDate) errors.callDate = true
+    if (!formData.localidad.trim()) errors.localidad = true
 
     return errors
   }
@@ -181,18 +143,15 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
       trackFormSubmitted("contact_form", currentPage)
 
       try {
-        // Preparar los datos para el servicio
-        const formattedDate = formData.callDate ? new Date(formData.callDate).toLocaleDateString("es-AR") : ""
-        const callDateTime = formData.callTime ? `${formattedDate} ${formData.callTime}` : formattedDate
-
         const dataToSubmit = {
           nombreApellido: formData.name,
           telefono: formData.phone,
           email: formData.email,
           tenesLocal: formData.localType,
           empresa: formData.company,
-          horarioLlamado: callDateTime,
+          localidad: formData.localidad,
           mensaje: formData.mensaje,
+          horarioLlamado: "", // Campo vacío ya que no se usa más
         }
 
         // Usar el servicio para enviar los datos
@@ -211,9 +170,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           phone: "",
           email: "",
           localType: "",
-          businessName: "",
-          callDate: "",
-          callTime: "",
+          localidad: "",
           mensaje: "",
         })
         setFormStarted(false)
@@ -434,56 +391,24 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
               />
             </div>
 
-            {/* Fecha y Hora para llamado */}
+            {/* Localidad */}
             <div className="group">
-              <label htmlFor="callDate" className="block text-xs font-medium text-white md:text-gray-700 mb-0.5">
-                ¿Cuándo te queda mejor para un llamado?
+              <label htmlFor="localidad" className="block text-xs font-medium text-white md:text-gray-700 mb-0.5">
+                ¿En qué localidad se encuentra tu negocio?
               </label>
-              <div className="grid grid-cols-2 gap-2 sm:gap-3">
-                <div className="min-w-0">
-                  <input
-                    type="date"
-                    id="callDate"
-                    name="callDate"
-                    placeholder="Fecha"
-                    className={`w-full px-2 py-2 rounded-md border transition-all bg-white text-base sm:text-base h-10 ${
-                      validationErrors.callDate
-                        ? "border-red-500 focus:ring-red-500 focus:border-red-500"
-                        : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
-                    } focus:outline-none focus:ring-2`}
-                    value={formData.callDate}
-                    onChange={handleChange}
-                    min={minDate}
-                    max={maxDateStr}
-                    onInput={(e) => {
-                      const target = e.target as HTMLInputElement
-                      if (target.value && !isValidDate(target.value)) {
-                        target.setCustomValidity("Por favor selecciona un día de lunes a viernes")
-                      } else {
-                        target.setCustomValidity("")
-                      }
-                    }}
-                  />
-                </div>
-                <div className="min-w-0">
-                  <select
-                    id="callTime"
-                    name="callTime"
-                    className="w-full px-2 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-redfutura-blue focus:border-transparent transition-all bg-white text-base sm:text-base h-10"
-                    value={formData.callTime}
-                    onChange={handleChange}
-                  >
-                    <option value="" disabled>
-                      Hora
-                    </option>
-                    {timeOptions.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
+              <input
+                type="text"
+                id="localidad"
+                name="localidad"
+                placeholder="Ej: Rio Cuarto, Córdoba"
+                className={`w-full px-3 py-2 rounded-md border transition-all text-base sm:text-base h-10 ${
+                  validationErrors.localidad
+                    ? "border-red-500 focus:ring-red-500 focus:border-red-500"
+                    : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
+                } focus:outline-none focus:ring-2`}
+                value={formData.localidad}
+                onChange={handleChange}
+              />
             </div>
 
             {/* Campo de mensaje expandible */}

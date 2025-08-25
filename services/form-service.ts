@@ -1,10 +1,10 @@
-// En services/form-service.ts
 export async function submitFormToGoogleSheets(formData: {
   nombreApellido: string
   telefono: string
   email: string
   tenesLocal: string
   empresa?: string
+  localidad?: string
   mensaje?: string
   horarioLlamado: string
 }) {
@@ -19,43 +19,24 @@ export async function submitFormToGoogleSheets(formData: {
     second: "2-digit",
   })
 
-  // Preparar los datos para Google Sheets
+  // Preparar los datos para el webhook
   const data = {
     nombreApellido: formData.nombreApellido,
     telefono: formData.telefono,
     email: formData.email,
     tenesLocal: formData.tenesLocal,
     empresa: formData.empresa || "No especificada",
+    localidad: formData.localidad || "No especificada",
     mensaje: formData.mensaje || "",
     horarioLlamado: formData.horarioLlamado,
     fechaEnvio,
   }
 
-  console.log("Enviando datos a Google Sheets:", data)
-
-  // URL del Google Apps Script
-  const scriptURL =
-    "https://script.google.com/macros/s/AKfycbyjqyMcK7OeE2ZhDzya2E09omfkvqExALBkvpY4RY09UKYLRQdfXzVPXwiBOb7ISp9q/exec"
+  console.log("Enviando datos al webhook:", data)
 
   // Webhook URLs - Primary and fallback
   const primaryWebhookURL = process.env.NEXT_PUBLIC_WEBHOOK_URL
   const fallbackWebhookURL = process.env.NEXT_PUBLIC_WEBHOOK_URL_FALLBACK
-
-  // Función para hacer un intento de envío a Google Sheets
-  const attemptSubmitToGoogleSheets = async (attemptNumber: number): Promise<Response> => {
-    console.log(`Intento ${attemptNumber} de envío a Google Sheets`)
-
-    const response = await fetch(scriptURL, {
-      method: "POST",
-      mode: "no-cors",
-      body: JSON.stringify(data),
-      headers: {
-        "Content-Type": "application/json",
-      },
-    })
-
-    return response
-  }
 
   // Función para enviar a webhook con detección de respuesta y fallback
   const sendToWebhook = async (): Promise<{ success: boolean; usedFallback: boolean }> => {
@@ -148,30 +129,6 @@ export async function submitFormToGoogleSheets(formData: {
     return { success: false, usedFallback: false }
   }
 
-  // Intentar Google Sheets hasta 3 veces con delay entre intentos
-  const maxRetries = 3
-  let googleSheetsError: Error | null = null
-  let googleSheetsSuccess = false
-
-  for (let attempt = 1; attempt <= maxRetries; attempt++) {
-    try {
-      await attemptSubmitToGoogleSheets(attempt)
-      console.log(`Google Sheets - Intento ${attempt} exitoso`)
-      googleSheetsSuccess = true
-      break
-    } catch (error) {
-      googleSheetsError = error instanceof Error ? error : new Error("Unknown error")
-      console.warn(`Google Sheets - Intento ${attempt} falló:`, googleSheetsError.message)
-
-      // Si no es el último intento, esperar antes del siguiente
-      if (attempt < maxRetries) {
-        const delay = Math.pow(2, attempt - 1) * 1000 // Exponential backoff: 1s, 2s, 4s
-        console.log(`Esperando ${delay}ms antes del siguiente intento...`)
-        await new Promise((resolve) => setTimeout(resolve, delay))
-      }
-    }
-  }
-
   // Intentar enviar al webhook con fallback automático
   let webhookResult = { success: false, usedFallback: false }
   let webhookError: Error | null = null
@@ -187,20 +144,14 @@ export async function submitFormToGoogleSheets(formData: {
   }
 
   // Determinar el resultado final
-  if (googleSheetsSuccess || webhookResult.success) {
-    // Si al menos uno fue exitoso, consideramos éxito
-    if (!googleSheetsSuccess) {
-      console.warn("Google Sheets falló pero webhook fue exitoso")
-    }
-    if (!webhookResult.success) {
-      console.warn("Webhook falló pero Google Sheets fue exitoso")
-    }
+  if (webhookResult.success) {
+    // Webhook fue exitoso
+    console.log("Formulario enviado exitosamente via webhook")
 
     // Retornar una respuesta exitosa con información adicional
     return new Response(
       JSON.stringify({
         success: true,
-        googleSheets: googleSheetsSuccess,
         webhook: webhookResult.success,
         usedFallbackWebhook: webhookResult.usedFallback,
       }),
@@ -210,11 +161,9 @@ export async function submitFormToGoogleSheets(formData: {
       },
     )
   } else {
-    // Ambos fallaron
-    console.error("Tanto Google Sheets como webhook fallaron")
-    const combinedError = new Error(
-      `Form submission failed: Google Sheets: ${googleSheetsError?.message || "Unknown"}, Webhook: ${webhookError?.message || "Unknown"}`,
-    )
+    // Webhook falló
+    console.error("Webhook falló completamente")
+    const combinedError = new Error(`Form submission failed: Webhook: ${webhookError?.message || "Unknown error"}`)
     throw combinedError
   }
 }
