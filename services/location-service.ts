@@ -163,11 +163,10 @@ export async function getComerciosCount(): Promise<number> {
   }
 }
 
-// Modificar la función getComerciosCountSync para redondear a la decena inferior
 /**
  * Obtiene el conteo de comercios de forma síncrona (para uso en componentes)
- * Devuelve un valor redondeado a la decena inferior
- * @returns Número de comercios redondeado (150 por defecto)
+ * Devuelve un valor redondeado hacia abajo a la decena más cercana
+ * @returns Número de comercios redondeado hacia abajo (150 por defecto)
  */
 export function getComerciosCountSync(): number {
   // Si no hay conteo, usar 150 como valor por defecto
@@ -175,7 +174,7 @@ export function getComerciosCountSync(): number {
     return 150
   }
 
-  // Redondear a la decena inferior (ej: 158 -> 150, 142 -> 140)
+  // Redondear hacia abajo a la decena más cercana (ej: 172 -> 170, 158 -> 150, 142 -> 140)
   return Math.floor(comerciosCount / 10) * 10
 }
 

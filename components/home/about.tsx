@@ -129,7 +129,7 @@ export default function About() {
               <p className="text-redfutura-blue-dark mb-4 overflow-hidden">
                 <AnimatedText
                   text={getComerciosText(
-                    "Hoy estamos conformados por más de {count} integrantes distribuidos en +20 provincias, todos ellos comercios atendidos por sus propios dueños, lo que les otorga un valor agregado único.",
+                    "Hoy estamos conformados por más de {count} integrantes distribuidos en más de 20 provincias, todos ellos comercios atendidos por sus propios dueños, lo que les otorga un valor agregado único.",
                   )}
                   isVisible={showCards}
                   delay={200}

@@ -1,3 +1,5 @@
+import { getComerciosCountSync } from "@/services/location-service"
+
 // Google Analytics Configuration
 export const GA_TRACKING_ID = "G-T1NCG7GV9B"
 
@@ -6,39 +8,6 @@ export const GTM_TRACKING_ID = "GT-WF6W5LR"
 
 // Google Ads Configuration
 export const GOOGLE_ADS_ID = "AW-11485439666"
-
-// Page Tags and Metadata
-export const PAGE_TAGS = {
-  HOME: {
-    title: "Red Futura | Grupo de Compras | Argentina",
-    description:
-      "Red Futura es un grupo de compras de comercio de electrónica, muebles y artículos para el hogar que une a más de 140 comercios en Argentina.",
-    keywords: "grupo de compras, electrónica, muebles, hogar, Argentina, Red Futura, comercios, descuentos, mayorista",
-  },
-  INTEGRANTES: {
-    title: "Integrantes | Red Futura | Grupo de Compras | Argentina",
-    description:
-      "Descubre los más de 140 comercios que integran Red Futura, el grupo de compras líder en electrónica, muebles y artículos para el hogar en Argentina.",
-    keywords: "integrantes Red Futura, comercios Argentina, mapa comercios, electrónica Argentina, muebles Argentina",
-  },
-  PRODUCTOS: {
-    title: "Productos | Red Futura | Grupo de Compras | Argentina",
-    description:
-      "Explora nuestra amplia gama de productos: electrónica, electrodomésticos, muebles, colchones y más. Encuentra todo lo que necesitas para tu hogar.",
-    keywords: "productos Red Futura, electrónica, electrodomésticos, muebles, colchones, hogar, Argentina",
-  },
-  PROVEEDORES: {
-    title: "Proveedores | Red Futura | Grupo de Compras | Argentina",
-    description:
-      "Conoce a los proveedores que forman parte de Red Futura, el grupo de compras líder en electrónica, muebles y artículos para el hogar en Argentina.",
-    keywords: "proveedores Red Futura, marcas, fabricantes, distribuidores, Argentina, electrónica, muebles",
-  },
-  NOT_FOUND: {
-    title: "Página no encontrada | Red Futura",
-    description: "La página que buscas no existe o ha sido movida.",
-    keywords: "404, página no encontrada, Red Futura",
-  },
-} as const
 
 // Google Ads Form Submission Conversion
 export function trackFormSubmissionConversion() {
@@ -190,3 +159,59 @@ export function trackConversion(conversionLabel: string, value?: number) {
   }
   console.log("Conversion tracked:", { conversionLabel, value })
 }
+
+// Función para generar tags dinámicos con el conteo actual
+function getDynamicTags() {
+  const count = getComerciosCountSync()
+  return {
+    title: `Red Futura - Red de Compras | Más de ${count} Comercios Unidos`,
+    description: `Únete a más de ${count} comercios en Argentina. Acceso exclusivo a proveedores, mejores precios y compras grupales. ¡Potencia tu negocio con Red Futura!`,
+    keywords: `red de compras, comercios argentina, proveedores, ${count} comercios, compras grupales, electrónica, muebles, hogar, importación directa, red futura`,
+  }
+}
+
+// Page Tags and Metadata
+export const PAGE_TAGS = {
+  HOME: {
+    get title() {
+      return getDynamicTags().title
+    },
+    get description() {
+      return getDynamicTags().description
+    },
+    get keywords() {
+      return getDynamicTags().keywords
+    },
+  },
+  INTEGRANTES: {
+    get title() {
+      const count = getComerciosCountSync()
+      return `Nuestros Integrantes - Red Futura | Más de ${count} Comercios en Argentina`
+    },
+    get description() {
+      const count = getComerciosCountSync()
+      return `Conoce a los más de ${count} comercios integrantes de Red Futura distribuidos en +20 provincias de Argentina. Encuentra el comercio más cercano a ti.`
+    },
+    keywords:
+      "integrantes red futura, comercios argentina, mapa comercios, ubicaciones, provincias argentina, socios red futura",
+  },
+  PRODUCTOS: {
+    title: "Productos y Categorías - Red Futura | Electrónica, Muebles y Hogar",
+    description:
+      "Descubre nuestra amplia gama de productos: electrónica, electrodomésticos, muebles, artículos para el hogar y más. Acceso exclusivo a los mejores precios.",
+    keywords:
+      "productos red futura, electrónica, electrodomésticos, muebles, hogar, tecnología, aires acondicionados, heladeras, televisores",
+  },
+  PROVEEDORES: {
+    title: "Nuestros Proveedores - Red Futura | Marcas Líderes del Mercado",
+    description:
+      "Trabajamos con los principales proveedores y marcas de Argentina. Acceso directo a fabricantes nacionales e internacionales con los mejores precios.",
+    keywords:
+      "proveedores red futura, marcas, fabricantes, distribuidores, argentina, importación directa, precios mayoristas",
+  },
+  NOT_FOUND: {
+    title: "Página no encontrada | Red Futura",
+    description: "La página que buscas no existe o ha sido movida.",
+    keywords: "404, página no encontrada, Red Futura",
+  },
+} as const

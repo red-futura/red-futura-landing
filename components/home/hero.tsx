@@ -6,6 +6,7 @@ import { trackCTAContactForm, trackHeroNavigation } from "@/services/events"
 import Image from "next/image"
 import ValueCard from "@/components/home/value-card"
 import { Ship, DollarSign, Globe, Users } from "lucide-react"
+import { getComerciosCountSync } from "@/services/location-service"
 
 export default function Hero() {
   const { openModal } = useContactModal()
@@ -125,10 +126,9 @@ export default function Hero() {
     }
   }, [isSmallScreen])
 
-  // Texto único para todas las pantallas - ACTUALIZADO
+  // Texto único para todas las pantallas - ACTUALIZADO CON CONTEO DINÁMICO
   const titleText = "Somos una Red de Compras de electrónica, muebles y artículos para el hogar"
-  const subtitleText =
-    "Más de 150 comercios ya son parte, facilitando su acceso a proveedores, tanto nacionales como internacionales"
+  const subtitleText = `Más de ${getComerciosCountSync()} comercios ya son parte, facilitando su acceso a proveedores, tanto nacionales como internacionales`
 
   return (
     <section
