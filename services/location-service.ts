@@ -166,12 +166,12 @@ export async function getComerciosCount(): Promise<number> {
 /**
  * Obtiene el conteo de comercios de forma síncrona (para uso en componentes)
  * Devuelve un valor redondeado hacia abajo a la decena más cercana
- * @returns Número de comercios redondeado hacia abajo (150 por defecto)
+ * @returns Número de comercios redondeado hacia abajo (160 por defecto)
  */
 export function getComerciosCountSync(): number {
-  // Si no hay conteo, usar 150 como valor por defecto
+  // Si no hay conteo, usar 160 como valor por defecto
   if (comerciosCount === null) {
-    return 150
+    return 160
   }
 
   // Redondear hacia abajo a la decena más cercana (ej: 172 -> 170, 158 -> 150, 142 -> 140)
