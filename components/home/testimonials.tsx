@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react"
 import { useContactModal } from "@/contexts/contact-modal-context"
 import OptimizedImage from "@/components/shared/optimized-image"
 import CTAButton from "@/components/shared/cta-button"
+import { useComerciosCount } from "@/hooks/use-comercios-count"
 
 const testimonials = [
   {
@@ -58,6 +59,7 @@ const testimonials = [
 ]
 
 export default function Testimonials() {
+  const { count } = useComerciosCount()
   const [currentIndex, setCurrentIndex] = useState(0)
   const [visibleTestimonials, setVisibleTestimonials] = useState<typeof testimonials>([])
   const [windowWidth, setWindowWidth] = useState(0)
@@ -221,7 +223,7 @@ export default function Testimonials() {
           </h2>
           <p className="section-subtitle overflow-hidden">
             <AnimatedText
-              text="Más de 150 comercios ya confían en Red Futura para crecer sus negocios"
+              text={`Más de ${count} comercios ya confían en Red Futura para crecer sus negocios`}
               isVisible={showTitle}
               delay={300}
             />
