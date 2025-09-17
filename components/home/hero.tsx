@@ -6,15 +6,14 @@ import { trackCTAContactForm, trackHeroNavigation } from "@/services/events"
 import Image from "next/image"
 import ValueCard from "@/components/home/value-card"
 import { Ship, DollarSign, Globe, Users } from "lucide-react"
-import { useComerciosCount } from "@/hooks/use-comercios-count"
 
 export default function Hero() {
   const { openModal } = useContactModal()
-  const { count } = useComerciosCount()
   const [showContent, setShowContent] = useState(false)
   const ctaRef = useRef<HTMLAnchorElement>(null)
   const [isSmallScreen, setIsSmallScreen] = useState<boolean>(false)
   const [isVerySmallScreen, setIsVerySmallScreen] = useState<boolean>(false)
+  const [isLoaded, setIsLoaded] = useState(false)
   const [showTitle, setShowTitle] = useState(false)
   const [showSubtitle, setShowSubtitle] = useState(false)
   const [showCTA, setShowCTA] = useState(false)
@@ -23,7 +22,6 @@ export default function Hero() {
   const [showCard2, setShowCard2] = useState(false)
   const [showCard3, setShowCard3] = useState(false)
   const [showCard4, setShowCard4] = useState(false)
-  const [isLoaded, setIsLoaded] = useState(false)
 
   const handleContactClick = (e) => {
     e.preventDefault()
@@ -127,9 +125,10 @@ export default function Hero() {
     }
   }, [isSmallScreen])
 
-  // Texto único para todas las pantallas - ACTUALIZADO CON CONTEO DINÁMICO
+  // Texto único para todas las pantallas - ACTUALIZADO
   const titleText = "Somos una Red de Compras de electrónica, muebles y artículos para el hogar"
-  const subtitleText = `Más de ${count} comercios ya son parte, facilitando su acceso a proveedores, tanto nacionales como internacionales`
+  const subtitleText =
+    "Más de 150 comercios ya son parte, facilitando su acceso a proveedores, tanto nacionales como internacionales"
 
   return (
     <section
@@ -147,7 +146,7 @@ export default function Hero() {
           sizes="100vw"
           className={`object-cover transition-opacity duration-1000 ease-in-out ${isLoaded ? "opacity-100" : "opacity-0"}`}
           placeholder="blur"
-          blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAoHBwkHBgoJCAkLCwoMDxkQDw4ODx4WFxIZJCAmJSMgIyIoLTkwKCo2KyIjMkQyNjs9QEBAJjBGS0U+Sjk/QD3/2wBDAQsLCw8NDx0QEB09KSMpPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT3/wAARCAAIAAoDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAb/xAAhEAACAQIGAwAAAAAAAAAAAAABAgMABAUGERIhMUFRcf/EABQBAQAAAAAAAAAAAAAAAAAAAAD/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCZTWxuJbK3ubSSG4hkGUkTtWU9QQeRQUADP//Z"
+          blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAoHBwkHBgoJCAkLCwoMDxkQDw4ODx4WFxIZJCAmJSMgIyIoLTkwKCo2KyIjMkQyNjs9QEBAJjBGS0U+Sjk/QD3/2wBDAQsLCw8NDx0QEB09KSMpPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT3/wAARCAAIAAoDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAb/xAAhEAACAQIGAwAAAAAAAAAAAAABAgMABAUGERIhMUFRcf/EABQBAQAAAAAAAAAAAAAAAAAAAAD/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCZTWxuJbK3ubSSG4hkGUkTtWU9QQeRQUADP//Z"
           unoptimized={true}
         />
       </div>
