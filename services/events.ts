@@ -110,6 +110,10 @@ export const trackFormSubmitted = (formType: string, page: string, additionalPar
 
   // Disparar conversión de Google Ads
   trackFormSubmissionConversion()
+
+  if (typeof window !== "undefined" && window.fbq) {
+    window.fbq("trackCustom", "form_submitted")
+  }
 }
 
 export const trackFormSuccess = (formType: string, page: string, additionalParams?: EventParams) => {
@@ -189,5 +193,6 @@ const getCurrentPage = (): string => {
 declare global {
   interface Window {
     gtag: (command: string, targetId: string, config?: any) => void
+    fbq: (command: string, eventName: string, parameters?: any) => void
   }
 }
