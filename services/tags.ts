@@ -7,6 +7,9 @@ export const GTM_TRACKING_ID = "GT-WF6W5LR"
 // Google Ads Configuration
 export const GOOGLE_ADS_ID = "AW-11485439666"
 
+// Meta Pixel Configuration
+export const META_PIXEL_ID = "4179001935720702"
+
 // Page Tags and Metadata
 export const PAGE_TAGS = {
   HOME: {
@@ -57,6 +60,8 @@ declare global {
   interface Window {
     gtag: (...args: any[]) => void
     dataLayer: any[]
+    fbq: (...args: any[]) => void
+    _fbq: any
   }
 }
 
@@ -74,10 +79,19 @@ export function initializeGoogleAds() {
   }
 }
 
+// Initialize Meta Pixel
+export function initializeMetaPixel() {
+  if (typeof window !== "undefined" && window.fbq) {
+    window.fbq("init", META_PIXEL_ID)
+    window.fbq("track", "PageView")
+  }
+}
+
 // Initialize all tracking services
 export function initializeAllTracking() {
   initializeGA()
   initializeGoogleAds()
+  initializeMetaPixel()
 }
 
 // Track page views
@@ -189,4 +203,12 @@ export function trackConversion(conversionLabel: string, value?: number) {
     })
   }
   console.log("Conversion tracked:", { conversionLabel, value })
+}
+
+// Meta Pixel Conversion Events
+export function trackMetaPixelConversion(conversionLabel: string) {
+  if (typeof window !== "undefined" && window.fbq) {
+    window.fbq("track", conversionLabel)
+  }
+  console.log("Meta Pixel conversion tracked:", { conversionLabel })
 }

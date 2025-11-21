@@ -13,7 +13,7 @@ import Header from "@/components/shared/header"
 import Footer from "@/components/shared/footer"
 import ContactModal from "@/components/shared/contact-modal"
 import SchemaMarkup from "@/components/shared/schema-markup"
-import { trackPageView, GA_TRACKING_ID, GOOGLE_ADS_ID } from "@/services/tags"
+import { trackPageView, GA_TRACKING_ID, GOOGLE_ADS_ID, META_PIXEL_ID } from "@/services/tags"
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -66,6 +66,32 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
             gtag('config', '${GOOGLE_ADS_ID}');
           `}
         </Script>
+
+        {/* Meta Pixel Code */}
+        <Script id="meta-pixel-init" strategy="afterInteractive">
+          {`
+            !function(f,b,e,v,n,t,s)
+            {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+            n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+            if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+            n.queue=[];t=b.createElement(e);t.async=!0;
+            t.src=v;s=b.getElementsByTagName(e)[0];
+            s.parentNode.insertBefore(t,s)}(window, document,'script',
+            'https://connect.facebook.net/en_US/fbevents.js');
+            fbq('init', '${META_PIXEL_ID}');
+            fbq('track', 'PageView');
+          `}
+        </Script>
+        <noscript>
+          <img
+            height="1"
+            width="1"
+            style={{ display: "none" }}
+            src={`https://www.facebook.com/tr?id=${META_PIXEL_ID}&ev=PageView&noscript=1`}
+            alt=""
+          />
+        </noscript>
+        {/* End Meta Pixel Code */}
 
         <link rel="icon" href="/favicon.png" sizes="any" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
