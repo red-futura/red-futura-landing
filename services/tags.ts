@@ -36,6 +36,18 @@ export const PAGE_TAGS = {
       "Conoce a los proveedores que forman parte de Red Futura, el grupo de compras líder en electrónica, muebles y artículos para el hogar en Argentina.",
     keywords: "proveedores Red Futura, marcas, fabricantes, distribuidores, Argentina, electrónica, muebles",
   },
+  PRIVACIDAD: {
+    title: "Política de Privacidad | Red Futura",
+    description:
+      "Conoce cómo Red Futura recopila, utiliza y protege tu información personal. Tu privacidad es importante para nosotros.",
+    keywords: "política de privacidad, protección de datos, Red Futura, información personal, seguridad",
+  },
+  TERMINOS: {
+    title: "Términos y Condiciones | Red Futura",
+    description:
+      "Lee los términos y condiciones de uso del sitio web de Red Futura. Conoce tus derechos y responsabilidades al utilizar nuestros servicios.",
+    keywords: "términos y condiciones, uso del sitio, Red Futura, condiciones de uso, política de uso",
+  },
   NOT_FOUND: {
     title: "Página no encontrada | Red Futura",
     description: "La página que buscas no existe o ha sido movida.",

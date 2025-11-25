@@ -106,6 +106,26 @@ export default function Footer() {
                     <span className="transform transition-transform group-hover:translate-x-1">Proveedores</span>
                   </Link>
                 </li>
+                <li>
+                  <Link
+                    href="/privacidad"
+                    className="text-gray-600 hover:text-redfutura-red text-sm group inline-flex items-center"
+                  >
+                    <span className="transform transition-transform group-hover:translate-x-1">
+                      Política de Privacidad
+                    </span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/terminos"
+                    className="text-gray-600 hover:text-redfutura-red text-sm group inline-flex items-center"
+                  >
+                    <span className="transform transition-transform group-hover:translate-x-1">
+                      Términos y Condiciones
+                    </span>
+                  </Link>
+                </li>
               </ul>
             </div>
 
