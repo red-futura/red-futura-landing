@@ -5,7 +5,7 @@ import type React from "react"
 import { Check, X } from "lucide-react"
 import OptimizedImage from "@/components/shared/optimized-image"
 import { trackFormStart, trackFormSubmitted, trackFormSuccess, trackFormError } from "@/services/events"
-import { submitFormToGoogleSheets } from "@/services/form-service"
+import { submitFormToWebhook } from "@/services/form-service"
 import { useComerciosCount } from "@/hooks/use-comercios-count"
 
 interface ContactFormProps {
@@ -21,6 +21,29 @@ const localOptions = [
   { id: "otro", label: "Contacto por otro tema" },
 ]
 
+// Opciones para el tipo de inscripción
+const inscripcionOptions = [
+  { id: "responsable-inscripto", label: "Responsable Inscripto" },
+  { id: "monotributista", label: "Monotributista" },
+  { id: "otra-opcion", label: "Otra opción" },
+]
+
+// Opciones para el número de sucursales
+const sucursalesOptions = [
+  { id: "1", label: "1" },
+  { id: "2", label: "2" },
+  { id: "3-o-mas", label: "3 o más" },
+]
+
+// Opciones para la antigüedad
+const antiguedadOptions = [
+  { id: "0-1-año", label: "0 a 1 año" },
+  { id: "1-3-años", label: "1 a 3 años" },
+  { id: "3-6-años", label: "3 a 6 años" },
+  { id: "6-10-años", label: "6 a 10 años" },
+  { id: "mas-10-años", label: "Más de 10 años" },
+]
+
 export default function ContactForm({ onSuccess }: ContactFormProps) {
   const { count } = useComerciosCount()
   const [formData, setFormData] = useState({
@@ -29,6 +52,9 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
     phone: "",
     email: "",
     localType: "",
+    inscripcion: "",
+    sucursales: "",
+    antiguedad: "",
     localidad: "",
     mensaje: "",
   })
@@ -117,6 +143,11 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
     if (!formData.phone.trim() || !validatePhone(formData.phone)) errors.phone = true
     if (!formData.email.trim() || !validateEmail(formData.email)) errors.email = true
     if (!formData.localType) errors.localType = true
+    if (!formData.inscripcion) errors.inscripcion = true
+    if (!formData.sucursales) errors.sucursales = true
+    if (!formData.antiguedad) errors.antiguedad = true
+    if (!formData.company.trim()) errors.company = true
+    if (!formData.localidad.trim()) errors.localidad = true
 
     return errors
   }
@@ -149,15 +180,18 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           telefono: formData.phone,
           email: formData.email,
           tenesLocal: formData.localType,
+          inscripcion: formData.inscripcion,
+          sucursales: formData.sucursales,
+          antiguedad: formData.antiguedad,
           empresa: formData.company,
           localidad: formData.localidad,
           mensaje: formData.mensaje,
         }
 
-        // Usar el servicio para enviar los datos
-        await submitFormToGoogleSheets(dataToSubmit)
+        console.log("[v0] Enviando formulario...")
+        await submitFormToWebhook(dataToSubmit)
 
-        console.log("Formulario enviado exitosamente")
+        console.log("[v0] Formulario enviado exitosamente")
 
         // Trackear éxito
         trackFormSuccess("contact_form", currentPage)
@@ -170,6 +204,9 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           phone: "",
           email: "",
           localType: "",
+          inscripcion: "",
+          sucursales: "",
+          antiguedad: "",
           localidad: "",
           mensaje: "",
         })
@@ -182,7 +219,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           }, 2000)
         }
       } catch (error) {
-        console.error("Error al enviar el formulario:", error)
+        console.error("[v0] Error al enviar el formulario:", error)
 
         // Trackear error
         const errorMessage = error instanceof Error ? error.message : "Unknown error"
@@ -287,7 +324,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-2 sm:space-y-3">
+          <form onSubmit={handleSubmit} className="space-y-1.5 sm:space-y-2">
             {/* Nombre y Apellido */}
             <div className="group">
               <label htmlFor="name" className="block text-xs font-medium text-white md:text-gray-700 mb-0.5">
@@ -298,7 +335,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                 id="name"
                 name="name"
                 placeholder="Pedro Argento"
-                className={`w-full px-3 py-2 rounded-md border transition-all text-base sm:text-base h-10 ${
+                className={`w-full px-3 py-2 rounded-md border transition-all text-sm h-9 ${
                   validationErrors.name
                     ? "border-red-500 focus:ring-red-500 focus:border-red-500"
                     : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
@@ -318,7 +355,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                 id="phone"
                 name="phone"
                 placeholder="Ej: +54 9 11 1234-5678"
-                className={`w-full px-3 py-2 rounded-md border transition-all text-base sm:text-base h-10 ${
+                className={`w-full px-3 py-2 rounded-md border transition-all text-sm h-9 ${
                   validationErrors.phone
                     ? "border-red-500 focus:ring-red-500 focus:border-red-500"
                     : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
@@ -338,7 +375,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                 id="email"
                 name="email"
                 placeholder="tu@email.com"
-                className={`w-full px-3 py-2 rounded-md border transition-all text-base sm:text-base h-10 ${
+                className={`w-full px-3 py-2 rounded-md border transition-all text-sm h-9 ${
                   validationErrors.email
                     ? "border-red-500 focus:ring-red-500 focus:border-red-500"
                     : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
@@ -356,7 +393,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
               <select
                 id="localType"
                 name="localType"
-                className={`w-full px-3 py-2 rounded-md border transition-all bg-white text-base sm:text-base h-10 ${
+                className={`w-full px-3 py-2 rounded-md border transition-all bg-white text-sm h-9 ${
                   validationErrors.localType
                     ? "border-red-500 focus:ring-red-500 focus:border-red-500"
                     : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
@@ -375,6 +412,87 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
               </select>
             </div>
 
+            {/* Inscripción */}
+            <div className="group">
+              <label htmlFor="inscripcion" className="block text-xs font-medium text-white md:text-gray-700 mb-0.5">
+                ¿Cómo estás inscripto?
+              </label>
+              <select
+                id="inscripcion"
+                name="inscripcion"
+                className={`w-full px-3 py-2 rounded-md border transition-all bg-white text-sm h-9 ${
+                  validationErrors.inscripcion
+                    ? "border-red-500 focus:ring-red-500 focus:border-red-500"
+                    : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
+                } focus:outline-none focus:ring-2`}
+                value={formData.inscripcion}
+                onChange={handleChange}
+              >
+                <option value="" disabled>
+                  Selecciona una opción
+                </option>
+                {inscripcionOptions.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Sucursales */}
+            <div className="group">
+              <label htmlFor="sucursales" className="block text-[11px] font-medium text-white md:text-gray-700 mb-0.5">
+                ¿Cuántas sucursales tenés?
+              </label>
+              <select
+                id="sucursales"
+                name="sucursales"
+                className={`w-full px-3 py-2 rounded-md border transition-all bg-white text-[13px] h-9 ${
+                  validationErrors.sucursales
+                    ? "border-red-500 focus:ring-red-500 focus:border-red-500"
+                    : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
+                } focus:outline-none focus:ring-2`}
+                value={formData.sucursales}
+                onChange={handleChange}
+              >
+                <option value="" disabled>
+                  Selecciona una opción
+                </option>
+                {sucursalesOptions.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Antigüedad */}
+            <div className="group">
+              <label htmlFor="antiguedad" className="block text-xs font-medium text-white md:text-gray-700 mb-0.5">
+                ¿Cuál es tu antigüedad en el rubro?
+              </label>
+              <select
+                id="antiguedad"
+                name="antiguedad"
+                className={`w-full px-3 py-2 rounded-md border transition-all bg-white text-sm h-9 ${
+                  validationErrors.antiguedad
+                    ? "border-red-500 focus:ring-red-500 focus:border-red-500"
+                    : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
+                } focus:outline-none focus:ring-2`}
+                value={formData.antiguedad}
+                onChange={handleChange}
+              >
+                <option value="" disabled>
+                  Selecciona una opción
+                </option>
+                {antiguedadOptions.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             {/* Empresa */}
             <div className="group">
               <label htmlFor="company" className="block text-xs font-medium text-white md:text-gray-700 mb-0.5">
@@ -385,7 +503,11 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                 id="company"
                 name="company"
                 placeholder="JPH Electro Hogar"
-                className="w-full px-3 py-2 rounded-md border border-gray-300 focus:ring-redfutura-blue focus:border-transparent focus:outline-none focus:ring-2 transition-all text-base sm:text-base h-10"
+                className={`w-full px-3 py-2 rounded-md border transition-all text-sm h-9 ${
+                  validationErrors.company
+                    ? "border-red-500 focus:ring-red-500 focus:border-red-500"
+                    : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
+                } focus:outline-none focus:ring-2`}
                 value={formData.company}
                 onChange={handleChange}
               />
@@ -401,7 +523,11 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                 id="localidad"
                 name="localidad"
                 placeholder="Carmen de Areco, Buenos Aires"
-                className="w-full px-3 py-2 rounded-md border border-gray-300 focus:ring-redfutura-blue focus:border-transparent focus:outline-none focus:ring-2 transition-all text-base sm:text-base h-10"
+                className={`w-full px-3 py-2 rounded-md border transition-all text-sm h-9 ${
+                  validationErrors.localidad
+                    ? "border-red-500 focus:ring-red-500 focus:border-red-500"
+                    : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
+                } focus:outline-none focus:ring-2`}
                 value={formData.localidad}
                 onChange={handleChange}
               />
@@ -422,7 +548,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                   name="mensaje"
                   placeholder="Contanos más detalles sobre tu consulta..."
                   rows={2}
-                  className="w-full px-3 py-2 rounded-md border border-gray-300 focus:ring-redfutura-blue focus:border-transparent focus:outline-none focus:ring-2 transition-all text-base sm:text-base resize-none"
+                  className="w-full px-3 py-2 rounded-md border border-gray-300 focus:ring-redfutura-blue focus:border-transparent focus:outline-none focus:ring-2 transition-all text-sm sm:text-sm resize-none"
                   value={formData.mensaje}
                   onChange={handleChange}
                   style={{ fontSize: "16px" }}

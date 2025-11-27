@@ -1,8 +1,11 @@
-export async function submitFormToGoogleSheets(formData: {
+export async function submitFormToWebhook(formData: {
   nombreApellido: string
   telefono: string
   email: string
   tenesLocal: string
+  inscripcion?: string
+  sucursales?: string
+  antiguedad?: string
   empresa?: string
   localidad?: string
   mensaje?: string
@@ -25,6 +28,9 @@ export async function submitFormToGoogleSheets(formData: {
     telefono: formData.telefono,
     email: formData.email,
     tenesLocal: formData.tenesLocal,
+    inscripcion: formData.inscripcion || "No especificada",
+    sucursales: formData.sucursales || "No especificada",
+    antiguedad: formData.antiguedad || "No especificada",
     empresa: formData.empresa || "No especificada",
     localidad: formData.localidad || "No especificada",
     mensaje: formData.mensaje || "",
@@ -32,14 +38,16 @@ export async function submitFormToGoogleSheets(formData: {
     fechaEnvio,
   }
 
-  console.log("Enviando datos al webhook:", data)
+  console.log("[v0] Preparando envío al webhook...")
+  console.log("[v0] Datos del formulario:", data)
 
-  // Webhook URLs - Primary and fallback
   const primaryWebhookURL = process.env.NEXT_PUBLIC_WEBHOOK_URL
   const fallbackWebhookURL = process.env.NEXT_PUBLIC_WEBHOOK_URL_FALLBACK
 
-  // Función para enviar a webhook con detección de respuesta y fallback
-  const sendToWebhook = async (): Promise<{ success: boolean; usedFallback: boolean }> => {
+  console.log("[v0] Webhook principal:", primaryWebhookURL || "NO CONFIGURADO")
+  console.log("[v0] Webhook fallback:", fallbackWebhookURL || "NO CONFIGURADO")
+
+  const sendToWebhook = async (url: string, isFallback = false): Promise<boolean> => {
     const webhookPayload = {
       ...data,
       source: "red-futura-contact-form",
@@ -48,112 +56,67 @@ export async function submitFormToGoogleSheets(formData: {
       referrer: typeof window !== "undefined" ? window.location.href : "unknown",
     }
 
-    // Intentar webhook principal primero
-    if (primaryWebhookURL) {
-      try {
-        console.log("Enviando datos al webhook principal:", primaryWebhookURL)
-
-        const response = await fetch(primaryWebhookURL, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "User-Agent": "Red-Futura-Form/1.0",
-          },
-          body: JSON.stringify(webhookPayload),
-        })
-
-        // Detectar respuesta exitosa
-        if (response.ok) {
-          console.log("Webhook principal exitoso:", response.status)
-          return { success: true, usedFallback: false }
-        } else {
-          console.warn(`Webhook principal falló con status ${response.status}: ${response.statusText}`)
-
-          // Intentar leer el cuerpo de la respuesta para más detalles
-          try {
-            const errorText = await response.text()
-            console.warn("Detalles del error del webhook principal:", errorText)
-          } catch (e) {
-            console.warn("No se pudo leer el cuerpo de la respuesta del webhook principal")
-          }
-        }
-      } catch (error) {
-        console.warn("Error de red en webhook principal:", error instanceof Error ? error.message : "Unknown error")
-      }
-    } else {
-      console.warn("NEXT_PUBLIC_WEBHOOK_URL no está configurado")
+    if (isFallback) {
+      webhookPayload.fallbackReason = "primary_webhook_failed"
+      webhookPayload.primaryWebhookURL = primaryWebhookURL || "not_configured"
     }
 
-    // Si el webhook principal falló, intentar el fallback
-    if (fallbackWebhookURL) {
-      try {
-        console.log("Intentando webhook de fallback:", fallbackWebhookURL)
+    console.log(`[v0] Enviando a ${isFallback ? "webhook fallback" : "webhook principal"}:`, url)
+    console.log("[v0] Payload:", webhookPayload)
 
-        const fallbackPayload = {
-          ...webhookPayload,
-          fallbackReason: "primary_webhook_failed",
-          primaryWebhookURL: primaryWebhookURL || "not_configured",
-        }
+    try {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        mode: "cors",
+        body: JSON.stringify(webhookPayload),
+      })
 
-        const response = await fetch(fallbackWebhookURL, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "User-Agent": "Red-Futura-Form/1.0",
-            "X-Fallback-Request": "true",
-          },
-          body: JSON.stringify(fallbackPayload),
-        })
+      console.log(`[v0] Respuesta recibida - Status: ${response.status}`)
+      console.log(`[v0] Respuesta headers:`, Object.fromEntries(response.headers.entries()))
 
-        if (response.ok) {
-          console.log("Webhook de fallback exitoso:", response.status)
-          return { success: true, usedFallback: true }
-        } else {
-          console.error(`Webhook de fallback también falló con status ${response.status}: ${response.statusText}`)
-
-          // Intentar leer el cuerpo de la respuesta para más detalles
-          try {
-            const errorText = await response.text()
-            console.error("Detalles del error del webhook de fallback:", errorText)
-          } catch (e) {
-            console.error("No se pudo leer el cuerpo de la respuesta del webhook de fallback")
-          }
-        }
-      } catch (error) {
-        console.error("Error de red en webhook de fallback:", error instanceof Error ? error.message : "Unknown error")
+      if (response.ok) {
+        const responseText = await response.text()
+        console.log("[v0] Respuesta exitosa del webhook:", responseText)
+        return true
+      } else {
+        const errorText = await response.text()
+        console.error(`[v0] Webhook falló (${response.status}):`, errorText)
+        return false
       }
-    } else {
-      console.warn("NEXT_PUBLIC_WEBHOOK_URL_FALLBACK no está configurado")
+    } catch (error) {
+      console.error(`[v0] Error de red al conectar con webhook:`, error)
+      if (error instanceof TypeError && error.message === "Failed to fetch") {
+        console.error("[v0] Posibles causas:")
+        console.error("  1. URL del webhook incorrecta")
+        console.error("  2. Webhook no está activo/escuchando")
+        console.error("  3. Problema de CORS desde el servidor n8n")
+        console.error("  4. Firewall o red bloqueando la conexión")
+      }
+      return false
     }
-
-    return { success: false, usedFallback: false }
   }
 
-  // Intentar enviar al webhook con fallback automático
-  let webhookResult = { success: false, usedFallback: false }
-  let webhookError: Error | null = null
+  let success = false
 
-  try {
-    webhookResult = await sendToWebhook()
-    if (webhookResult.success) {
-      console.log(`Webhook enviado exitosamente${webhookResult.usedFallback ? " (usando fallback)" : ""}`)
-    }
-  } catch (error) {
-    webhookError = error instanceof Error ? error : new Error("Webhook failed")
-    console.error("Error enviando al webhook:", webhookError.message)
+  if (primaryWebhookURL) {
+    success = await sendToWebhook(primaryWebhookURL, false)
+  } else {
+    console.error("[v0] NEXT_PUBLIC_WEBHOOK_URL no está configurado")
   }
 
-  // Determinar el resultado final
-  if (webhookResult.success) {
-    // Webhook fue exitoso
-    console.log("Formulario enviado exitosamente via webhook")
+  if (!success && fallbackWebhookURL) {
+    console.log("[v0] Intentando webhook de fallback...")
+    success = await sendToWebhook(fallbackWebhookURL, true)
+  }
 
-    // Retornar una respuesta exitosa con información adicional
+  if (success) {
+    console.log("[v0] ✅ Formulario enviado exitosamente")
     return new Response(
       JSON.stringify({
         success: true,
-        webhook: webhookResult.success,
-        usedFallbackWebhook: webhookResult.usedFallback,
       }),
       {
         status: 200,
@@ -161,9 +124,9 @@ export async function submitFormToGoogleSheets(formData: {
       },
     )
   } else {
-    // Webhook falló
-    console.error("Webhook falló completamente")
-    const combinedError = new Error(`Form submission failed: Webhook: ${webhookError?.message || "Unknown error"}`)
-    throw combinedError
+    console.error("[v0] ❌ Todos los webhooks fallaron")
+    throw new Error("No se pudo enviar el formulario. Verifica que el webhook esté configurado y activo.")
   }
 }
+
+export const submitFormToGoogleSheets = submitFormToWebhook
