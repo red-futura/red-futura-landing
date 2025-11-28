@@ -58,7 +58,7 @@ export default function ContactModal() {
             <X className="h-5 w-5" />
           </button>
         </div>
-        <div className="h-full overflow-y-auto md:overflow-visible">
+        <div className="h-full md:h-auto md:max-h-[90vh] overflow-y-auto">
           <ContactForm onSuccess={closeModal} />
         </div>
       </div>
