@@ -46,7 +46,7 @@ export default function ContactModal() {
     >
       <div
         ref={modalRef}
-        className="bg-white md:!rounded-2xl shadow-2xl w-full h-full md:h-auto md:max-w-3xl md:max-h-[90vh] overflow-y-auto transform transition-all duration-300 ease-out border border-gray-100"
+        className="bg-white shadow-2xl w-full h-full md:h-auto md:max-w-3xl md:max-h-[90vh] overflow-y-auto transform transition-all duration-300 ease-out border border-gray-100"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="absolute top-3 right-3 z-10">
