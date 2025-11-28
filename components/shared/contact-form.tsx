@@ -13,7 +13,7 @@ interface ContactFormProps {
 }
 
 // Opciones para el tipo de local
-const localOptions = [
+const localTypeOptions = [
   { id: "tienda-fisica", label: "Tengo tienda física" },
   { id: "tienda-virtual", label: "Tengo tienda virtual" },
   { id: "quiero-arrancar", label: "No tengo, quiero arrancar!" },
@@ -390,129 +390,6 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
               />
             </div>
 
-            {/* Tipo de Local */}
-            <div className="group">
-              <label htmlFor="localType" className="block text-xs font-medium text-white md:text-gray-700 mb-0.5">
-                ¿Tenés local?
-              </label>
-              <select
-                id="localType"
-                name="localType"
-                className={`w-full px-3 py-2 rounded-md border transition-all bg-white text-xs h-9 ${
-                  validationErrors.localType
-                    ? "border-red-500 focus:ring-red-500 focus:border-red-500"
-                    : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
-                } focus:outline-none focus:ring-2`}
-                value={formData.localType}
-                onChange={handleChange}
-              >
-                <option value="" disabled>
-                  Selecciona una opción
-                </option>
-                {localOptions.map((option) => (
-                  <option key={option.id} value={option.id}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Inscripción */}
-            <div className="group">
-              <label htmlFor="inscripcion" className="block text-[11px] font-medium text-white md:text-gray-700 mb-0.5">
-                ¿Cómo estás inscripto?
-              </label>
-              <select
-                id="inscripcion"
-                name="inscripcion"
-                disabled={formData.localType === "proveedor" || formData.localType === "quiero-arrancar"}
-                className={`w-full px-3 py-2 rounded-md border transition-all bg-white text-[12px] h-9 ${
-                  formData.localType === "proveedor" || formData.localType === "quiero-arrancar"
-                    ? "opacity-50 cursor-not-allowed"
-                    : ""
-                } ${
-                  validationErrors.inscripcion
-                    ? "border-red-500 focus:ring-red-500 focus:border-red-500"
-                    : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
-                } focus:outline-none focus:ring-2`}
-                value={formData.inscripcion}
-                onChange={handleChange}
-              >
-                <option value="" disabled>
-                  Selecciona una opción
-                </option>
-                {inscripcionOptions.map((option) => (
-                  <option key={option.id} value={option.id}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Sucursales */}
-            <div className="group">
-              <label htmlFor="sucursales" className="block text-[11px] font-medium text-white md:text-gray-700 mb-0.5">
-                ¿Cuántas sucursales tenés?
-              </label>
-              <select
-                id="sucursales"
-                name="sucursales"
-                disabled={formData.localType === "proveedor" || formData.localType === "quiero-arrancar"}
-                className={`w-full px-3 py-2 rounded-md border transition-all bg-white text-[12px] h-9 ${
-                  formData.localType === "proveedor" || formData.localType === "quiero-arrancar"
-                    ? "opacity-50 cursor-not-allowed"
-                    : ""
-                } ${
-                  validationErrors.sucursales
-                    ? "border-red-500 focus:ring-red-500 focus:border-red-500"
-                    : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
-                } focus:outline-none focus:ring-2`}
-                value={formData.sucursales}
-                onChange={handleChange}
-              >
-                <option value="" disabled>
-                  Selecciona una opción
-                </option>
-                {sucursalesOptions.map((option) => (
-                  <option key={option.id} value={option.id}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Antigüedad */}
-            <div className="group">
-              <label htmlFor="antiguedad" className="block text-[11px] font-medium text-white md:text-gray-700 mb-0.5">
-                ¿Cuál es tu antigüedad en el rubro?
-              </label>
-              <select
-                id="antiguedad"
-                name="antiguedad"
-                disabled={formData.localType === "proveedor" || formData.localType === "quiero-arrancar"}
-                className={`w-full px-3 py-2 rounded-md border transition-all bg-white text-[12px] h-9 ${
-                  formData.localType === "proveedor" || formData.localType === "quiero-arrancar"
-                    ? "opacity-50 cursor-not-allowed"
-                    : ""
-                } ${
-                  validationErrors.antiguedad
-                    ? "border-red-500 focus:ring-red-500 focus:border-red-500"
-                    : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
-                } focus:outline-none focus:ring-2`}
-                value={formData.antiguedad}
-                onChange={handleChange}
-              >
-                <option value="" disabled>
-                  Selecciona una opción
-                </option>
-                {antiguedadOptions.map((option) => (
-                  <option key={option.id} value={option.id}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
             {/* Empresa */}
             <div className="group">
               <label htmlFor="company" className="block text-xs font-medium text-white md:text-gray-700 mb-0.5">
@@ -551,6 +428,145 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                 value={formData.localidad}
                 onChange={handleChange}
               />
+            </div>
+
+            {/* Row 1: Tipo de local + Inscripción */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+              {/* Tipo de local */}
+              <div className="group">
+                <label htmlFor="localType" className="block text-[11px] font-medium text-white md:text-gray-700 mb-0.5">
+                  ¿Tenés local?
+                </label>
+                <select
+                  id="localType"
+                  name="localType"
+                  className={`w-full px-3 py-2 rounded-md border transition-all bg-white text-[12px] h-9 ${
+                    validationErrors.localType
+                      ? "border-red-500 focus:ring-red-500 focus:border-red-500"
+                      : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
+                  } focus:outline-none focus:ring-2`}
+                  value={formData.localType}
+                  onChange={handleChange}
+                  required
+                >
+                  <option value="" disabled>
+                    Selecciona una opción
+                  </option>
+                  {localTypeOptions.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Inscripción */}
+              <div className="group">
+                <label
+                  htmlFor="inscripcion"
+                  className="block text-[11px] font-medium text-white md:text-gray-700 mb-0.5"
+                >
+                  ¿Cómo estás inscripto?
+                </label>
+                <select
+                  id="inscripcion"
+                  name="inscripcion"
+                  disabled={formData.localType === "proveedor" || formData.localType === "quiero-arrancar"}
+                  className={`w-full px-3 py-2 rounded-md border transition-all bg-white text-[12px] h-9 ${
+                    formData.localType === "proveedor" || formData.localType === "quiero-arrancar"
+                      ? "opacity-50 cursor-not-allowed"
+                      : ""
+                  } ${
+                    validationErrors.inscripcion
+                      ? "border-red-500 focus:ring-red-500 focus:border-red-500"
+                      : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
+                  } focus:outline-none focus:ring-2`}
+                  value={formData.inscripcion}
+                  onChange={handleChange}
+                >
+                  <option value="" disabled>
+                    Selecciona una opción
+                  </option>
+                  {inscripcionOptions.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Row 2: Sucursales + Antigüedad */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+              {/* Sucursales */}
+              <div className="group">
+                <label
+                  htmlFor="sucursales"
+                  className="block text-[11px] font-medium text-white md:text-gray-700 mb-0.5"
+                >
+                  ¿Cuántas sucursales tenés?
+                </label>
+                <select
+                  id="sucursales"
+                  name="sucursales"
+                  disabled={formData.localType === "proveedor" || formData.localType === "quiero-arrancar"}
+                  className={`w-full px-3 py-2 rounded-md border transition-all bg-white text-[12px] h-9 ${
+                    formData.localType === "proveedor" || formData.localType === "quiero-arrancar"
+                      ? "opacity-50 cursor-not-allowed"
+                      : ""
+                  } ${
+                    validationErrors.sucursales
+                      ? "border-red-500 focus:ring-red-500 focus:border-red-500"
+                      : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
+                  } focus:outline-none focus:ring-2`}
+                  value={formData.sucursales}
+                  onChange={handleChange}
+                >
+                  <option value="" disabled>
+                    Selecciona una opción
+                  </option>
+                  {sucursalesOptions.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Antigüedad */}
+              <div className="group">
+                <label
+                  htmlFor="antiguedad"
+                  className="block text-[11px] font-medium text-white md:text-gray-700 mb-0.5"
+                >
+                  ¿Cuál es tu antigüedad en el rubro?
+                </label>
+                <select
+                  id="antiguedad"
+                  name="antiguedad"
+                  disabled={formData.localType === "proveedor" || formData.localType === "quiero-arrancar"}
+                  className={`w-full px-3 py-2 rounded-md border transition-all bg-white text-[12px] h-9 ${
+                    formData.localType === "proveedor" || formData.localType === "quiero-arrancar"
+                      ? "opacity-50 cursor-not-allowed"
+                      : ""
+                  } ${
+                    validationErrors.antiguedad
+                      ? "border-red-500 focus:ring-red-500 focus:border-red-500"
+                      : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
+                  } focus:outline-none focus:ring-2`}
+                  value={formData.antiguedad}
+                  onChange={handleChange}
+                >
+                  <option value="" disabled>
+                    Selecciona una opción
+                  </option>
+                  {antiguedadOptions.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
             {/* Mensaje Opcional */}
