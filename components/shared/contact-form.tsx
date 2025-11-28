@@ -143,9 +143,14 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
     if (!formData.phone.trim() || !validatePhone(formData.phone)) errors.phone = true
     if (!formData.email.trim() || !validateEmail(formData.email)) errors.email = true
     if (!formData.localType) errors.localType = true
-    if (!formData.inscripcion) errors.inscripcion = true
-    if (!formData.sucursales) errors.sucursales = true
-    if (!formData.antiguedad) errors.antiguedad = true
+
+    const skipBusinessFields = formData.localType === "proveedor" || formData.localType === "quiero-arrancar"
+    if (!skipBusinessFields) {
+      if (!formData.inscripcion) errors.inscripcion = true
+      if (!formData.sucursales) errors.sucursales = true
+      if (!formData.antiguedad) errors.antiguedad = true
+    }
+
     if (!formData.company.trim()) errors.company = true
     if (!formData.localidad.trim()) errors.localidad = true
 
@@ -316,296 +321,320 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
         </div>
 
         {/* Lado derecho - Formulario */}
-        <div className="bg-redfutura-blue md:bg-white p-5 sm:p-6 md:p-6 lg:p-8 w-full md:w-1/2">
+        <div className="bg-redfutura-blue md:bg-white p-4 sm:p-6 md:p-6 lg:p-8 w-full md:w-1/2 flex flex-col h-screen md:h-auto">
           {/* Texto informativo solo visible en móviles */}
-          <div className="block md:hidden mb-3 text-center">
+          <div className="block md:hidden mb-3 text-center flex-shrink-0">
             <p className="text-white md:text-gray-600 text-sm font-bold px-6">
               Dejanos tus datos y a la brevedad nos comunicamos con vos
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-1.5 sm:space-y-2">
-            {/* Nombre y Apellido */}
-            <div className="group">
-              <label htmlFor="name" className="block text-xs font-medium text-white md:text-gray-700 mb-0.5">
-                Nombre y Apellido
-              </label>
-              <input
-                type="text"
-                id="name"
-                name="name"
-                placeholder="Pedro Argento"
-                className={`w-full px-3 py-2 rounded-md border transition-all text-sm h-9 ${
-                  validationErrors.name
-                    ? "border-red-500 focus:ring-red-500 focus:border-red-500"
-                    : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
-                } focus:outline-none focus:ring-2`}
-                value={formData.name}
-                onChange={handleChange}
-              />
-            </div>
-
-            {/* Teléfono */}
-            <div className="group">
-              <label htmlFor="phone" className="block text-xs font-medium text-white md:text-gray-700 mb-0.5">
-                Teléfono
-              </label>
-              <input
-                type="tel"
-                id="phone"
-                name="phone"
-                placeholder="Ej: +54 9 11 1234-5678"
-                className={`w-full px-3 py-2 rounded-md border transition-all text-sm h-9 ${
-                  validationErrors.phone
-                    ? "border-red-500 focus:ring-red-500 focus:border-red-500"
-                    : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
-                } focus:outline-none focus:ring-2`}
-                value={formData.phone}
-                onChange={handleChange}
-              />
-            </div>
-
-            {/* Email */}
-            <div className="group">
-              <label htmlFor="email" className="block text-xs font-medium text-white md:text-gray-700 mb-0.5">
-                Email
-              </label>
-              <input
-                type="email"
-                id="email"
-                name="email"
-                placeholder="tu@email.com"
-                className={`w-full px-3 py-2 rounded-md border transition-all text-sm h-9 ${
-                  validationErrors.email
-                    ? "border-red-500 focus:ring-red-500 focus:border-red-500"
-                    : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
-                } focus:outline-none focus:ring-2`}
-                value={formData.email}
-                onChange={handleChange}
-              />
-            </div>
-
-            {/* Tipo de Local */}
-            <div className="group">
-              <label htmlFor="localType" className="block text-xs font-medium text-white md:text-gray-700 mb-0.5">
-                ¿Tenés local?
-              </label>
-              <select
-                id="localType"
-                name="localType"
-                className={`w-full px-3 py-2 rounded-md border transition-all bg-white text-sm h-9 ${
-                  validationErrors.localType
-                    ? "border-red-500 focus:ring-red-500 focus:border-red-500"
-                    : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
-                } focus:outline-none focus:ring-2`}
-                value={formData.localType}
-                onChange={handleChange}
-              >
-                <option value="" disabled>
-                  Selecciona una opción
-                </option>
-                {localOptions.map((option) => (
-                  <option key={option.id} value={option.id}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Inscripción */}
-            <div className="group">
-              <label htmlFor="inscripcion" className="block text-xs font-medium text-white md:text-gray-700 mb-0.5">
-                ¿Cómo estás inscripto?
-              </label>
-              <select
-                id="inscripcion"
-                name="inscripcion"
-                className={`w-full px-3 py-2 rounded-md border transition-all bg-white text-sm h-9 ${
-                  validationErrors.inscripcion
-                    ? "border-red-500 focus:ring-red-500 focus:border-red-500"
-                    : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
-                } focus:outline-none focus:ring-2`}
-                value={formData.inscripcion}
-                onChange={handleChange}
-              >
-                <option value="" disabled>
-                  Selecciona una opción
-                </option>
-                {inscripcionOptions.map((option) => (
-                  <option key={option.id} value={option.id}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Sucursales */}
-            <div className="group">
-              <label htmlFor="sucursales" className="block text-[11px] font-medium text-white md:text-gray-700 mb-0.5">
-                ¿Cuántas sucursales tenés?
-              </label>
-              <select
-                id="sucursales"
-                name="sucursales"
-                className={`w-full px-3 py-2 rounded-md border transition-all bg-white text-[13px] h-9 ${
-                  validationErrors.sucursales
-                    ? "border-red-500 focus:ring-red-500 focus:border-red-500"
-                    : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
-                } focus:outline-none focus:ring-2`}
-                value={formData.sucursales}
-                onChange={handleChange}
-              >
-                <option value="" disabled>
-                  Selecciona una opción
-                </option>
-                {sucursalesOptions.map((option) => (
-                  <option key={option.id} value={option.id}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Antigüedad */}
-            <div className="group">
-              <label htmlFor="antiguedad" className="block text-xs font-medium text-white md:text-gray-700 mb-0.5">
-                ¿Cuál es tu antigüedad en el rubro?
-              </label>
-              <select
-                id="antiguedad"
-                name="antiguedad"
-                className={`w-full px-3 py-2 rounded-md border transition-all bg-white text-sm h-9 ${
-                  validationErrors.antiguedad
-                    ? "border-red-500 focus:ring-red-500 focus:border-red-500"
-                    : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
-                } focus:outline-none focus:ring-2`}
-                value={formData.antiguedad}
-                onChange={handleChange}
-              >
-                <option value="" disabled>
-                  Selecciona una opción
-                </option>
-                {antiguedadOptions.map((option) => (
-                  <option key={option.id} value={option.id}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Empresa */}
-            <div className="group">
-              <label htmlFor="company" className="block text-xs font-medium text-white md:text-gray-700 mb-0.5">
-                ¿Cómo se llama tu negocio?
-              </label>
-              <input
-                type="text"
-                id="company"
-                name="company"
-                placeholder="JPH Electro Hogar"
-                className={`w-full px-3 py-2 rounded-md border transition-all text-sm h-9 ${
-                  validationErrors.company
-                    ? "border-red-500 focus:ring-red-500 focus:border-red-500"
-                    : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
-                } focus:outline-none focus:ring-2`}
-                value={formData.company}
-                onChange={handleChange}
-              />
-            </div>
-
-            {/* Localidad */}
-            <div className="group">
-              <label htmlFor="localidad" className="block text-xs font-medium text-white md:text-gray-700 mb-0.5">
-                ¿En qué localidad se encuentra tu negocio?
-              </label>
-              <input
-                type="text"
-                id="localidad"
-                name="localidad"
-                placeholder="Carmen de Areco, Buenos Aires"
-                className={`w-full px-3 py-2 rounded-md border transition-all text-sm h-9 ${
-                  validationErrors.localidad
-                    ? "border-red-500 focus:ring-red-500 focus:border-red-500"
-                    : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
-                } focus:outline-none focus:ring-2`}
-                value={formData.localidad}
-                onChange={handleChange}
-              />
-            </div>
-
-            {/* Campo de mensaje expandible */}
-            <div className="group mt-4">
-              <button
-                type="button"
-                onClick={() => setIsMessageExpanded(!isMessageExpanded)}
-                className="w-full text-left block text-xs font-medium text-white md:text-gray-700 mb-0.5 hover:text-gray-300 md:hover:text-gray-900 transition-colors"
-              >
-                {isMessageExpanded ? "▼ Mensaje (opcional)" : "▶ Agregar mensaje (opcional)"}
-              </button>
-              {isMessageExpanded && (
-                <textarea
-                  id="mensaje"
-                  name="mensaje"
-                  placeholder="Contanos más detalles sobre tu consulta..."
-                  rows={2}
-                  className="w-full px-3 py-2 rounded-md border border-gray-300 focus:ring-redfutura-blue focus:border-transparent focus:outline-none focus:ring-2 transition-all text-sm sm:text-sm resize-none"
-                  value={formData.mensaje}
+          <div className="flex-1 overflow-y-auto md:overflow-visible pb-20 md:pb-0">
+            <form onSubmit={handleSubmit} className="space-y-1.5 sm:space-y-2">
+              {/* Nombre y Apellido */}
+              <div className="group">
+                <label htmlFor="name" className="block text-xs font-medium text-white md:text-gray-700 mb-0.5">
+                  Nombre y Apellido
+                </label>
+                <input
+                  type="text"
+                  id="name"
+                  name="name"
+                  placeholder="Pedro Argento"
+                  className={`w-full px-3 py-2 rounded-md border transition-all text-xs h-9 ${
+                    validationErrors.name
+                      ? "border-red-500 focus:ring-red-500 focus:border-red-500"
+                      : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
+                  } focus:outline-none focus:ring-2`}
+                  value={formData.name}
                   onChange={handleChange}
-                  style={{ fontSize: "16px" }}
                 />
-              )}
-            </div>
-
-            {submitError && (
-              <div className="bg-red-50 border border-red-200 rounded-md p-2">
-                <p className="text-red-700 text-xs">{submitError}</p>
               </div>
-            )}
 
-            <div className="pt-2">
-              <button
-                type="submit"
-                className="w-full bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium py-2 px-6 rounded-md shadow-sm hover:shadow-lg transition-all duration-150 disabled:opacity-70 text-sm"
-                disabled={isSubmitting}
-              >
-                {isSubmitting ? (
-                  <div className="flex items-center justify-center">
-                    <svg
-                      className="animate-spin -ml-1 mr-2 h-3 w-3 text-white"
-                      xmlns="http://www.w3.org/2000/svg"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                    >
-                      <circle
-                        className="opacity-25"
-                        cx="12"
-                        cy="12"
-                        r="10"
-                        stroke="currentColor"
-                        strokeWidth="4"
-                      ></circle>
-                      <path
-                        className="opacity-75"
-                        fill="currentColor"
-                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                      ></path>
-                    </svg>
-                    Enviando...
-                  </div>
-                ) : (
-                  "Enviar"
+              {/* Teléfono */}
+              <div className="group">
+                <label htmlFor="phone" className="block text-xs font-medium text-white md:text-gray-700 mb-0.5">
+                  Teléfono
+                </label>
+                <input
+                  type="tel"
+                  id="phone"
+                  name="phone"
+                  placeholder="Ej: +54 9 11 1234-5678"
+                  className={`w-full px-3 py-2 rounded-md border transition-all text-xs h-9 ${
+                    validationErrors.phone
+                      ? "border-red-500 focus:ring-red-500 focus:border-red-500"
+                      : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
+                  } focus:outline-none focus:ring-2`}
+                  value={formData.phone}
+                  onChange={handleChange}
+                />
+              </div>
+
+              {/* Email */}
+              <div className="group">
+                <label htmlFor="email" className="block text-xs font-medium text-white md:text-gray-700 mb-0.5">
+                  Email
+                </label>
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  placeholder="tu@email.com"
+                  className={`w-full px-3 py-2 rounded-md border transition-all text-xs h-9 ${
+                    validationErrors.email
+                      ? "border-red-500 focus:ring-red-500 focus:border-red-500"
+                      : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
+                  } focus:outline-none focus:ring-2`}
+                  value={formData.email}
+                  onChange={handleChange}
+                />
+              </div>
+
+              {/* Tipo de Local */}
+              <div className="group">
+                <label htmlFor="localType" className="block text-xs font-medium text-white md:text-gray-700 mb-0.5">
+                  ¿Tenés local?
+                </label>
+                <select
+                  id="localType"
+                  name="localType"
+                  className={`w-full px-3 py-2 rounded-md border transition-all bg-white text-xs h-9 ${
+                    validationErrors.localType
+                      ? "border-red-500 focus:ring-red-500 focus:border-red-500"
+                      : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
+                  } focus:outline-none focus:ring-2`}
+                  value={formData.localType}
+                  onChange={handleChange}
+                >
+                  <option value="" disabled>
+                    Selecciona una opción
+                  </option>
+                  {localOptions.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Inscripción */}
+              <div className="group">
+                <label
+                  htmlFor="inscripcion"
+                  className="block text-[11px] font-medium text-white md:text-gray-700 mb-0.5"
+                >
+                  ¿Cómo estás inscripto?
+                </label>
+                <select
+                  id="inscripcion"
+                  name="inscripcion"
+                  disabled={formData.localType === "proveedor" || formData.localType === "quiero-arrancar"}
+                  className={`w-full px-3 py-2 rounded-md border transition-all bg-white text-[12px] h-9 ${
+                    formData.localType === "proveedor" || formData.localType === "quiero-arrancar"
+                      ? "opacity-50 cursor-not-allowed"
+                      : ""
+                  } ${
+                    validationErrors.inscripcion
+                      ? "border-red-500 focus:ring-red-500 focus:border-red-500"
+                      : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
+                  } focus:outline-none focus:ring-2`}
+                  value={formData.inscripcion}
+                  onChange={handleChange}
+                >
+                  <option value="" disabled>
+                    Selecciona una opción
+                  </option>
+                  {inscripcionOptions.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Sucursales */}
+              <div className="group">
+                <label
+                  htmlFor="sucursales"
+                  className="block text-[11px] font-medium text-white md:text-gray-700 mb-0.5"
+                >
+                  ¿Cuántas sucursales tenés?
+                </label>
+                <select
+                  id="sucursales"
+                  name="sucursales"
+                  disabled={formData.localType === "proveedor" || formData.localType === "quiero-arrancar"}
+                  className={`w-full px-3 py-2 rounded-md border transition-all bg-white text-[12px] h-9 ${
+                    formData.localType === "proveedor" || formData.localType === "quiero-arrancar"
+                      ? "opacity-50 cursor-not-allowed"
+                      : ""
+                  } ${
+                    validationErrors.sucursales
+                      ? "border-red-500 focus:ring-red-500 focus:border-red-500"
+                      : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
+                  } focus:outline-none focus:ring-2`}
+                  value={formData.sucursales}
+                  onChange={handleChange}
+                >
+                  <option value="" disabled>
+                    Selecciona una opción
+                  </option>
+                  {sucursalesOptions.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Antigüedad */}
+              <div className="group">
+                <label
+                  htmlFor="antiguedad"
+                  className="block text-[11px] font-medium text-white md:text-gray-700 mb-0.5"
+                >
+                  ¿Cuál es tu antigüedad en el rubro?
+                </label>
+                <select
+                  id="antiguedad"
+                  name="antiguedad"
+                  disabled={formData.localType === "proveedor" || formData.localType === "quiero-arrancar"}
+                  className={`w-full px-3 py-2 rounded-md border transition-all bg-white text-[12px] h-9 ${
+                    formData.localType === "proveedor" || formData.localType === "quiero-arrancar"
+                      ? "opacity-50 cursor-not-allowed"
+                      : ""
+                  } ${
+                    validationErrors.antiguedad
+                      ? "border-red-500 focus:ring-red-500 focus:border-red-500"
+                      : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
+                  } focus:outline-none focus:ring-2`}
+                  value={formData.antiguedad}
+                  onChange={handleChange}
+                >
+                  <option value="" disabled>
+                    Selecciona una opción
+                  </option>
+                  {antiguedadOptions.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Empresa */}
+              <div className="group">
+                <label htmlFor="company" className="block text-xs font-medium text-white md:text-gray-700 mb-0.5">
+                  ¿Cómo se llama tu negocio?
+                </label>
+                <input
+                  type="text"
+                  id="company"
+                  name="company"
+                  placeholder="JPH Electro Hogar"
+                  className={`w-full px-3 py-2 rounded-md border transition-all text-xs h-9 ${
+                    validationErrors.company
+                      ? "border-red-500 focus:ring-red-500 focus:border-red-500"
+                      : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
+                  } focus:outline-none focus:ring-2`}
+                  value={formData.company}
+                  onChange={handleChange}
+                />
+              </div>
+
+              {/* Localidad */}
+              <div className="group">
+                <label htmlFor="localidad" className="block text-xs font-medium text-white md:text-gray-700 mb-0.5">
+                  Localidad
+                </label>
+                <input
+                  type="text"
+                  id="localidad"
+                  name="localidad"
+                  placeholder="Ej: Buenos Aires"
+                  className={`w-full px-3 py-2 rounded-md border transition-all text-xs h-9 ${
+                    validationErrors.localidad
+                      ? "border-red-500 focus:ring-red-500 focus:border-red-500"
+                      : "border-gray-300 focus:ring-redfutura-blue focus:border-transparent"
+                  } focus:outline-none focus:ring-2`}
+                  value={formData.localidad}
+                  onChange={handleChange}
+                />
+              </div>
+
+              {/* Mensaje Opcional */}
+              <div className="group">
+                <button
+                  type="button"
+                  onClick={() => setIsMessageExpanded(!isMessageExpanded)}
+                  className="w-full text-left block text-xs font-medium text-white md:text-gray-700 mb-0.5 hover:text-gray-300 md:hover:text-gray-900 transition-colors"
+                >
+                  {isMessageExpanded ? "▼ Mensaje (opcional)" : "▶ Agregar mensaje (opcional)"}
+                </button>
+                {isMessageExpanded && (
+                  <textarea
+                    id="mensaje"
+                    name="mensaje"
+                    placeholder="Contanos más detalles sobre tu consulta..."
+                    rows={2}
+                    className="w-full px-3 py-2 rounded-md border border-gray-300 focus:ring-redfutura-blue focus:border-transparent focus:outline-none focus:ring-2 transition-all text-xs resize-none"
+                    value={formData.mensaje}
+                    onChange={handleChange}
+                  />
                 )}
-              </button>
-            </div>
+              </div>
 
-            <p className="text-[9px] text-gray-500 text-center mt-1 px-2">
-              Al hacer click acepto recibir comunicaciones
-            </p>
-          </form>
+              {submitError && (
+                <div className="bg-red-50 border border-red-200 rounded-md p-2">
+                  <p className="text-red-700 text-xs">{submitError}</p>
+                </div>
+              )}
+            </form>
+          </div>
+
+          <div className="fixed md:relative bottom-0 left-0 right-0 bg-redfutura-blue md:bg-transparent p-4 md:p-0 md:pt-2 border-t md:border-0 border-white/20">
+            <button
+              type="submit"
+              onClick={(e) => {
+                e.preventDefault()
+                const form = e.currentTarget.closest("div").previousElementSibling?.querySelector("form")
+                if (form) {
+                  form.requestSubmit()
+                }
+              }}
+              className="w-full bg-redfutura-red hover:bg-redfutura-red-dark text-white font-medium py-2 px-6 rounded-md shadow-sm hover:shadow-lg transition-all duration-150 disabled:opacity-70 text-sm"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? (
+                <div className="flex items-center justify-center">
+                  <svg
+                    className="animate-spin -ml-1 mr-2 h-3 w-3 text-white"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    />
+                  </svg>
+                  <span className="text-xs">Enviando...</span>
+                </div>
+              ) : (
+                <span className="text-sm">Enviar</span>
+              )}
+            </button>
+          </div>
         </div>
       </div>
+
+      {/* Modal de éxito */}
+      {submitSuccess && renderSuccessMessage()}
     </div>
   )
 
-  return submitSuccess ? renderSuccessMessage() : renderForm()
+  return renderForm()
 }

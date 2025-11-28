@@ -41,12 +41,12 @@ export default function ContactModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm transition-all duration-300"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 md:p-4 backdrop-blur-sm transition-all duration-300"
       onClick={handleBackdropClick}
     >
       <div
         ref={modalRef}
-        className="bg-white !rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto transform transition-all duration-300 ease-out border border-gray-100"
+        className="bg-white md:!rounded-2xl shadow-2xl w-full h-full md:h-auto md:max-w-3xl md:max-h-[90vh] overflow-y-auto transform transition-all duration-300 ease-out border border-gray-100"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="absolute top-3 right-3 z-10">
