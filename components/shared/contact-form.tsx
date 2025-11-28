@@ -321,7 +321,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
         </div>
 
         {/* Lado derecho - Formulario */}
-        <div className="bg-redfutura-blue md:bg-white p-4 sm:p-6 md:p-6 lg:p-8 w-full md:w-1/2">
+        <div className="bg-redfutura-blue md:bg-white p-4 sm:p-6 md:p-6 lg:p-8 w-full md:w-1/2 min-h-full md:min-h-0">
           {/* Texto informativo solo visible en móviles */}
           <div className="block md:hidden mb-3 text-center">
             <p className="text-white md:text-gray-600 text-sm font-bold px-6">
