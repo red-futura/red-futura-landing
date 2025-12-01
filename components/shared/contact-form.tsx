@@ -611,8 +611,8 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           </div>
         </div>
 
-        <div className="bg-redfutura-blue md:bg-white pt-8 p-4 sm:p-6 md:p-6 lg:p-8 w-full md:w-1/2 flex flex-col h-[calc(100vh-32px)] md:h-auto md:min-h-[600px]">
-          <div className="block md:hidden mb-4 text-center flex-shrink-0">
+        <div className="bg-redfutura-blue md:bg-white pt-12 pb-6 p-4 sm:p-6 md:p-6 lg:p-8 w-full md:w-1/2 flex flex-col h-[calc(100vh-32px)] md:h-auto md:min-h-[600px]">
+          <div className="block md:hidden mb-6 text-center flex-shrink-0">
             <p className="text-white md:text-gray-600 text-sm font-bold px-6">
               Dejanos tus datos y a la brevedad nos comunicamos con vos
             </p>
