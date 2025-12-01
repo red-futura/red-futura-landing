@@ -3,6 +3,7 @@
 import { Dialog, DialogContent } from "@/components/ui/dialog"
 import { Play } from "lucide-react"
 import { useState } from "react"
+import { trackVideoPlay } from "@/services/events"
 
 interface VideoModalProps {
   videoId: string
@@ -15,11 +16,16 @@ export default function VideoModal({ videoId, thumbnailUrl }: VideoModalProps) {
   // Thumbnail por defecto de YouTube
   const defaultThumbnail = `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`
 
+  const handleVideoClick = () => {
+    trackVideoPlay("hero", { video_id: videoId })
+    setIsOpen(true)
+  }
+
   return (
     <>
       {/* Video thumbnail con play button */}
       <button
-        onClick={() => setIsOpen(true)}
+        onClick={handleVideoClick}
         className="relative group rounded-xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:scale-105 w-full max-w-md"
       >
         <img src={thumbnailUrl || defaultThumbnail} alt="Video thumbnail" className="w-full h-auto object-cover" />

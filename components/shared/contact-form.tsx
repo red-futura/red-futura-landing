@@ -246,10 +246,10 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
   )
 
   const renderStep1 = () => (
-    <div className="flex flex-col h-full min-h-[400px] md:min-h-[442px]">
-      <div className="flex-grow space-y-1.5 md:space-y-2.5">
+    <div className="flex flex-col h-full">
+      <div className="space-y-2 md:space-y-2.5 flex-grow overflow-y-auto">
         <div>
-          <label htmlFor="nombreApellido" className="block text-[11px] font-medium text-white md:text-gray-700 mb-0.5">
+          <label htmlFor="nombreApellido" className="block text-[11px] text-white md:text-gray-700 font-medium mb-0.5">
             Nombre y Apellido
           </label>
           <input
@@ -354,7 +354,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
         </div>
       </div>
 
-      <div className="mt-auto pt-2 md:pt-3">
+      <div className="flex-shrink-0 pt-3 pb-4">
         <button
           type="button"
           onClick={handleNextStep}
@@ -377,8 +377,8 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
       formData.tenesLocal === "proveedor" || formData.tenesLocal === "quiero-arrancar" || formData.tenesLocal === "otro"
 
     return (
-      <div className="flex flex-col h-full min-h-[400px] md:min-h-[442px]">
-        <div className="flex-grow space-y-1.5 md:space-y-2.5">
+      <div className="flex flex-col h-full">
+        <div className="space-y-2 md:space-y-2.5 flex-grow overflow-y-auto">
           {!shouldHideBusinessFields && (
             <div>
               <label htmlFor="localidad" className="block text-[11px] font-medium text-white md:text-gray-700 mb-0.5">
@@ -489,6 +489,16 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
             </>
           )}
 
+          {!shouldHideBusinessFields && !isMessageExpanded && (
+            <button
+              type="button"
+              onClick={() => setIsMessageExpanded(true)}
+              className="text-[12px] text-white md:text-redfutura-red hover:text-white/80 md:hover:text-redfutura-red/80 underline"
+            >
+              + Agregar mensaje opcional
+            </button>
+          )}
+
           {(isMessageExpanded || shouldHideBusinessFields) && (
             <>
               <div className="flex items-center justify-between mb-0.5">
@@ -524,7 +534,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           )}
         </div>
 
-        <div className="mt-auto pt-2 md:pt-3">
+        <div className="flex-shrink-0 pt-3 pb-4">
           <div className="flex gap-2">
             <button
               type="button"
@@ -601,18 +611,20 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           </div>
         </div>
 
-        <div className="bg-redfutura-blue md:bg-white pt-8 p-4 sm:p-6 md:p-6 lg:p-8 w-full md:w-1/2 flex flex-col min-h-[500px] md:min-h-[600px]">
-          <div className="block md:hidden mb-4 text-center">
+        <div className="bg-redfutura-blue md:bg-white pt-8 p-4 sm:p-6 md:p-6 lg:p-8 w-full md:w-1/2 flex flex-col h-[calc(100vh-32px)] md:h-auto md:min-h-[600px]">
+          <div className="block md:hidden mb-4 text-center flex-shrink-0">
             <p className="text-white md:text-gray-600 text-sm font-bold px-6">
               Dejanos tus datos y a la brevedad nos comunicamos con vos
             </p>
           </div>
 
-          {renderStepIndicator()}
+          <div className="flex-shrink-0">{renderStepIndicator()}</div>
 
-          <form onSubmit={handleSubmit} className="flex flex-col flex-grow">
-            {currentStep === 1 ? renderStep1() : renderStep2()}
-          </form>
+          <div className="flex-grow flex flex-col overflow-hidden">
+            <form onSubmit={handleSubmit} className="flex flex-col h-full">
+              {currentStep === 1 ? renderStep1() : renderStep2()}
+            </form>
+          </div>
         </div>
       </div>
     </div>
