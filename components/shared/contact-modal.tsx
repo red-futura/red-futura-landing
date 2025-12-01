@@ -73,7 +73,7 @@ export default function ContactModal() {
     >
       <div
         ref={modalRef}
-        className="bg-redfutura-blue md:bg-white shadow-2xl w-screen md:w-full max-h-[97vh] md:max-h-[90vh] h-auto md:max-w-5xl rounded-t-3xl md:rounded-2xl overflow-hidden transform transition-all duration-300 ease-out border-0 md:border md:border-gray-100 animate-in slide-in-from-bottom md:slide-in-from-bottom-0"
+        className="bg-redfutura-blue md:bg-white shadow-2xl w-screen md:w-full max-h-[75vh] md:max-h-[90vh] h-auto md:max-w-5xl rounded-t-3xl md:rounded-2xl overflow-hidden transform transition-all duration-300 ease-out border-0 md:border md:border-gray-100 animate-in slide-in-from-bottom md:slide-in-from-bottom-0"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="absolute top-3 right-3 z-10">

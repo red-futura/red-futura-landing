@@ -87,7 +87,7 @@ export default function Hero() {
           sizes="100vw"
           className={`object-cover transition-opacity duration-1000 ease-in-out ${isLoaded ? "opacity-100" : "opacity-0"}`}
           placeholder="blur"
-          blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAoHBwkHBgoJCAkLCwoMDxkQDw4ODx4WFxIZJCAmJSMgIyIoLTkwKCo2KyIjMkQyNjs9QEBAJjBGS0U+Sjk/QD3/2wBDAQsLCw8NDx0QEB09KSMpPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT3/wAARCAAIAAoDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAb/xAAhEAACAQIGAwAAAAAAAAAAAAABAgMABAUGERIhMUFRcf/EABQBAQAAAAAAAAAAAAAAAAAAAAD/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCZTWxuJbK3ubSSG4hkGUkTtWU9QQeRQUADP//Z"
+          blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAoHBwkHBgoJCAkLCwoMDxkQDw4ODx4WFxIZJCAmJSMgIyIoLTkwKCo2KyIjMkQyNjs9QEBAJjBGS0U+Sjk/QD3/2wBDAQsLCw8NDx0QEB09KSMpPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT3/wAARCAAIAAoDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAb/xAAhEAACAQIGAwAAAAAAAAAAAAABAgMABAUGERIhMUFRcf/EABQBAQAAAAAAAAAAAAAAAAAAAAD/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCZTWxuJbK3ubSSG4hkGUkTtWU9QQeRQUADP//Z"
           unoptimized={true}
         />
       </div>
@@ -97,7 +97,7 @@ export default function Hero() {
       ></div>
 
       <div className="content-container relative z-20 h-full flex flex-col justify-center">
-        <div className={`${isSmallScreen ? "hidden" : "flex flex-col md:flex-row items-start justify-between"}`}>
+        <div className={`${isSmallScreen ? "hidden" : "flex flex-col md:flex-row items-center justify-between gap-8"}`}>
           <div className="max-w-2xl">
             <h1
               className={`hero-title mb-6 text-3xl md:text-4xl lg:text-5xl leading-tight transition-all duration-400 ease-out transform ${
@@ -145,7 +145,7 @@ export default function Hero() {
           </div>
 
           <div
-            className={`flex flex-col items-end mt-8 md:mt-0 md:ml-8 md:w-auto md:self-start transform transition-all duration-500 ease-out ${
+            className={`flex items-center md:w-auto md:flex-shrink-0 transform transition-all duration-500 ease-out ${
               showVideo ? "opacity-100 translate-x-0" : "opacity-0 translate-x-6"
             }`}
             style={{ willChange: "transform, opacity" }}
@@ -155,17 +155,18 @@ export default function Hero() {
         </div>
 
         <div
-          className={`${isSmallScreen ? "flex flex-col items-center justify-center text-center h-full px-4 py-6" : "hidden"}`}
+          className={`${isSmallScreen ? "flex flex-col items-center justify-center text-center h-full px-4" : "hidden"}`}
         >
-          <div className="flex flex-col items-center mb-6">
+          {/* Group 1: Title + Subtitle */}
+          <div className="flex flex-col items-center space-y-3 mb-10">
             <h1
-              className={`hero-title text-center leading-tight tracking-tight mb-4 transition-all duration-400 ease-out transform ${
+              className={`hero-title text-center leading-tight tracking-tight transition-all duration-400 ease-out transform ${
                 showTitle ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
               }`}
               style={{
                 willChange: "transform, opacity",
-                fontSize: "1.5rem",
-                lineHeight: "1.15",
+                fontSize: "1.4rem",
+                lineHeight: "1.2",
               }}
             >
               {titleText}
@@ -181,35 +182,32 @@ export default function Hero() {
             </p>
           </div>
 
+          {/* Group 2: CTA + Disclaimer */}
           <div
-            className={`w-full max-w-xs mx-auto mb-4 transition-all duration-400 ease-out transform ${
+            className={`w-full max-w-xs mx-auto mb-10 transition-all duration-400 ease-out transform ${
               showCTA ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
             }`}
             style={{ willChange: "transform, opacity" }}
           >
-            <a
-              ref={ctaRef}
-              href="#"
-              onClick={handleContactClick}
-              className="w-full block bg-redfutura-red hover:bg-redfutura-red-dark text-white font-bold !rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 text-center py-4 px-6 text-lg"
-            >
-              Te explicamos cómo
-            </a>
+            <div className="flex flex-col space-y-3">
+              <a
+                ref={ctaRef}
+                href="#"
+                onClick={handleContactClick}
+                className="w-full block bg-redfutura-red hover:bg-redfutura-red-dark text-white font-bold !rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 text-center py-4 px-6 text-lg"
+              >
+                Te explicamos cómo
+              </a>
+
+              <p className="text-white opacity-90 text-xs leading-relaxed text-center font-medium">
+                {line1}
+                <br />
+                {line2}
+              </p>
+            </div>
           </div>
 
-          <div
-            className={`w-full max-w-xs mx-auto mb-4 transition-all duration-400 ease-out transform ${
-              showCTA ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
-            }`}
-            style={{ willChange: "transform, opacity" }}
-          >
-            <p className="text-white opacity-90 text-xs leading-relaxed text-center font-medium">
-              {line1}
-              <br />
-              {line2}
-            </p>
-          </div>
-
+          {/* Group 3: Video */}
           <div
             className={`w-full max-w-xs mx-auto transition-all duration-400 ease-out transform ${
               showVideo ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"

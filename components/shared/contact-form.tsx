@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useCallback } from "react"
+import { useState, useCallback, useEffect } from "react"
 import type React from "react"
 import { Check } from "lucide-react"
 import OptimizedImage from "@/components/shared/optimized-image"
@@ -246,7 +246,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
   )
 
   const renderStep1 = () => (
-    <div className="flex flex-col h-full min-h-[520px] md:min-h-[442px]">
+    <div className="flex flex-col h-full min-h-[400px] md:min-h-[442px]">
       <div className="flex-grow space-y-1.5 md:space-y-2.5">
         <div>
           <label htmlFor="nombreApellido" className="block text-[11px] font-medium text-white md:text-gray-700 mb-0.5">
@@ -377,7 +377,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
       formData.tenesLocal === "proveedor" || formData.tenesLocal === "quiero-arrancar" || formData.tenesLocal === "otro"
 
     return (
-      <div className="flex flex-col h-full min-h-[520px] md:min-h-[442px]">
+      <div className="flex flex-col h-full min-h-[400px] md:min-h-[442px]">
         <div className="flex-grow space-y-1.5 md:space-y-2.5">
           {!shouldHideBusinessFields && (
             <div>
@@ -489,22 +489,13 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
             </>
           )}
 
-          <div>
-            {!isMessageExpanded && (
-              <button
-                type="button"
-                onClick={() => setIsMessageExpanded(true)}
-                className="text-[11px] text-white md:text-gray-600 hover:text-gray-800 underline"
-              >
-                + Agregar mensaje opcional
-              </button>
-            )}
-            {isMessageExpanded && (
-              <>
-                <div className="flex items-center justify-between mb-0.5">
-                  <label htmlFor="mensaje" className="block text-[11px] font-medium text-white md:text-gray-700">
-                    Mensaje adicional (opcional)
-                  </label>
+          {(isMessageExpanded || shouldHideBusinessFields) && (
+            <>
+              <div className="flex items-center justify-between mb-0.5">
+                <label htmlFor="mensaje" className="block text-[11px] font-medium text-white md:text-gray-700">
+                  Mensaje adicional (opcional)
+                </label>
+                {!shouldHideBusinessFields && (
                   <button
                     type="button"
                     onClick={() => {
@@ -515,22 +506,22 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
                   >
                     ✕
                   </button>
-                </div>
-                <textarea
-                  id="mensaje"
-                  placeholder="¿Algo más que querés contarnos?"
-                  value={formData.mensaje}
-                  onChange={(e) => handleChange("mensaje", e.target.value)}
-                  rows={3}
-                  className={`w-full px-3 py-2 text-[14px] bg-white border rounded-md resize-none transition-all ${
-                    formData.mensaje
-                      ? "border-blue-gray-400 focus:ring-2 focus:ring-gray-600 focus:border-transparent"
-                      : "border-gray-300 focus:ring-2 focus:ring-gray-600 focus:border-transparent"
-                  }`}
-                />
-              </>
-            )}
-          </div>
+                )}
+              </div>
+              <textarea
+                id="mensaje"
+                placeholder="¿Algo más que querés contarnos?"
+                value={formData.mensaje}
+                onChange={(e) => handleChange("mensaje", e.target.value)}
+                rows={3}
+                className={`w-full px-3 py-2 text-[14px] bg-white border rounded-md resize-none transition-all ${
+                  formData.mensaje
+                    ? "border-blue-gray-400 focus:ring-2 focus:ring-gray-600 focus:border-transparent"
+                    : "border-gray-300 focus:ring-2 focus:ring-gray-600 focus:border-transparent"
+                }`}
+              />
+            </>
+          )}
         </div>
 
         <div className="mt-auto pt-2 md:pt-3">
@@ -626,6 +617,15 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
       </div>
     </div>
   )
+
+  useEffect(() => {
+    const shouldAutoExpand =
+      formData.tenesLocal === "proveedor" || formData.tenesLocal === "quiero-arrancar" || formData.tenesLocal === "otro"
+
+    if (shouldAutoExpand && currentStep === 2) {
+      setIsMessageExpanded(true)
+    }
+  }, [formData.tenesLocal, currentStep])
 
   return renderForm()
 }
