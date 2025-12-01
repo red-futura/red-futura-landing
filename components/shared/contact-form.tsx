@@ -378,7 +378,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
 
     return (
       <div className="flex flex-col md:flex-row h-full md:h-auto md:min-h-[600px]">
-        <div className="bg-redfutura-blue md:bg-white pt-[calc(env(safe-area-inset-top)+60px)] pb-[calc(env(safe-area-inset-bottom)+24px)] md:pt-6 md:pb-6 p-4 sm:p-6 md:p-6 lg:p-8 w-full md:w-1/2 flex flex-col h-screen md:h-auto md:min-h-[600px]">
+        <div className="bg-redfutura-blue md:bg-white pt-24 pb-8 md:pt-6 md:pb-6 p-4 sm:p-6 md:p-6 lg:p-8 w-full md:w-1/2 flex flex-col h-screen md:h-auto md:min-h-[600px]">
           <div className="block md:hidden mb-6 text-center flex-shrink-0">
             <p className="text-white md:text-gray-600 text-sm font-bold px-6">
               Dejanos tus datos y a la brevedad nos comunicamos con vos
@@ -440,7 +440,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           </div>
         </div>
 
-        <div className="bg-redfutura-blue md:bg-white pt-12 pb-6 p-4 sm:p-6 md:p-6 lg:p-8 w-full md:w-1/2 flex flex-col h-[calc(100vh-32px)] md:h-auto md:min-h-[600px]">
+        <div className="bg-redfutura-blue md:bg-white pt-24 pb-8 md:pt-6 md:pb-6 p-4 sm:p-6 md:p-6 lg:p-8 w-full md:w-1/2 flex flex-col h-[calc(100vh-32px)] md:h-auto md:min-h-[600px]">
           <div className="block md:hidden mb-6 text-center flex-shrink-0">
             <p className="text-white md:text-gray-600 text-sm font-bold px-6">
               Dejanos tus datos y a la brevedad nos comunicamos con vos
