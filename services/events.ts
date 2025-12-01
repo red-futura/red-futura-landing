@@ -28,8 +28,6 @@ export const EVENTS = {
   MODAL_OPEN: "modal_open",
   MODAL_CLOSE: "modal_close",
   DROPDOWN_OPEN: "dropdown_open",
-
-  VIDEO_PLAY: "video_play",
 } as const
 
 // Tipos para los parámetros de eventos
@@ -88,15 +86,6 @@ export const trackHeroNavigation = (navigationItem: string, additionalParams?: E
   trackEvent(EVENTS.HERO_NAVIGATION, {
     event_category: "navigation",
     navigation_item: navigationItem,
-    ...additionalParams,
-  })
-}
-
-export const trackVideoPlay = (videoLocation: string, additionalParams?: EventParams) => {
-  trackEvent(EVENTS.VIDEO_PLAY, {
-    event_category: "video",
-    event_label: "video_play",
-    location: videoLocation,
     ...additionalParams,
   })
 }
