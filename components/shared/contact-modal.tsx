@@ -68,12 +68,12 @@ export default function ContactModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/60 md:p-4 backdrop-blur-sm transition-all duration-300 animate-in fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 md:p-4 backdrop-blur-sm transition-all duration-300 animate-in fade-in"
       onClick={handleBackdropClick}
     >
       <div
         ref={modalRef}
-        className="bg-redfutura-blue md:bg-white shadow-2xl w-screen md:w-full h-[75dvh] md:h-auto md:max-h-[90vh] md:max-w-4xl rounded-t-3xl md:rounded-2xl overflow-hidden transform transition-all duration-300 ease-out border-0 md:border md:border-gray-100 animate-in slide-in-from-bottom md:slide-in-from-bottom-0"
+        className="bg-redfutura-blue md:bg-white shadow-2xl w-screen md:w-full h-screen md:h-auto md:max-h-[90vh] md:max-w-4xl md:rounded-2xl overflow-hidden transform transition-all duration-300 ease-out border-0 md:border md:border-gray-100"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="absolute top-3 right-3 z-10">
