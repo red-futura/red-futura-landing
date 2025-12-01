@@ -377,13 +377,178 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
       formData.tenesLocal === "proveedor" || formData.tenesLocal === "quiero-arrancar" || formData.tenesLocal === "otro"
 
     return (
-      <div className="flex flex-col md:flex-row h-full md:h-auto md:min-h-[600px]">
-        <div className="bg-redfutura-blue md:bg-white pt-24 pb-8 md:pt-6 md:pb-6 p-4 sm:p-6 md:p-6 lg:p-8 w-full md:w-1/2 flex flex-col h-screen md:h-auto md:min-h-[600px]">
-          <div className="block md:hidden mb-6 text-center flex-shrink-0">
-            <p className="text-white md:text-gray-600 text-sm font-bold px-6">
-              Dejanos tus datos y a la brevedad nos comunicamos con vos
-            </p>
+      <div className="flex flex-col h-full">
+        <div className="space-y-2 md:space-y-2.5 flex-grow overflow-y-auto">
+          <div>
+            <label htmlFor="localidad" className="block text-[11px] font-medium text-white md:text-gray-700 mb-0.5">
+              Localidad
+            </label>
+            <input
+              id="localidad"
+              type="text"
+              placeholder="Ciudad o localidad"
+              value={formData.localidad}
+              onChange={(e) => handleChange("localidad", e.target.value)}
+              className={`w-full px-3 py-2 h-11 text-[14px] bg-white border rounded-md transition-all ${
+                errors.localidad
+                  ? "border-red-500 focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                  : formData.localidad
+                    ? "border-blue-gray-400 focus:ring-2 focus:ring-gray-600 focus:border-transparent"
+                    : "border-gray-300 focus:ring-2 focus:ring-gray-600 focus:border-transparent"
+              }`}
+            />
           </div>
+
+          {!shouldHideBusinessFields && (
+            <>
+              <div>
+                <label
+                  htmlFor="inscripcion"
+                  className="block text-[11px] font-medium text-white md:text-gray-700 mb-0.5"
+                >
+                  ¿Cómo estás inscripto?
+                </label>
+                <select
+                  id="inscripcion"
+                  value={formData.inscripcion}
+                  onChange={(e) => handleChange("inscripcion", e.target.value)}
+                  className={`w-full px-3 py-2 h-11 text-[14px] bg-white border rounded-md appearance-none transition-all ${
+                    errors.inscripcion
+                      ? "border-red-500 focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                      : formData.inscripcion
+                        ? "border-blue-gray-400 focus:ring-2 focus:ring-gray-600 focus:border-transparent"
+                        : "border-gray-300 focus:ring-2 focus:ring-gray-600 focus:border-transparent"
+                  }`}
+                >
+                  <option value="">Seleccionar...</option>
+                  {inscripcionOptions.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="sucursales"
+                  className="block text-[11px] font-medium text-white md:text-gray-700 mb-0.5"
+                >
+                  ¿Cuántas sucursales tenés?
+                </label>
+                <select
+                  id="sucursales"
+                  value={formData.sucursales}
+                  onChange={(e) => handleChange("sucursales", e.target.value)}
+                  className={`w-full px-3 py-2 h-11 text-[14px] bg-white border rounded-md appearance-none transition-all ${
+                    errors.sucursales
+                      ? "border-red-500 focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                      : formData.sucursales
+                        ? "border-blue-gray-400 focus:ring-2 focus:ring-gray-600 focus:border-transparent"
+                        : "border-gray-300 focus:ring-2 focus:ring-gray-600 focus:border-transparent"
+                  }`}
+                >
+                  <option value="">Seleccionar...</option>
+                  {sucursalesOptions.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="antiguedad"
+                  className="block text-[11px] font-medium text-white md:text-gray-700 mb-0.5"
+                >
+                  ¿Cuál es tu antigüedad en el rubro?
+                </label>
+                <select
+                  id="antiguedad"
+                  value={formData.antiguedad}
+                  onChange={(e) => handleChange("antiguedad", e.target.value)}
+                  className={`w-full px-3 py-2 h-11 text-[14px] bg-white border rounded-md appearance-none transition-all ${
+                    errors.antiguedad
+                      ? "border-red-500 focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                      : formData.antiguedad
+                        ? "border-blue-gray-400 focus:ring-2 focus:ring-gray-600 focus:border-transparent"
+                        : "border-gray-300 focus:ring-2 focus:ring-gray-600 focus:border-transparent"
+                  }`}
+                >
+                  <option value="">Seleccionar...</option>
+                  {antiguedadOptions.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </>
+          )}
+
+          {!isMessageExpanded && (
+            <button
+              type="button"
+              onClick={() => setIsMessageExpanded(true)}
+              className="text-redfutura-red md:text-redfutura-red text-xs underline text-left"
+            >
+              + Agregar mensaje opcional
+            </button>
+          )}
+
+          {isMessageExpanded && (
+            <div>
+              <div className="flex items-center justify-between mb-0.5">
+                <label htmlFor="mensaje" className="block text-[11px] font-medium text-white md:text-gray-700">
+                  Mensaje adicional (opcional)
+                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMessageExpanded(false)
+                    handleChange("mensaje", "")
+                  }}
+                  className="text-white md:text-gray-500 hover:text-gray-700"
+                  aria-label="Cerrar mensaje adicional"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+              <textarea
+                id="mensaje"
+                placeholder="¿Algo más que querés contarnos?"
+                value={formData.mensaje}
+                onChange={(e) => handleChange("mensaje", e.target.value)}
+                rows={3}
+                className="w-full px-3 py-2 text-[14px] bg-white border border-gray-300 rounded-md focus:ring-2 focus:ring-gray-600 focus:border-transparent resize-none"
+              />
+            </div>
+          )}
+        </div>
+
+        <div className="flex-shrink-0 pt-3 pb-4">
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={handlePrevStep}
+              className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium rounded-md transition-colors h-11 text-sm"
+            >
+              Anterior
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="flex-1 bg-redfutura-red hover:bg-red-700 text-white font-medium rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed h-11 text-sm"
+            >
+              {isSubmitting ? "Enviando..." : "Enviar"}
+            </button>
+          </div>
+          <p className="text-[9px] text-gray-400 md:text-gray-500 text-center px-2 mt-1.5">
+            Al hacer click acepto recibir comunicaciones
+          </p>
         </div>
       </div>
     )
