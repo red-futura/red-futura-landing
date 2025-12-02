@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect } from "react"
 import type React from "react"
-import { Check } from "lucide-react"
+import { Check, ChevronRight, ChevronLeft } from "lucide-react"
 import OptimizedImage from "@/components/shared/optimized-image"
 import { trackFormSubmitted, trackFormSuccess, trackFormError } from "@/services/events"
 import { submitFormToWebhook } from "@/services/form-service"
@@ -361,9 +361,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           className="w-full bg-redfutura-red hover:bg-red-700 text-white font-medium rounded-md transition-colors flex items-center justify-center gap-2 h-11 text-sm"
         >
           Siguiente
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-          </svg>
+          <ChevronRight className="w-4 h-4" />
         </button>
         <p className="text-[9px] text-gray-400 md:text-gray-500 text-center px-2 mt-1.5">
           Al hacer click acepto recibir comunicaciones
@@ -530,18 +528,18 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
         </div>
 
         <div className="flex-shrink-0 pt-3 pb-4">
-          <div className="flex gap-2">
+          <div className="flex gap-2 w-full">
             <button
               type="button"
               onClick={handlePrevStep}
-              className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium rounded-md transition-colors h-11 text-sm"
+              className="bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium rounded-md transition-colors h-11 px-4"
             >
-              Anterior
+              <ChevronLeft className="h-5 w-5" />
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex-1 bg-redfutura-red hover:bg-red-700 text-white font-medium rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed h-11 text-sm"
+              className="flex-1 bg-redfutura-red hover:bg-red-700 text-white font-medium rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed h-11 text-sm flex items-center justify-center gap-1"
             >
               {isSubmitting ? "Enviando..." : "Enviar"}
             </button>
@@ -605,7 +603,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           </div>
         </div>
 
-        <div className="bg-redfutura-blue md:bg-white pt-24 pb-8 md:pt-6 md:pb-6 p-4 sm:p-6 md:p-6 lg:p-8 w-full md:w-1/2 flex flex-col h-[calc(100vh-32px)] md:h-auto md:min-h-[600px]">
+        <div className="bg-redfutura-blue md:bg-white pt-24 pb-8 md:pt-6 md:pb-6 p-4 sm:p-6 md:p-6 lg:p-8 w-full md:w-1/2 flex flex-col h-[calc(100vh-32px)] md:h-auto md:min-h-[680px]">
           {submitSuccess ? (
             <div className="flex items-center justify-center h-full">
               <div className="text-center max-w-md mx-auto">
