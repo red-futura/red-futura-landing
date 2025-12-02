@@ -41,15 +41,15 @@ export default function ContactModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 md:p-4 backdrop-blur-sm transition-all duration-300"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 md:p-4 backdrop-blur-sm transition-all duration-300 animate-in fade-in"
       onClick={handleBackdropClick}
     >
       <div
         ref={modalRef}
-        className="bg-redfutura-blue md:bg-white shadow-2xl w-full h-full md:h-auto md:max-w-4xl md:max-h-[90vh] md:rounded-2xl overflow-hidden transform transition-all duration-300 ease-out border-0 md:border md:border-gray-100"
+        className="bg-redfutura-blue md:bg-white shadow-2xl w-screen md:w-full h-screen md:h-auto md:max-h-[90vh] md:max-w-4xl md:rounded-2xl overflow-hidden transform transition-all duration-300 ease-out border-0 md:border md:border-gray-100"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="absolute top-3 right-3 z-10">
+        <div className="absolute top-6 md:top-3 right-3 z-10">
           <button
             onClick={closeModal}
             className="bg-white/90 hover:bg-white text-gray-500 hover:text-redfutura-red p-2 !rounded-full focus:outline-none transition-colors shadow-sm hover:shadow-md"
@@ -58,8 +58,9 @@ export default function ContactModal() {
             <X className="h-5 w-5" />
           </button>
         </div>
-        <div className="h-full md:h-auto md:max-h-[90vh] overflow-y-auto">
-          <ContactForm onSuccess={closeModal} />
+
+        <div className="h-full overflow-y-auto">
+          <ContactForm />
         </div>
       </div>
     </div>
