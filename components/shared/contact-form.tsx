@@ -636,8 +636,8 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
 
               <div className="flex-shrink-0">{renderStepIndicator()}</div>
 
-              <div className="flex-grow flex flex-col overflow-hidden">
-                <form onSubmit={handleSubmit} className="flex flex-col h-full">
+              <div className="flex-1 flex flex-col">
+                <form onSubmit={handleSubmit} className="flex-1 flex flex-col">
                   {currentStep === 1 ? renderStep1() : renderStep2()}
                 </form>
               </div>
