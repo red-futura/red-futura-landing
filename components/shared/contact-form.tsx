@@ -603,7 +603,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           </div>
         </div>
 
-        <div className="bg-redfutura-blue md:bg-white pt-24 pb-8 md:pt-6 md:pb-6 p-4 sm:p-6 md:p-6 lg:p-8 w-full md:w-1/2 flex flex-col h-[calc(100vh-32px)] md:h-auto md:min-h-[630px]">
+        <div className="bg-redfutura-blue md:bg-white pt-24 pb-8 md:pt-6 md:pb-6 p-4 sm:p-6 md:p-6 lg:p-8 w-full md:w-1/2 flex flex-col min-h-screen md:min-h-[630px]">
           {submitSuccess ? (
             <div className="flex items-center justify-center h-full">
               <div className="text-center max-w-md mx-auto">
