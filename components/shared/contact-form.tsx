@@ -354,7 +354,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
         </div>
       </div>
 
-      <div className="flex-shrink-0 pt-3 pb-4">
+      <div className="flex-shrink-0 pt-9 md:pt-3 pb-4">
         <button
           type="button"
           onClick={handleNextStep}
@@ -527,7 +527,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           )}
         </div>
 
-        <div className="flex-shrink-0 pt-3 pb-4">
+        <div className="flex-shrink-0 pt-9 md:pt-3 pb-4">
           <div className="flex gap-2 w-full">
             <button
               type="button"
