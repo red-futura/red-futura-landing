@@ -46,7 +46,7 @@ export default function ContactModal() {
     >
       <div
         ref={modalRef}
-        className="bg-redfutura-blue md:bg-white shadow-2xl fixed inset-0 md:relative md:w-full md:h-auto md:max-h-[90vh] md:max-w-4xl md:rounded-2xl overflow-hidden transform transition-all duration-300 ease-out md:border md:border-gray-100"
+        className="bg-redfutura-blue md:bg-white shadow-2xl w-screen md:w-full h-screen md:h-auto md:max-h-[90vh] md:max-w-4xl md:rounded-2xl overflow-hidden transform transition-all duration-300 ease-out border-0 md:border md:border-gray-100 flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="absolute top-20 md:top-3 right-3 z-10">
@@ -59,7 +59,7 @@ export default function ContactModal() {
           </button>
         </div>
 
-        <div className="overflow-y-auto h-full md:overflow-visible md:h-auto">
+        <div className="flex-1 overflow-y-auto">
           <ContactForm />
         </div>
       </div>

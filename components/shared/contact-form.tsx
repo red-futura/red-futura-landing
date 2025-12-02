@@ -354,7 +354,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
         </div>
       </div>
 
-      <div className="flex-shrink-0 pt-9 md:pt-3 pb-4">
+      <div className="flex-shrink-0 pt-3 pb-4">
         <button
           type="button"
           onClick={handleNextStep}
@@ -527,7 +527,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           )}
         </div>
 
-        <div className="flex-shrink-0 pt-9 md:pt-3 pb-4">
+        <div className="flex-shrink-0 pt-3 pb-4">
           <div className="flex gap-2 w-full">
             <button
               type="button"
@@ -603,7 +603,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           </div>
         </div>
 
-        <div className="bg-redfutura-blue md:bg-white pt-24 pb-8 md:pt-6 md:pb-6 p-4 sm:p-6 md:p-6 lg:p-8 w-full md:w-1/2 flex flex-col min-h-screen md:min-h-[630px]">
+        <div className="bg-redfutura-blue md:bg-white pt-24 pb-8 md:pt-6 md:pb-6 p-4 sm:p-6 md:p-6 lg:p-8 w-full md:w-1/2 flex flex-col h-[calc(100vh-32px)] md:h-auto md:min-h-[630px]">
           {submitSuccess ? (
             <div className="flex items-center justify-center h-full">
               <div className="text-center max-w-md mx-auto">
@@ -636,8 +636,8 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
 
               <div className="flex-shrink-0">{renderStepIndicator()}</div>
 
-              <div className="flex-1 flex flex-col">
-                <form onSubmit={handleSubmit} className="flex-1 flex flex-col">
+              <div className="flex-grow flex flex-col overflow-hidden">
+                <form onSubmit={handleSubmit} className="flex flex-col h-full">
                   {currentStep === 1 ? renderStep1() : renderStep2()}
                 </form>
               </div>
