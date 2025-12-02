@@ -258,7 +258,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
             placeholder="Ingresá tu nombre completo"
             value={formData.nombreApellido}
             onChange={(e) => handleChange("nombreApellido", e.target.value)}
-            className={`w-full px-3 py-2 h-11 text-[14px] bg-white border rounded-md transition-all ${
+            className={`w-full px-3 py-2 h-11 text-[16px] bg-white border rounded-md transition-all ${
               errors.nombreApellido
                 ? "border-red-500 focus:ring-2 focus:ring-red-500 focus:border-transparent"
                 : formData.nombreApellido
@@ -278,7 +278,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
             placeholder="Ej: +54 9 11 1234-5678"
             value={formData.phone}
             onChange={(e) => handleChange("phone", e.target.value)}
-            className={`w-full px-3 py-2 h-11 text-[14px] bg-white border rounded-md transition-all ${
+            className={`w-full px-3 py-2 h-11 text-[16px] bg-white border rounded-md transition-all ${
               errors.phone
                 ? "border-red-500 focus:ring-2 focus:ring-red-500 focus:border-transparent"
                 : formData.phone
@@ -298,7 +298,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
             placeholder="tu@email.com"
             value={formData.email}
             onChange={(e) => handleChange("email", e.target.value)}
-            className={`w-full px-3 py-2 h-11 text-[14px] bg-white border rounded-md transition-all ${
+            className={`w-full px-3 py-2 h-11 text-[16px] bg-white border rounded-md transition-all ${
               errors.email
                 ? "border-red-500 focus:ring-2 focus:ring-red-500 focus:border-transparent"
                 : formData.email
@@ -318,7 +318,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
             placeholder="Nombre de tu comercio o emprendimiento"
             value={formData.company}
             onChange={(e) => handleChange("company", e.target.value)}
-            className={`w-full px-3 py-2 h-11 text-[14px] bg-white border rounded-md transition-all ${
+            className={`w-full px-3 py-2 h-11 text-[16px] bg-white border rounded-md transition-all ${
               errors.company
                 ? "border-red-500 focus:ring-2 focus:ring-red-500 focus:border-transparent"
                 : formData.company
@@ -389,7 +389,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
               placeholder="Ciudad o localidad"
               value={formData.localidad}
               onChange={(e) => handleChange("localidad", e.target.value)}
-              className={`w-full px-3 py-2 h-11 text-[14px] bg-white border rounded-md transition-all ${
+              className={`w-full px-3 py-2 h-11 text-[16px] bg-white border rounded-md transition-all ${
                 errors.localidad
                   ? "border-red-500 focus:ring-2 focus:ring-red-500 focus:border-transparent"
                   : formData.localidad
@@ -519,11 +519,11 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
               </div>
               <textarea
                 id="mensaje"
-                placeholder="¿Algo más que querés contarnos?"
+                placeholder="Escribí tu mensaje aquí..."
+                rows={3}
                 value={formData.mensaje}
                 onChange={(e) => handleChange("mensaje", e.target.value)}
-                rows={3}
-                className="w-full px-3 py-2 text-[14px] bg-white border border-gray-300 rounded-md focus:ring-2 focus:ring-gray-600 focus:border-transparent resize-none"
+                className="w-full px-3 py-2 text-[16px] bg-white border border-gray-300 rounded-md focus:ring-2 focus:ring-gray-600 focus:border-transparent resize-none"
               />
             </div>
           )}
@@ -630,8 +630,8 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
             </div>
           ) : (
             <>
-              <div className="block md:hidden mb-6 text-center flex-shrink-0">
-                <p className="text-white md:text-gray-600 text-sm font-bold px-6">
+              <div className="block md:hidden mb-6 text-center flex-shrink-0 px-8">
+                <p className="text-white md:text-gray-600 text-xs font-bold">
                   Dejanos tus datos y a la brevedad nos comunicamos con vos
                 </p>
               </div>

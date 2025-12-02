@@ -46,20 +46,20 @@ export default function ContactModal() {
     >
       <div
         ref={modalRef}
-        className="bg-redfutura-blue md:bg-white shadow-2xl w-screen md:w-full h-screen md:h-auto md:max-h-[90vh] md:max-w-4xl md:rounded-2xl overflow-hidden transform transition-all duration-300 ease-out border-0 md:border md:border-gray-100"
+        className="bg-redfutura-blue md:bg-white shadow-2xl w-screen md:w-full h-screen md:h-auto md:max-h-[90vh] md:max-w-4xl md:rounded-2xl overflow-hidden transform transition-all duration-300 ease-out border-0 md:border md:border-gray-100 flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="absolute top-6 md:top-3 right-3 z-10">
+        <div className="absolute top-20 md:top-3 right-3 z-10">
           <button
             onClick={closeModal}
-            className="bg-white/90 hover:bg-white text-gray-500 hover:text-redfutura-red p-2 !rounded-full focus:outline-none transition-colors shadow-sm hover:shadow-md"
+            className="bg-white/90 hover:bg-white text-gray-500 hover:text-redfutura-red p-1.5 md:p-2 !rounded-full focus:outline-none transition-colors shadow-sm hover:shadow-md"
             aria-label="Cerrar"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4 md:h-5 md:w-5" />
           </button>
         </div>
 
-        <div className="h-full overflow-y-auto">
+        <div className="flex-1 overflow-y-auto">
           <ContactForm />
         </div>
       </div>
