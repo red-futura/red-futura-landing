@@ -4,7 +4,7 @@ import { useState, useCallback, useEffect } from "react"
 import type React from "react"
 import { Check, ChevronRight, ChevronLeft } from "lucide-react"
 import OptimizedImage from "@/components/shared/optimized-image"
-import { trackFormSubmitted, trackFormSuccess, trackFormError } from "@/services/events"
+import { trackFormSubmitted, trackFormSuccess, trackFormError, trackFormStart } from "@/services/events"
 import { submitFormToWebhook } from "@/services/form-service"
 import { useComerciosCount } from "@/hooks/use-comercios-count"
 
@@ -82,6 +82,11 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
 
   const handleChange = useCallback(
     (name: string, value: string) => {
+      if (!formStarted) {
+        setFormStarted(true)
+        trackFormStart("contact_form", getCurrentPage())
+      }
+
       setFormData((prev) => ({ ...prev, [name]: value }))
 
       // Limpiar el error de validación cuando el usuario empiece a escribir
@@ -89,7 +94,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
         setErrors((prev) => ({ ...prev, [name]: "" }))
       }
     },
-    [errors],
+    [errors, formStarted],
   )
 
   const validatePhone = (phone: string) => {
