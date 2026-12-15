@@ -1,0 +1,15 @@
+services:
+  landing:
+    build:
+      context: .
+      args:
+        GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY}
+        GOOGLE_SHEETS_CSV_URL: ${GOOGLE_SHEETS_CSV_URL}
+        NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: ${NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}
+        NEXT_PUBLIC_WEBHOOK_URL: ${NEXT_PUBLIC_WEBHOOK_URL}
+        NEXT_PUBLIC_WEBHOOK_URL_FALLBACK: ${NEXT_PUBLIC_WEBHOOK_URL_FALLBACK}
+    image: red-futura-landing:latest
+    container_name: red-futura-landing
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3001:80"

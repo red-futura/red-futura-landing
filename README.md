@@ -12,9 +12,17 @@ Any changes you make to your deployed app will be automatically pushed to this r
 
 ## Deployment
 
-Your project is live at:
+The site runs as a Docker container on the CRM server, behind the host nginx that serves `red-futura.com`.
+The container listens on `127.0.0.1:3001` only; nginx is the single public entry point.
 
-**[https://vercel.com/simons-projects-2daabdac/v0-landing-red-futura](https://vercel.com/simons-projects-2daabdac/v0-landing-red-futura)**
+On the server, from `/opt/red-futura-landing`:
+
+```bash
+cp .env.example .env   # first time only, then fill in the values
+./deploy.sh            # git pull, rebuild the image, restart the container
+```
+
+The values in `.env` are build arguments: Next.js bakes them into the static export, so a change needs a rebuild.
 
 ## Build your app
 
